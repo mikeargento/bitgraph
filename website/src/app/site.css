@@ -361,10 +361,10 @@
 @container (max-width: 790px) { .demo-row.is-records { grid-template-columns: minmax(0, 1fr); max-width: 380px; } }
 @container (max-width: 400px) { .demo-row { grid-template-columns: minmax(0, 1fr); } }
 
-/* Form fields on the working pages (Contact). */
+/* Form fields on the working pages (Contact): white like the other panels, with an edge dark enough to show where to type. */
 .app-page input[type="text"], .app-page input[type="email"], .app-page input:not([type]), .app-page textarea, .app-page select {
   display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 8px 10px; font: inherit; font-size: 14px;
-  color: var(--ink); background: var(--sheet); border: 1px solid var(--line); border-radius: 8px;
+  color: var(--ink); background: var(--color-fd-card); border: 1px solid var(--field-line); border-radius: 8px;
 }
 .app-page textarea { min-height: 140px; }
 .app-page input:focus, .app-page textarea:focus, .app-page select:focus { outline: 2px solid var(--link); outline-offset: 1px; }

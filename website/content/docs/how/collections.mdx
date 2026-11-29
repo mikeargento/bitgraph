@@ -1,6 +1,6 @@
 ---
 title: "Collections and disclosure"
-description: "A million files, one BitGraph. A record shown without its content."
+description: "A million files, one BitGraph."
 ---
 
 Many items are recorded at once as an RFC 6962 Merkle tree over their SHA-256s (leaf = SHA-256(0x00 ‖ digest), node = SHA-256(0x01 ‖ left ‖ right)). One BitGraph binds a short text naming the root and the count. Each item then proves its own inclusion with a path of sibling hashes, without the others being disclosed. The format allows up to 1,000,000 items in a tree.
