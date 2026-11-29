@@ -465,3 +465,13 @@ a[data-card].bg-fd-card > div { color: #454545; }
 
 /* A grid of link cards keeps every row as tall as its tallest, so the boxes are one size. */
 div:has(> a[data-card].bg-fd-card) { grid-auto-rows: 1fr; }
+
+/* A select's arrow is drawn here, with room at its right, in place of the browser's own, which sits against the edge. */
+.app-page select {
+  appearance: none; -webkit-appearance: none; padding-right: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23333333' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center; background-size: 14px 14px;
+}
+.dark .app-page select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23d0d0d0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6'/%3E%3C/svg%3E");
+}
