@@ -109,7 +109,7 @@ export function MonthCalendar({ title, total, leading, days }: {
             );
           }
           return (
-            <div key={d.n} style={{ ...cell, color: d.kind === "future" ? "var(--line)" : "var(--faint)" }}>{d.n}</div>
+            <div key={d.n} style={{ ...cell, color: d.kind === "future" ? "var(--off)" : "var(--faint)" }}>{d.n}</div>
           );
         })}
         {Array.from({ length: trailing }, (_, i) => <div key={`t${i}`} style={cell} />)}

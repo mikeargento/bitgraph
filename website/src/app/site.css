@@ -9,6 +9,21 @@
 /* Links and solid buttons are the site's cobalt, a lighter cobalt in dark mode so text stays readable. */
 :root, .light { --code-tint: #e9ebef; --link-color: #2241c4; --color-fd-primary: #2241c4; --color-fd-primary-foreground: #ffffff; }
 .dark { --code-tint: #1b1c1f; --link-color: #8ea2ff; --color-fd-primary: #4a66e8; --color-fd-primary-foreground: #ffffff; }
+
+/* Contrast, for the whole site. The framework's neutral theme puts panels in almost the page's own gray, draws edges
+   half-transparent and sets secondary text in a mid gray. Here panels (cards, tables, boxes) are white on the gray
+   page, edges are solid, and secondary text is dark enough to read at small sizes. Dark mode gets the same treatment:
+   raised panels, visible edges, lighter secondary text. The sidebar keeps its own quiet ground. */
+:root, .light { --color-fd-card: #ffffff; --color-fd-border: #d4d4d4; --color-fd-muted-foreground: #4d4d4d; }
+.dark { --color-fd-card: hsl(0, 0%, 11.8%); --color-fd-border: hsl(0, 0%, 23%); --color-fd-muted-foreground: hsl(0, 0%, 76%); }
+/* In dark mode the cobalt used for the sidebar's current page and the section name over a title is the light one, so
+   it reads as text; anything filled with it carries dark text. */
+.dark { --color-fd-primary: #8ea2ff; --color-fd-primary-foreground: #10121f; }
+/* A day that cannot be opened yet, and the edge of a field someone types in: both gray, and both dark enough to see. */
+:root, .light { --off: #8a8a8a; --field-line: #8f8f8f; }
+.dark { --off: #7d7d7d; --field-line: #7a7a7a; }
+#nd-sidebar { --color-fd-card: hsl(0, 0%, 94.7%); }
+.dark #nd-sidebar { --color-fd-card: hsl(0, 0%, 9.8%); --color-fd-muted-foreground: hsl(0, 0%, 76%); }
 .prose a:not([data-card]):not(.not-prose a), .prose :where(a):not(:where([class~="not-prose"] *)) { color: var(--link-color); text-decoration-color: color-mix(in oklab, var(--link-color) 40%, transparent); }
 /* Previous and next at the foot of a page: the page name is a link, so it is cobalt; the line under it stays gray. */
 #nd-page > .grid > a > div:first-child { color: var(--link-color); }
@@ -23,7 +38,7 @@
   --line-2: var(--color-fd-border);
   --link: var(--link-color);
   --link-hover: var(--color-fd-primary);
-  --panel: var(--color-fd-muted);
+  --panel: var(--color-fd-card);
   --sheet: var(--color-fd-background);
   --code-bg: var(--code-tint);
   --ok: #188038;
@@ -440,3 +455,13 @@ a[data-card].bg-fd-card > div { color: #454545; }
 .dark a[data-card].bg-fd-card { background: color-mix(in oklab, var(--color-fd-foreground) 7%, var(--color-fd-background)); border-color: color-mix(in oklab, var(--color-fd-foreground) 22%, var(--color-fd-background)); }
 .dark a[data-card].bg-fd-card:hover { background: color-mix(in oklab, var(--color-fd-foreground) 7%, var(--color-fd-background)); border-color: var(--link-color); }
 .dark a[data-card].bg-fd-card > div { color: color-mix(in oklab, var(--color-fd-foreground) 78%, var(--color-fd-background)); }
+
+/* The previous and next links at the foot of a page are cards like the rest: white on the gray page, raised in dark mode. */
+#nd-page > .grid > a { background: var(--color-fd-card); }
+#nd-page > .grid > a:hover { background: var(--color-fd-card); border-color: var(--link-color); }
+
+/* The pass, fail and caution colors have lighter shades in dark mode; the light-mode ones are too dark to read there. */
+.dark { --ok: #5fd08a; --warn: #f0b455; --err: #ff8f85; }
+
+/* A grid of link cards keeps every row as tall as its tallest, so the boxes are one size. */
+div:has(> a[data-card].bg-fd-card) { grid-auto-rows: 1fr; }
