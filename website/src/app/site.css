@@ -424,3 +424,7 @@
 
 /* A table written with no column names (| | | in the MDX) shows no empty first row. */
 .prose table thead:not(:has(th:not(:empty))) { display: none; }
+
+/* Bold text in the pages is semibold, the weight of the headings. The framework's own bold is a medium that barely
+   shows against regular text. */
+.prose strong, .prose b { font-weight: 600; }
