@@ -19,7 +19,7 @@ The token itself is a small signed record that takes one count. The proof is the
 
 The random number is drawn with no input from the request, so a file cannot influence the TOT that will be spent on it.
 
-In a proof, the TOT is the record named `slotAllocation`.
+In a proof, the TOT is the one record named `slotAllocation`. It carries those four things together, along with a format version, the name of the line and the enclave’s signature over all of it.
 
 ## Made, then spent.
 
