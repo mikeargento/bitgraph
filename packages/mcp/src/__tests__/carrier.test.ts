@@ -187,7 +187,7 @@ test("check: a BitGraphed file is judged offline and looked up by its committed 
   assert.equal(undev["on_record"], false);
   const undevView = undev["carrier"] as { verdict: string };
   assert.equal(undevView.verdict, "TRUE");
-  assert.ok(text.includes("not in this ledger"), "a foreign carrier is stated, not called unrecorded");
+  assert.ok(text.includes("no BitGraph found"), "a foreign carrier is stated, not called unrecorded");
 
   const corrupt = results.find((r) => r["input"] === corruptPath) as Record<string, unknown>;
   assert.equal(corrupt["on_record"], false);

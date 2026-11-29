@@ -69,8 +69,8 @@ export function renderRecordMarkdown(r: RecordResult): string {
   if (m !== null) {
     const what = m.tree !== null ? `${fmt(m.tree.files)} files as one tree` : "1 file";
     lines.push(`Made BitGraph #${m.number ?? "?"} of ${what}.`);
-    lines.push(`- Nonce: ${m.nonce ?? "?"}`);
-    lines.push(`- Counts: ${m.counts?.join(", ") ?? "?"} (the fresh nonce at the first, the ${m.tree !== null ? "tree's root" : "file's SHA-256"} at the next)`);
+    lines.push(`- TOT random number: ${m.nonce ?? "?"}`);
+    lines.push(`- Counts: ${m.counts?.join(", ") ?? "?"} (the Trusted Origin Token at the first, the ${m.tree !== null ? "tree's root" : "file's SHA-256"} at the next)`);
     lines.push(`- Proof page: ${m.proofUrl}`);
     if (m.tree !== null) {
       lines.push(m.tree.indexError === null
@@ -91,7 +91,7 @@ export function renderRecordMarkdown(r: RecordResult): string {
   );
   group(
     onRecord,
-    (f) => `- already a BitGraph · #${f.number ?? "?"} · ${f.path}\n  nonce ${f.nonce ?? "?"} · ${f.proofUrl ?? ""}`,
+    (f) => `- already a BitGraph · #${f.number ?? "?"} · ${f.path}\n  TOT random number ${f.nonce ?? "?"} · ${f.proofUrl ?? ""}`,
     (n) => `and ${fmt(n)} more already on record`
   );
   group(skipped, (f) => `- skipped · ${f.path}: ${f.reason ?? ""}`, (n) => `and ${fmt(n)} more skipped`);
@@ -110,7 +110,7 @@ export function renderCheckMarkdown(outcomes: readonly CheckOutcome[]): string {
       const extra = o.positions.length > 1 ? ` and ${fmt(o.positions.length - 1)} more position(s)` : "";
       lines.push(`- on record · #${first?.counter ?? "?"}${memberNote(first?.member)}${extra} · ${o.input}${carrier}${c2paNote(o)}\n  ${o.proof_url}`);
     } else if (o.carrier) {
-      lines.push(`- not in this ledger · ${o.input}${carrier}${c2paNote(o)}`);
+      lines.push(`- no BitGraph found · ${o.input}${carrier}${c2paNote(o)}`);
     } else if (o.note !== undefined) {
       lines.push(`- not judged · ${o.input}\n  ${o.note}`);
     } else {
@@ -135,8 +135,8 @@ export function renderProofMarkdown(
   lines.push(`# BitGraph #${counter ?? "?"}`);
   lines.push("");
   lines.push(`- Digest (SHA-256): ${toUrlSafeB64(digest)}`);
-  if (proof.commit?.nonceB64) lines.push(`- Nonce: ${proof.commit.nonceB64}`);
-  if (proof.commit?.slotCounter && proof.commit?.counter) lines.push(`- Counts: ${proof.commit.slotCounter}, ${proof.commit.counter} (the fresh nonce at the first, the content at the next)`);
+  if (proof.commit?.nonceB64) lines.push(`- TOT random number: ${proof.commit.nonceB64}`);
+  if (proof.commit?.slotCounter && proof.commit?.counter) lines.push(`- Counts: ${proof.commit.slotCounter}, ${proof.commit.counter} (the Trusted Origin Token at the first, the content at the next)`);
   if (epoch) lines.push(`- Position: counter ${counter ?? "?"} in epoch ${epoch.slice(0, 12)}…`);
   if (typeof proof.commit?.time === "number") lines.push(`- Enclave time: ${new Date(proof.commit.time).toISOString()}`);
   if (proof.commit?.prevB64) lines.push(`- Previous proof: ${proof.commit.prevB64}`);

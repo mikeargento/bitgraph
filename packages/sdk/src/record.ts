@@ -221,11 +221,11 @@ async function firstsOf(config: ApiConfig, digests: readonly string[]): Promise<
     checked = await batchCheck(config, keys);
   } catch (err) {
     const why = err instanceof Error ? err.message : String(err);
-    throw new ApiError(err instanceof ApiError ? err.status : 503, `the ledger could not be checked, so nothing was made (${why}); try again in a moment`, err instanceof ApiError ? err.retryAfterSec : null);
+    throw new ApiError(err instanceof ApiError ? err.status : 503, `BitGraph's records could not be checked, so nothing was made (${why}); try again in a moment`, err instanceof ApiError ? err.retryAfterSec : null);
   }
   digests.forEach((d, i) => {
     const r = checked.results[keys[i]!];
-    if (r === undefined || r.unavailable === true) throw new ApiError(503, "part of the ledger could not be read, so nothing was made; try again in a moment");
+    if (r === undefined || r.unavailable === true) throw new ApiError(503, "part of BitGraph's records could not be read, so nothing was made; try again in a moment");
     const recorded = r.proofs.filter((e) => e.kind === undefined || e.kind === "recorded").map((e) => {
       const env = e.envRef !== undefined ? checked.environments?.[e.envRef] : undefined;
       return env !== undefined && e.proof.environment === undefined ? { ...e.proof, environment: env as NonNullable<BitGraphProof["environment"]> } : e.proof;

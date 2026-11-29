@@ -23,12 +23,12 @@ import { BitGraph } from "@mikeargento/bitgraph-sdk";
 const bg = new BitGraph();
 const r = await bg.record("run-042.log");
 console.log(r.made?.number, r.made?.counts); // the BitGraph's number, and its two counts [N, N+1]
-console.log(r.made?.nonce);                   // the fresh nonce this BitGraph made
+console.log(r.made?.nonce);                   // the random number in this BitGraph's TOT
 console.log(r.files[0]?.proofPath);           // run-042.log.bitgraph.json: keep it with the file
 ```
 
-Each BitGraph is its own bucket. One call makes a fresh nonce that never existed before, at count N, and binds the
-file's SHA-256 at count N+1. The proof is attested by AWS Nitro and chained to the previous proof by `prevB64`.
+Each BitGraph is its own bucket. One call makes a fresh Trusted Origin Token (TOT), holding a random number that
+never existed before, at count N, and spends it by binding the file's SHA-256 at count N+1. The proof is attested by AWS Nitro and chained to the previous proof by `prevB64`.
 
 `record` takes one path or many (a directory is every regular file under it, hidden entries and symbolic links left
 out):
@@ -46,10 +46,11 @@ instead. The result's `made` is the one BitGraph the call made (`number`, `count
 `proofUrl`, and `tree` for several files); `files` has one row per file with its `outcome`, `nonce`, `proof` and
 `proofPath`.
 
-## Use the nonce
+## Use the TOT
 
-The nonce carries forward: the next BitGraph is made after it. You can also put any BitGraph's nonce into your own
-content (a prompt, a seed, a field) to make that content unique and to show it was made after the nonce existed.
+The TOT carries forward: the next BitGraph is made after it. You can also put the random number from any BitGraph's
+TOT (the `nonce` field) into your own content (a prompt, a seed, a field) to make that content unique and to show it
+was made after the TOT existed.
 Record the result, and everything between the two BitGraphs sits between them in the sequence.
 
 ## Check and verify

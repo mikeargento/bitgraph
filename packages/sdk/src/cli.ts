@@ -79,7 +79,7 @@ function recordLines(r: RecordResult): string {
   if (m !== null) {
     const what = m.tree !== null ? `a tree of ${m.tree.files} files` : "1 file";
     lines.push(`BitGraph #${m.number ?? "?"} (counts ${m.counts?.join(", ") ?? "?"}) · ${what}`);
-    lines.push(`  nonce ${m.nonce ?? "?"}`);
+    lines.push(`  TOT random number ${m.nonce ?? "?"}`);
     lines.push(`  ${m.proofUrl}`);
     if (m.tree !== null && m.tree.indexError !== null) lines.push(`  index: ${m.tree.indexError}; each file's own proof still verifies`);
   } else {
@@ -128,7 +128,7 @@ async function main(): Promise<void> {
             const head = r.onRecord
               ? `on record · #${r.positions[0]?.counter ?? "?"} · ${r.input}\n  ${r.proofUrl}`
               : r.carrier
-                ? `not in this ledger · ${r.input}`
+                ? `no BitGraph found · ${r.input}`
                 : r.note !== undefined
                   ? `not judged · ${r.input}\n  ${r.note}`
                   : `not on record · ${r.input}`;

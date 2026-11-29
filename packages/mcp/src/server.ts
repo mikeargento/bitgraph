@@ -33,7 +33,7 @@ import {
   type CheckOutcome,
 } from "./format.js";
 
-export const SERVER_VERSION = "0.13.0";
+export const SERVER_VERSION = "0.13.1";
 
 const SCAN_CONCURRENCY = 4;
 /** Paths per call; a directory counts once and expands to its files. */
@@ -55,8 +55,8 @@ export interface ServerDeps {
 
 /** What every client is told about BitGraph. */
 export const SERVER_INSTRUCTIONS =
-  "A BitGraph is one atomic action inside a hardware enclave: a fresh nonce that never existed before takes one count, and a SHA-256 is bound at the very next count, both signed together, attested by AWS Nitro and chained to the previous proof. It proves the bits were bound after a value nobody could predict; it says nothing about how old the content is. " +
-  "bitgraph_record is the one way to make a BitGraph, the same as the website's drop: one new file is one BitGraph, several new files are one tree and one BitGraph. Files are hashed on this machine, never uploaded or changed, and each proof is saved beside its file as <file>.bitgraph.json. Every result returns the BitGraph's nonce: put it into later content to show that content was made after it. " +
+  "A BitGraph is one atomic action inside a hardware enclave: a fresh Trusted Origin Token (TOT), holding a random number that never existed before, takes one count, and a SHA-256 is bound at the very next count, both signed together, attested by AWS Nitro and chained to the previous proof. It proves the bits were bound after a value nobody could predict; it says nothing about how old the content is. " +
+  "bitgraph_record is the one way to make a BitGraph, the same as the website's drop: one new file is one BitGraph, several new files are one tree and one BitGraph. Files are hashed on this machine, never uploaded or changed, and each proof is saved beside its file as <file>.bitgraph.json. Every result returns the random number in the BitGraph's TOT: put it into later content to show that content was made after it. " +
   "BitGraphs are permanent: only make them of files the user asked for, and never generate content just to record it. bitgraph_check and bitgraph_get_proof are read-only.";
 
 const responseFormatSchema = z
@@ -109,11 +109,11 @@ export function buildServer(deps: ServerDeps = {}): McpServer {
     {
       title: "Make a BitGraph",
       description:
-        "Make a BitGraph, the same way the website's drop does. Each BitGraph is one atomic action inside BitGraph's enclave: a fresh nonce that never existed before takes one count, and the SHA-256 is bound at the very next count, signed together, attested by AWS Nitro and chained to the previous proof. " +
+        "Make a BitGraph, the same way the website's drop does. Each BitGraph is one atomic action inside BitGraph's enclave: a fresh Trusted Origin Token (TOT), holding a random number that never existed before, takes one count, and the SHA-256 is bound at the very next count, signed together, attested by AWS Nitro and chained to the previous proof. " +
         "One new file is one BitGraph of its own SHA-256. Several new files are one tree and one BitGraph: the files' SHA-256s are the leaves of one Merkle tree, its root is bound, and each file gets its own proof that verifies against the file alone. " +
         "Files that already have a BitGraph are not made again; if the lookup fails, nothing is made. Proof files (*.bitgraph.json) and BitGraphed files are never made. " +
         "Files are hashed on this machine and never uploaded or changed; only digests leave. Each new proof is saved beside its file as <file>.bitgraph.json (write=false: not saved; the json result still carries it). " +
-        "The result returns the BitGraph's number, its two counts and its nonce. The nonce carries forward to the next BitGraph, and it can be put into content made afterward (a prompt, a seed, a field) to make that content unique and show it was made after the nonce existed. " +
+        "The result returns the BitGraph's number, its two counts and the random number in its TOT. That number carries forward to the next BitGraph, and it can be put into content made afterward (a prompt, a seed, a field) to make that content unique and show it was made after the TOT existed. " +
         "Give file paths, directory paths, or both (absolute paths preferred): a directory is every regular file under it, recursively, with hidden entries and symbolic links left out. " +
         "Permanent: only make BitGraphs of files the user asked for, and never generate content just to record it. " +
         "Use bitgraph_check instead when the user only wants to know whether files already have one.",
@@ -274,9 +274,9 @@ export function buildServer(deps: ServerDeps = {}): McpServer {
     {
       title: "Get a BitGraph proof",
       description:
-        "Fetch a BitGraph proof and its context: its number, its two counts, its nonce, the previous proof it chains to, every position the same bytes occupy, and the file's place in a tree when it is one. " +
+        "Fetch a BitGraph proof and its context: its number, its two counts, the random number in its Trusted Origin Token (TOT), the previous proof it chains to, every position the same bytes occupy, and the file's place in a tree when it is one. " +
         "Look up by digest (base64, either form), by BitGraph number (e.g. '4523' or '#4,523', current epoch), or by file path (hashed locally). " +
-        "A path to a BitGraphed file (one that carries its proof inside) looks up the committed bytes inside it, and when the ledger has no row the proof the file carries answers offline. " +
+        "A path to a BitGraphed file (one that carries its proof inside) looks up the committed bytes inside it, and when BitGraph has no record of it the proof the file carries answers offline. " +
         "Exactly one of digest, number, or path is required. Read-only. " +
         "markdown returns a summary; json returns the full proof object with its positions.",
       inputSchema: {
@@ -359,7 +359,7 @@ export function buildServer(deps: ServerDeps = {}): McpServer {
             // The ledger has no row, and the file answers for itself.
             const v = carrierRow.view;
             const synth: ProofDetailResponse = { proofs: [{ proof: carrierRow.proof as BitGraphProof }], positions: [] };
-            const offlineNote = `Judged offline from the proof this BitGraphed file carries: carried proof ${v.verdict}. Not found in this ledger.`;
+            const offlineNote = `Judged offline from the proof this BitGraphed file carries: carried proof ${v.verdict}. No BitGraph of it was found.`;
             const structured = { ...synth, carrier: v } as unknown as Record<string, unknown>;
             if (response_format === "json") return ok(capJson(structured).text, structured);
             return md(`${renderProofMarkdown(synth, config.baseUrl)}\n\n${offlineNote}`, structured);

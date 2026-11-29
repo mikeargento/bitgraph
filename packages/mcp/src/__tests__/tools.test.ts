@@ -219,7 +219,7 @@ test("record of several new files makes one tree and one BitGraph, saves each fi
   }
   const text = textOf(result);
   assert.ok(text.includes(`Made BitGraph #${s.made!.number} of 2 files as one tree.`), text);
-  assert.ok(text.includes(`Nonce: ${s.made!.nonce}`), text);
+  assert.ok(text.includes(`TOT random number: ${s.made!.nonce}`), text);
 });
 
 test("record of one new file binds its own SHA-256; a file already on record is left alone", async () => {
