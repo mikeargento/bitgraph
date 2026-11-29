@@ -12,9 +12,9 @@
 import { GoArrow } from "@/components/go-arrow";
 
 const DEMOS: Card[] = [
-  { href: "/jev", title: "Ask AI", body: "Two questions made from A’s nonce, answered by an AI, and bound as B.", live: true },
-  { href: "/generate", title: "Generate image", body: "A picture drawn by code from A’s nonce and bound as B.", live: true },
-  { href: "/exam", title: "Sealed exam", body: "Twenty benchmark questions made from A’s nonce, a model’s answers bound as B, checked offline.", live: false },
+  { href: "/jev", title: "Ask AI", body: "Two questions made from A’s Trusted Origin Token (TOT), answered by an AI, and bound as B.", live: true },
+  { href: "/generate", title: "Generate image", body: "A picture drawn by code from A’s TOT and bound as B.", live: true },
+  { href: "/exam", title: "Sealed exam", body: "Twenty benchmark questions made from A’s TOT, a model’s answers bound as B, checked offline.", live: false },
   { href: "/examples/copies", title: "Copies", body: "Three files, three places in line: a photograph saved three times, a picture with its video and copy, a record in three versions.", live: false },
 ];
 const HOME = [

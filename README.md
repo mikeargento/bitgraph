@@ -10,7 +10,7 @@ BitGraph instantly makes any digital file a one-of-a-kind record.
 
 Each proof is a place in line, so anyone can see which record came first. The file is never uploaded:
 only its SHA-256 is sent, and only that hash is ever public. Inside a measured AWS Nitro enclave, one atomic action
-binds the hash at a counted position, right after a fresh hardware nonce, signed and attested. The proof is a small
+binds the hash at a counted position, right after a fresh Trusted Origin Token (TOT), signed and attested. The proof is a small
 JSON file that checks offline, without BitGraph. Once an hour a fingerprint of the sequence is published on Base;
 no blockchain is read to make a proof.
 
@@ -31,10 +31,10 @@ no blockchain is read to make a proof.
 ┆         One atomic action, one request at a time         ┆
 ┆                                                          ┆
 ┆      ┌────────────────────────────────────────────┐      ┆
-┆      │          Count N: position record          │      ┆
+┆      │         Trusted Origin Token: made         │      ┆
 ┆      │                                            │      ┆
-┆      │        Nonce from the hardware RNG         │      ┆
-┆      │             Count, epoch, key              │      ┆
+┆      │      Random number from the hardware       │      ┆
+┆      │            Count N, epoch, key             │      ┆
 ┆      │                 No digest                  │      ┆
 ┆      │                                            │      ┆
 ┆      │                Signature 1                 │      ┆
@@ -42,10 +42,10 @@ no blockchain is read to make a proof.
 ┆                            │                             ┆
 ┆                            ▼                             ┆
 ┆      ┌────────────────────────────────────────────┐      ┆
-┆      │             Count N+1: commit              │      ┆
+┆      │        Trusted Origin Token: spent         │      ┆
 ┆      │                                            │      ┆
-┆      │       The digest and the same nonce        │      ┆
-┆      │        Hash of the position record         │      ┆
+┆      │       The digest and the TOT's hash        │      ┆
+┆      │       Count N+1, the very next count       │      ┆
 ┆      │         Hash of the previous proof         │      ┆
 ┆      │                                            │      ┆
 ┆      │                Signature 2                 │      ┆
@@ -55,7 +55,7 @@ no blockchain is read to make a proof.
 ┆      ┌────────────────────────────────────────────┐      ┆
 ┆      │             Nitro attestation              │      ┆
 ┆      │           Covers the SHA-256 of            │      ┆
-┆      │          the commit's signed body          │      ┆
+┆      │          the spend's signed body           │      ┆
 ┆      └────────────────────────────────────────────┘      ┆
 ┆                                                          ┆
 ┆        If any step fails, nothing is released and        ┆
@@ -73,23 +73,23 @@ no blockchain is read to make a proof.
 ┌───────────────────────────┐  ┌───────────────────────────┐
 │        Math proves        │  │     Attestation proves    │
 │                           │  │                           │
-│  The position record came │  │   The measured code drew  │
-│  first: the commit holds  │  │  the nonce, blind to the  │
-│          its hash         │  │           digest          │
+│  The TOT was made first:  │  │   The measured code made  │
+│    the spend holds its    │  │   the TOT, blind to the   │
+│            hash           │  │           digest          │
 └───────────────────────────┘  └───────────────────────────┘
 ```
 
-When a digest arrives, the enclave checks its form, draws a 32-byte nonce from the Nitro Secure Module's hardware RNG
-with no input from the request, signs a position record at count N (`slotAllocation` in the proof), binds the digest
-at count N+1 with the same nonce, the position record's hash and the hash of the previous proof, asks the hardware for
+When a digest arrives, the enclave checks its form, draws a 32-byte random number from the Nitro Secure Module's hardware RNG
+with no input from the request, signs a Trusted Origin Token (TOT) holding it at count N (`slotAllocation` in the proof), binds the digest
+at count N+1 with the same random number, the TOT's hash and the hash of the previous proof, asks the hardware for
 an attestation over the exact signed body, signs it with its Ed25519 key, and only then advances the counter, by
-exactly two. If any step fails, nothing is released, the counter does not move, and the nonce never leaves the enclave
+exactly two. If any step fails, nothing is released, the counter does not move, and the random number never leaves the enclave
 ([`app.ts`](server/commit-service/src/enclave/app.ts), tested in
 [`bind-failure.test.ts`](server/commit-service/src/enclave/__tests__/bind-failure.test.ts)).
 
 ## What a BitGraph establishes
 
-1. **Position.** These exact bytes were bound at count N+1 of one enclave's sequence, immediately after a fresh hardware nonce
+1. **Position.** These exact bytes were bound at count N+1 of one enclave's sequence, immediately after a fresh TOT
    at count N. Nothing was counted between them, no count is given out twice, and each proof carries the hash of the one
    before it, so gaps show.
 2. **The program.** The binding was done by a specific enclave build whose measurement (PCR0) is published and
@@ -108,7 +108,7 @@ verify a proof. Anyone who wants an outside anchor, such as an RFC 3161 timestam
 to a proof afterward; that is not part of BitGraph.
 
 Many items are bound at once as an RFC 6962 Merkle tree in one action, and each proves its own inclusion. Two
-BitGraphs bracket everything bound between them, and content that contains a BitGraph's nonce was made after that
+BitGraphs bracket everything bound between them, and content that contains the random number from a BitGraph's TOT was made after that
 BitGraph.
 
 Full mechanism, threat model and comparisons with signatures, RFC 3161, transparency logs, blockchain anchoring and C2PA:

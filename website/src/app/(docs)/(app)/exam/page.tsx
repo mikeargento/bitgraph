@@ -4,11 +4,11 @@ import { ExamContent } from "@/components/exam-content";
 export const metadata: Metadata = {
   title: "Sealed exam",
   description:
-    "A benchmark you can prove is fresh: twenty questions derived from BitGraph A's nonce, the answers bound as BitGraph B, and the whole sitting verified offline in three commands.",
+    "A benchmark you can prove is fresh: twenty questions derived from BitGraph A's Trusted Origin Token (TOT), the answers bound as BitGraph B, and the whole sitting verified offline in three commands.",
   openGraph: {
     title: "BitGraph | Sealed exam",
     description:
-      "Twenty questions derived from BitGraph A's nonce, the answers bound as BitGraph B, and the whole sitting verified offline in three commands.",
+      "Twenty questions derived from BitGraph A's Trusted Origin Token (TOT), the answers bound as BitGraph B, and the whole sitting verified offline in three commands.",
     type: "website",
     siteName: "BitGraph",
   },

@@ -465,7 +465,7 @@ export function ProofView({ m }: { m: ProofViewModel }) {
       {/* What the BitGraph is, always open: the bind (the nonce at one count, the content hash at the next) and its place
           in line. They are short, and they are the claim. */}
       {group("The bind", [
-        nonceCount !== null ? <Row key="nonce" f={{ label: `#${fmtNum(nonceCount)}: Nonce`, value: commit.nonceB64, mono: true }} /> : null,
+        nonceCount !== null ? <Row key="nonce" f={{ label: `#${fmtNum(nonceCount)}: TOT`, value: commit.nonceB64, mono: true }} /> : null,
         contentCount !== null ? <Row key="hash" f={{ label: `#${fmtNum(contentCount)}: Content hash`, value: m.proof.artifact.digestB64, mono: true }} /> : null,
       ])}
       {/* Shown by its hash: proofs are not looked up by position, so the page cannot open the BitGraph before this one;

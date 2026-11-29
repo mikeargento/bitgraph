@@ -57,11 +57,11 @@ import { BitGraph } from "@mikeargento/bitgraph-sdk";
 const bg = new BitGraph();                        // or new BitGraph({ baseUrl, apiKey })
 const { made, files } = await bg.record("run-042.log");
 console.log(made?.number, made?.counts);          // the BitGraph's number, and its two counts [N, N+1]
-console.log(made?.nonce);                         // the fresh nonce this BitGraph made
+console.log(made?.nonce);                         // the random number in this BitGraph's Trusted Origin Token
 console.log(files[0]?.proofPath);                 // run-042.log.bitgraph.json: keep it with the file
 ```
 
-Files are hashed locally; only the SHA-256 is sent. One file makes one BitGraph. Several files make one tree, bound as one BitGraph, and each file’s proof carries its place in the tree. Each file comes back with its `outcome` (`"made"`, `"on record"` or `"skipped"`), and every result returns the BitGraph’s nonce. Pass `{ write: false }` to keep proofs in memory instead of beside each file. Reading is unchanged:
+Files are hashed locally; only the SHA-256 is sent. One file makes one BitGraph. Several files make one tree, bound as one BitGraph, and each file’s proof carries its place in the tree. Each file comes back with its `outcome` (`"made"`, `"on record"` or `"skipped"`), and every result returns the random number in the BitGraph’s TOT (the `nonce` field). Pass `{ write: false }` to keep proofs in memory instead of beside each file. Reading is unchanged:
 
 ```
 await bg.check(["run-042.log"]);            // is this exact file on record, and where?

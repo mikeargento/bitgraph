@@ -6,7 +6,7 @@ import { codeLang } from "@/lib/code-lang";
 
 /**
  * The sealed exam, on two BitGraphs (2026-10-19, shipped together with the repo's release v3 and npm 0.3.0).
- * A binds a request naming the public bank; twenty questions are derived from A's nonce; the model answers; B binds the
+ * A binds a request naming the public bank; twenty questions are derived from A's TOT; the model answers; B binds the
  * answer sheet. Repo: github.com/mikeargento/sealed-exam. The zip is a GitHub release asset and its
  * URL is versionless (releases/latest), so the page cannot point at a stale file; the checksum is here so a recipient can
  * check the bytes against a domain that did not serve them. Rebuild the package and ZIP_SHA256 moves with it.
@@ -42,7 +42,7 @@ export function ExamContent() {
         <p className="home-kicker">Sealed exam</p>
         <h2 id="exam-h">A benchmark you can prove is&nbsp;fresh</h2>
         <p style={{ marginTop: 24 }}>
-          BitGraph A binds a request naming a public question bank. Twenty questions are derived from A&rsquo;s nonce,
+          BitGraph A binds a request naming a public question bank. Twenty questions are derived from A&rsquo;s Trusted Origin Token (TOT),
           unseen until A is bound, so no training set frozen before A can contain them. The model answers, and the answer
           sheet is bound as BitGraph B, after A in the same sequence. Anyone checks the whole sitting offline, with nothing
           but Node.
@@ -71,10 +71,10 @@ export function ExamContent() {
       <section className="home-section" aria-label="How it works">
         <SandwichFigure
           a="The request"
-          steps={[{ title: "20 questions", sub: "From A’s nonce" }, { title: "The model", sub: "Answers" }]}
+          steps={[{ title: "20 questions", sub: "From A’s TOT" }, { title: "The model", sub: "Answers" }]}
           b="The answers"
           caption={<>The questions could not exist before&nbsp;A.<br />The answers are bound at&nbsp;B.</>}
-          label="BitGraph A binds the request naming the bank. Twenty questions are derived from A's nonce, the model answers them, and BitGraph B binds the answer sheet."
+          label="BitGraph A binds the request naming the bank. Twenty questions are derived from A's TOT, the model answers them, and BitGraph B binds the answer sheet."
         />
       </section>
 
@@ -82,7 +82,7 @@ export function ExamContent() {
         <p className="home-kicker">The claim</p>
         <h2 id="exam-claim">What it proves, and what it does&nbsp;not</h2>
         <ul className="facts" style={{ marginTop: 24 }}>
-          <li><b>Proves:</b> <span>every question is derived from BitGraph A&rsquo;s nonce, which the enclave drew and bound in one atomic action and nobody could see before A existed, so the exact questions did not exist before A, and no training set frozen before A was bound contains them; A&rsquo;s request named the bank, so the bank was fixed before that nonce; BitGraph B bound the answer sheet, which names the paper and A, at a later count in the same epoch; both proofs carry an AWS Nitro attestation of a published BitGraph enclave image, and B&rsquo;s AWS-signed attestation time is when the answers were bound.</span></li>
+          <li><b>Proves:</b> <span>every question is derived from BitGraph A&rsquo;s TOT, which the enclave drew and bound in one atomic action and nobody could see before A existed, so the exact questions did not exist before A, and no training set frozen before A was bound contains them; A&rsquo;s request named the bank, so the bank was fixed before that TOT; BitGraph B bound the answer sheet, which names the paper and A, at a later count in the same epoch; both proofs carry an AWS Nitro attestation of a published BitGraph enclave image, and B&rsquo;s AWS-signed attestation time is when the answers were bound.</span></li>
           <li><b>Does not prove:</b> <span>that the template families are unfamiliar to the model; that the model worked alone, without tools, or quickly; that the answers came from the model the sheet names.</span></li>
         </ul>
       </section>

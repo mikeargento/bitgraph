@@ -91,7 +91,7 @@ export const MENU_GROUPS: MenuGroup[] = [
     label: "Understand",
     question: "What is BitGraph?",
     items: [
-      { href: "/docs/overview", label: "How it works", desc: "A nonce, a file and its position, in one picture." },
+      { href: "/docs/overview", label: "How it works", desc: "A Trusted Origin Token, a file and its position, in one picture." },
       { href: "/subjects", label: "Use cases", desc: "Where a record's position matters." },
       { href: "/docs/trust-model", label: "Trust model", desc: "What you rely on, and what you don't." },
       { href: "/docs/what-bitgraph-is-not", label: "Limits", desc: "What a BitGraph does not prove." },

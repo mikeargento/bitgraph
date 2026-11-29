@@ -9,6 +9,6 @@ Measured 2026-10-28 on the current flow, in Node on an 8-core Apple M3 laptop: o
 
 ## Without disclosure
 
-Each proof holds two signed records: the position record at count N, with the nonce, epoch and key and no field from the content; and the binding at count N+1, which names the digest. The position record is signed on its own. So a holder can withhold the binding and the content entirely and still show the position record: an auditor checks its signature under the same key as an attested proof from that epoch, and learns that the measured enclave established that position, without learning what was bound there.
+Each proof holds two signed records: the Trusted Origin Token (TOT) at count N, with its random number, epoch and key and no field from the content; and the binding at count N+1, which names the digest. The TOT is signed on its own. So a holder can withhold the binding and the content entirely and still show the TOT: an auditor checks its signature under the same key as an attested proof from that epoch, and learns that the measured enclave established that position, without learning what was bound there.
 
 Built into the proof format today. The check uses the verifier’s existing signature and canonical-encoding steps; it is not yet a one-line command.

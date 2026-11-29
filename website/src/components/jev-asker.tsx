@@ -157,7 +157,7 @@ export function JevAsker() {
         <p className="home-kicker">Ask AI</p>
         <h2 id="jev-h">Ask Jev something it could not have seen&nbsp;before</h2>
         <p style={{ marginTop: 24 }}>
-          One click makes BitGraph A. Its nonce, unseen until A is bound, chooses two questions for Jev, an AI. Jev answers, and
+          One click makes BitGraph A. The random number in its Trusted Origin Token (TOT), unseen until A is bound, chooses two questions for Jev, an AI. Jev answers, and
           the record is bound as BitGraph B, after A in the same sequence. Nothing about the questions existed before&nbsp;A.
         </p>
         <div style={{ marginTop: 24, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
@@ -184,7 +184,7 @@ export function JevAsker() {
         // instead of jumping (2026-10-19).
         <div className="demo-reveal"><div>
         <section className="home-section" aria-labelledby="jev-r">
-          <p className="home-kicker">The code: BitGraph A&rsquo;s nonce</p>
+          <p className="home-kicker">The code: BitGraph A&rsquo;s TOT</p>
           <h2 id="jev-r" className="sr-only">Result</h2>
           <div style={{ marginTop: 16 }}><MarkedCode r={r} /></div>
           <ol className="docs-list" style={{ marginTop: 24 }}>
@@ -202,8 +202,8 @@ export function JevAsker() {
           {r.jevError && <p className="db-bad">Jev did not answer ({r.jevError}); the record says so.</p>}
           <p style={{ marginTop: 16 }}>
             {derived === "checking" && "Making the questions again in your browser from A’s proof on bitgraph.ing…"}
-            {derived === "match" && "✓ Made again in your browser from A’s nonce, read from A’s proof on bitgraph.ing: the same code, the same two questions."}
-            {derived === "mismatch" && <span className="db-bad">The questions do not match A&rsquo;s nonce on bitgraph.ing.</span>}
+            {derived === "match" && "✓ Made again in your browser from A’s TOT, read from A’s proof on bitgraph.ing: the same code, the same two questions."}
+            {derived === "mismatch" && <span className="db-bad">The questions do not match A&rsquo;s TOT on bitgraph.ing.</span>}
             {derived === "unavailable" && "A’s proof could not be read just now to remake the questions here; the links below still open both proofs."}
           </p>
           {/* The links are bars (2026-11-12): the home page's bar in ink, a label at the left and an arrow at the right. */}
@@ -222,10 +222,10 @@ export function JevAsker() {
         <div>
           <SandwichFigure
             a="The request"
-            steps={[{ title: "Questions", sub: "From A’s nonce" }, { title: "AI answers", sub: "Jev" }]}
+            steps={[{ title: "Questions", sub: "From A’s TOT" }, { title: "AI answers", sub: "Jev" }]}
             b="The answers"
             caption={<>The questions could not exist before&nbsp;A.<br />The answers are bound at&nbsp;B.</>}
-            label="BitGraph A, the request. Two questions are made from A's nonce, the AI Jev answers them, and BitGraph B binds the record."
+            label="BitGraph A, the request. Two questions are made from A's TOT, the AI Jev answers them, and BitGraph B binds the record."
           />
         </div>
       </section>

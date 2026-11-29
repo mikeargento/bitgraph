@@ -24,7 +24,7 @@ import { Fragment, type ReactNode } from "react";
 const PAYLOADS: Array<{ title: string; sub: string }> = [
   { title: "Block hash", sub: "Places it in time" },
   { title: "Merkle root", sub: "Any amount of data" },
-  { title: "Action or record", sub: "Proved after nonce" },
+  { title: "Action or record", sub: "Proved after the TOT" },
   { title: "Prior BitGraph", sub: "Links moments" },
 ];
 
@@ -34,18 +34,18 @@ function Arrow() {
 
 export function PrimitiveFigure() {
   return (
-    <figure className="pf-figure" aria-label="Inside the enclave, one atomic action: count 1 is a nonce nobody can see or predict, count 2 is the payload, bound after it. The payload can be a block hash, a Merkle root, an action or record, or a prior BitGraph.">
+    <figure className="pf-figure" aria-label="Inside the enclave, one atomic action: count 1 is a Trusted Origin Token nobody can see or predict, count 2 is the payload, bound after it. The payload can be a block hash, a Merkle root, an action or record, or a prior BitGraph.">
       <div className="pf-enclave">
         <div className="pf-enclave-label">Enclave (TEE): one atomic action</div>
         <div className="pf-row pf-row-two">
           <div className="pf-box pf-purple">
-            <div className="pf-title">Count 1: nonce</div>
+            <div className="pf-title">Count 1: TOT</div>
             <div className="pf-sub">Unseen, unpredictable</div>
           </div>
           <Arrow />
           <div className="pf-box pf-green">
             <div className="pf-title">Count 2: payload</div>
-            <div className="pf-sub">Bound after the nonce</div>
+            <div className="pf-sub">Bound after the TOT</div>
           </div>
         </div>
       </div>
@@ -122,7 +122,7 @@ export function WorkFigure() {
   return (
     // A is record, B is stop (2026-10-20: BitGraph A works like a record button and BitGraph B like a stop button;
     // the red record dot and the stop square, labels "Start the recording" / "Stop the recording").
-    <figure className="pf-figure pf-work" aria-label="BitGraph A starts the recording: its nonce becomes the input to the work, a question, an image, or an AI's task. BitGraph B stops the recording and binds the result.">
+    <figure className="pf-figure pf-work" aria-label="BitGraph A starts the recording: its Trusted Origin Token becomes the input to the work, a question, an image, or an AI's task. BitGraph B stops the recording and binds the result.">
       <div className="pf-row pf-row-work">
         <div className="pf-box pf-purple pf-end">
           {/* Record and Stop are the bold words, the BitGraphs the subtext (2026-10-20). */}
@@ -135,7 +135,7 @@ export function WorkFigure() {
           <div className="pf-box pf-grey"><div className="pf-title pf-plain">Question</div></div>
           <div className="pf-box pf-grey"><div className="pf-title pf-plain">Image</div></div>
           <div className="pf-box pf-grey"><div className="pf-title pf-plain">AI task</div></div>
-          <div className="pf-choices-label">made from A&rsquo;s nonce</div>
+          <div className="pf-choices-label">made from A&rsquo;s TOT</div>
         </div>
         <Arrow />
         <div className="pf-box pf-purple pf-end">
@@ -193,12 +193,12 @@ export function SequenceFigure() {
 /** The simple picture: content → [enclave: 1 nonce → 2 bind] → proof, the content entering at step 2 (2026-10-17: simplified to content alone). */
 export function FlowFigure() {
   return (
-    <figure className="pf-figure pf-flow" aria-label="The content's SHA-256 goes into the enclave, which runs one atomic action: count N takes a fresh hardware nonce, count N+1 binds the digest right after it, both signed and attested. The result is a proof anyone can check offline.">
+    <figure className="pf-figure pf-flow" aria-label="The content's SHA-256 goes into the enclave, which runs one atomic action: count N makes a fresh Trusted Origin Token, count N+1 binds the digest right after it, both signed and attested. The result is a proof anyone can check offline.">
       <div className="pf-box pf-grey pf-f-content"><div className="pf-title">SHA-256</div><div className="pf-sub">Of any data</div></div>
       <span className="pf-arrow pf-f-a1" aria-hidden="true" />
       <div className="pf-f-enclave" aria-hidden="true" />
       <div className="pf-enclave-label pf-f-label">Measured AWS Nitro enclave</div>
-      <div className="pf-box pf-purple pf-f-nonce"><div className="pf-title">Count N: nonce</div><div className="pf-sub">Fresh from the hardware RNG</div></div>
+      <div className="pf-box pf-purple pf-f-nonce"><div className="pf-title">Count N: TOT</div><div className="pf-sub">Fresh from the hardware RNG</div></div>
       <span className="pf-arrow pf-f-a2" aria-hidden="true" />
       <div className="pf-box pf-green pf-f-bind"><div className="pf-title">Count N+1: digest</div><div className="pf-sub">Bound right after, signed together</div></div>
       {/* Inside the enclave, under its two steps (2026-10-17), since the text describes the TEE's action. */}

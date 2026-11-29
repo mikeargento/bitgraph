@@ -4,7 +4,7 @@ import { JevAsker } from "@/components/jev-asker";
 /** Ask Jev, rebuilt on two BitGraphs, the current architecture (2026-10-17; unlinked). */
 export const metadata: Metadata = {
   title: "Ask AI",
-  description: "One click makes BitGraph A; two questions are made from its nonce, the AI Jev answers them, and the record is bound as BitGraph B.",
+  description: "One click makes BitGraph A; two questions are made from its Trusted Origin Token (TOT), the AI Jev answers them, and the record is bound as BitGraph B.",
 };
 
 export default function JevPage() {

@@ -4,7 +4,7 @@
 
 /**
  * The image generator on two BitGraphs (restored 2026-10-17, on the same two-BitGraph method),
- * the same shape as Ask AI. One click binds A (a small request file); A's nonce, unseen until A is bound, is the only
+ * the same shape as Ask AI. One click binds A (a small request file); A's TOT, unseen until A is bound, is the only
  * input to the drawing (bitgraph-art/19); the PNG is bound as B, after A. The drawing is deterministic, so nothing is
  * stored: /generate?a=<A's digest> reads A's proof, draws the same picture from its nonce, and looks B up by the PNG's
  * SHA-256. Only digests leave the browser.
@@ -46,7 +46,7 @@ async function lookup(digestB64: string): Promise<Proof | null> {
   return body.proofs?.[0]?.proof ?? null;
 }
 
-/** The picture A's nonce draws: the same bytes on every machine. */
+/** The picture A's TOT draws: the same bytes on every machine. */
 async function draw(a: Proof): Promise<{ png: Uint8Array; digestB64: string }> {
   const art = await makeArtOffThread(unb64(a.commit!.nonceB64!), ART_ALGORITHM_V19);
   return { png: art.png, digestB64: await sha(art.png) };
@@ -64,7 +64,7 @@ export function ArtTwo() {
     setMade((m) => { if (m) URL.revokeObjectURL(m.url); return { a, b, aDigest, bDigest, png, url: URL.createObjectURL(new Blob([png.slice()], { type: "image/png" })) }; });
   }, []);
 
-  // A link that carries A: draw again from A's nonce, then find B by the picture's digest.
+  // A link that carries A: draw again from A's TOT, then find B by the picture's digest.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("a");
     if (!q || !/^[A-Za-z0-9_-]{43}$/.test(q)) return;
@@ -73,7 +73,7 @@ export function ArtTwo() {
         setState("running"); setStep("Reading BitGraph A…");
         const a = await lookup(q);
         if (!a?.commit?.nonceB64) { setState("idle"); return; }
-        setStep("Drawing from A’s nonce…");
+        setStep("Drawing from A’s TOT…");
         const { png, digestB64 } = await draw(a);
         const b = await lookup(digestB64);
         show(a, b, q, digestB64, png); setState("done");
@@ -89,12 +89,12 @@ export function ArtTwo() {
         format: "bitgraph-art-request/1",
         request: crypto.randomUUID(),
         algorithm: ART_ALGORITHM_V19,
-        asks: "An image drawn from this BitGraph's nonce once it is bound.",
+        asks: "An image drawn from this BitGraph's Trusted Origin Token once it is bound.",
       }, null, 2) + "\n");
       const aDigest = await sha(request);
       const a = await bind("request.json", request, "application/json");
       void cacheArtifactToIDB(new File([request.slice()], `bitgraph-${a.commit!.counter}-request.json`, { type: "application/json" }), aDigest).catch(() => {});
-      setStep("Drawing from A’s nonce…");
+      setStep("Drawing from A’s TOT…");
       const { png, digestB64 } = await draw(a);
       setStep("Making BitGraph B…");
       const b = await bind("picture.png", png, "image/png");
@@ -113,7 +113,7 @@ export function ArtTwo() {
         <p className="home-kicker">Generate image</p>
         <h2 id="gen-h">A file that could not exist before BitGraph&nbsp;<span className="h-paren">(</span>A<span className="h-paren">)</span></h2>
         <p style={{ marginTop: 24 }}>
-          One click makes BitGraph A. Its nonce, unseen until A is bound, is the only input to the drawing. The picture is
+          One click makes BitGraph A. The random number in its Trusted Origin Token (TOT), unseen until A is bound, is the only input to the drawing. The picture is
           bound as BitGraph B, after A in the same sequence. Anyone can draw it again from A&rsquo;s proof and get the same&nbsp;bytes.
         </p>
         <div style={{ marginTop: 24, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
@@ -142,8 +142,8 @@ export function ArtTwo() {
         <section className="home-section" aria-labelledby="gen-r">
           <h2 id="gen-r" className="sr-only">The picture</h2>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={made.url} alt={`Drawn from the nonce of BitGraph #${fmt(a.commit!.counter!)}`} style={{ display: "block", width: "100%", height: "auto", aspectRatio: "16 / 9" }} />
-          <div style={{ paddingTop: 40 }}><p className="home-kicker">Drawn from BitGraph A&rsquo;s nonce</p></div>
+          <img src={made.url} alt={`Drawn from the TOT of BitGraph #${fmt(a.commit!.counter!)}`} style={{ display: "block", width: "100%", height: "auto", aspectRatio: "16 / 9" }} />
+          <div style={{ paddingTop: 40 }}><p className="home-kicker">Drawn from BitGraph A&rsquo;s TOT</p></div>
           <div className="gen-nonce"><pre className="jev-code">{urlSafe(a.commit!.nonceB64!)}</pre></div>
           {!b && <p className="db-bad">This picture has no BitGraph B.</p>}
           {/* The links are bars (2026-11-12): the home page's bar in ink, a label at the left and an arrow at the right. */}
@@ -162,10 +162,10 @@ export function ArtTwo() {
         <div>
           <SandwichFigure
             a="The request"
-            steps={[{ title: "Picture", sub: "Drawn from A’s nonce" }]}
+            steps={[{ title: "Picture", sub: "Drawn from A’s TOT" }]}
             b="The picture"
             caption={<>The picture could not exist before&nbsp;A; its bytes are bound at&nbsp;B.</>}
-            label="BitGraph A, the request. A picture is drawn from A's nonce, and BitGraph B binds the picture."
+            label="BitGraph A, the request. A picture is drawn from A's TOT, and BitGraph B binds the picture."
           />
         </div>
       </section>

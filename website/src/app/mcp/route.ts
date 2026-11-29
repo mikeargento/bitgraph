@@ -97,7 +97,7 @@ const handler = createMcpHandler(
       {
         title: "Make a BitGraph",
         description:
-          "Make a BitGraph of each SHA-256 digest: one atomic action inside BitGraph's enclave per digest, a fresh nonce nobody can see, then the digest at the very next count, signed together and attested by the AWS Nitro hardware, whose attestation carries its own timestamp. " +
+          "Make a BitGraph of each SHA-256 digest: one atomic action inside BitGraph's enclave per digest, a fresh Trusted Origin Token (TOT) built on a random number nobody can see ahead of time, then the digest at the very next count, signed together and attested by the AWS Nitro hardware, whose attestation carries its own timestamp. " +
           "Proves the bits were bound at a counted position, right after a value nobody could predict. Permanent: only make BitGraphs of files the user asked for, and never generate content just to record it. " +
           DIGEST_HINT + `. Up to ${MAX_BIND} digests per call; each becomes its own BitGraph.`,
         inputSchema: z.object({

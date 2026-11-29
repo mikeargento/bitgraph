@@ -25,19 +25,19 @@ The signature covers a canonical serialization of the body. A collection member 
 | Field | What it is |
 |---|---|
 | `artifact` | `hashAlg` (`sha256`) and `digestB64`, the content’s SHA-256. |
-| `commit.nonceB64` | The nonce, revealed now that the content is bound. |
-| `commit.slotCounter` | The nonce’s count (N). |
+| `commit.nonceB64` | The random number in the Trusted Origin Token (TOT), revealed now that the content is bound. |
+| `commit.slotCounter` | The TOT’s count (N). |
 | `commit.counter` | The content’s count (N+1), a decimal string. |
-| `commit.slotHashB64` | The SHA-256 of the nonce’s signed position record, carried in `slotAllocation`. |
+| `commit.slotHashB64` | The SHA-256 of the signed TOT. The TOT itself is carried in `slotAllocation`. |
 | `commit.prevB64` | The previous BitGraph: the hash of the BitGraph before this one. Every BitGraph names the one before it inside its signed body, so the sequence is a chain that only the enclave can extend, and nothing can be inserted or removed without breaking it. |
-| `commit.epochId` | The epoch: the base64 SHA-256 of its public key and boot nonce. |
+| `commit.epochId` | The epoch: the base64 SHA-256 of its public key and a random value drawn at boot. |
 | `commit.chainId` | `bitgraph:main`. |
-| `commit.atomic` | `true`: the nonce and the content were bound in one action. |
+| `commit.atomic` | `true`: the TOT and the content were bound in one action. |
 | `signer` | The enclave’s Ed25519 `publicKeyB64` and `signatureB64`. |
 | `environment` | `enforcement` (`measured-tee`), `measurement` (PCR0) and the Nitro `attestation` document. |
 | `proofHash` | The SHA-256 of the signed body, added after signing; it is the attestation’s `user_data`. |
 
-The signature covers the canonical form of the body: object keys sorted by Unicode code point, serialized with no whitespace, encoded as UTF-8. The nonce’s record and the content’s commit are bound four ways: the same nonce, the same key, the record’s hash in the commit, and the nonce’s count below the content’s.
+The signature covers the canonical form of the body: object keys sorted by Unicode code point, serialized with no whitespace, encoded as UTF-8. The TOT and the content’s commit are bound four ways: the same random number, the same key, the TOT’s hash in the commit, and the TOT’s count below the content’s.
 
 ## Checking it
 
@@ -51,7 +51,7 @@ npx @mikeargento/bitgraph-sdk verify <file> --proof <file>.bitgraph.json --pcr0 
 2.  The PCR0 is a published image the verifier accepts.
 3.  For a collection member, the data’s hash walks up its path to the bound root.
 4.  The data’s SHA-256 matches the digest; the Ed25519 signature over the canonical body checks.
-5.  The position record checks: its own signature, the same nonce, key and epoch, and content at exactly its count plus one.
+5.  The TOT checks: its own signature, the same random number, key and epoch, and content at exactly its count plus one.
 
 A key anyone can generate can sign a body that passes a signature check alone. It fails the attested check, because no AWS document covers it. The verifier’s own test does exactly this: `packages/verify/src/__tests__/attested.test.ts`.
 

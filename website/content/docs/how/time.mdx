@@ -10,7 +10,7 @@ The enclave adds no clock of its own. The time in a proof is the attestation’s
 Inside an epoch the order needs nothing outside the enclave. Each BitGraph comes after the one before it, by construction, and the time in each proof is the hardware’s. An epoch is one run, from its first BitGraph to its last:
 
 -   **When an epoch opens.** The enclave starts with a new key and a counter at zero, and signs the new epoch’s id into every proof it makes.
--   **Every file in between.** Each file is one atomic step on the next two counts: a fresh nonce at count N, the file’s SHA-256 at count N+1, attested by AWS Nitro with AWS’s signed time and linked to the proof before it. Nothing leaves the enclave but the proof.
+-   **Every file in between.** Each file is one atomic step on the next two counts: a fresh Trusted Origin Token (TOT) at count N, the file’s SHA-256 at count N+1, attested by AWS Nitro with AWS’s signed time and linked to the proof before it. Nothing leaves the enclave but the proof.
 -   **When an epoch closes.** At the end of the UTC day the enclave makes a closing BitGraph in its own line, binding a short note naming the epoch. Nothing is bound after it, and its proof names the hash of the one before, so the whole sequence ends there.
 
 One public layer is built in: every hour the line is published on Base and that publication is bound back into the line, as the next section describes. Anyone who wants another outside anchor can add their own: an RFC 3161 timestamp authority, a transparency log, or another chain.

@@ -383,7 +383,7 @@ export default function ProofPage() {
       for (const c of r.checks) claims.push({ id: `attestation.${c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, name: c.name, result: c.pass ? "TRUE" : "FALSE", restsOn: "the AWS Nitro attestation", detail: c.detail, level: "offline" });
       if (r.pcr0) claims.push({ id: "attestation.pins", name: "The image is one BitGraph published", result: r.image ? "TRUE" : "FALSE", restsOn: "BitGraph's published enclave images", detail: r.image ? `PCR0 ${r.pcr0.slice(0, 16)}… is the ${r.image.version} image (since ${r.image.since})` : `PCR0 ${r.pcr0.slice(0, 16)}… is not one of BitGraph's`, level: "offline" });
       const attestOk = r.checks.length > 0 && r.checks.every((c) => c.pass) && !!r.image;
-      claims.push({ id: "proof.signature", name: "The signature, the nonce's record and the two consecutive counts", result: r.valid ? "TRUE" : attestOk ? "FALSE" : "UNDETERMINED", restsOn: "Ed25519", detail: r.valid ? "the enclave's key signed this body, the nonce at N and the content at N+1" : (r.reason ?? "did not verify"), level: "offline" });
+      claims.push({ id: "proof.signature", name: "The signature, the Trusted Origin Token (TOT) and the two consecutive counts", result: r.valid ? "TRUE" : attestOk ? "FALSE" : "UNDETERMINED", restsOn: "Ed25519", detail: r.valid ? "the enclave's key signed this body, the TOT at N and the content at N+1" : (r.reason ?? "did not verify"), level: "offline" });
       const ok = r.valid && (inTree === null || inTree);
       const reading = ok
         ? `Bound by BitGraph's published enclave image ${r.image?.version ?? ""}, as the AWS Nitro hardware attests${r.attestedAtMs !== null ? `, at ${new Date(r.attestedAtMs).toISOString().replace("T", " ").slice(0, 19)} UTC` : ""}.${tm ? ` Recorded as file ${(tm.index + 1).toLocaleString("en-US")} of a tree of ${tm.files.toLocaleString("en-US")}, all bound at this position.${bytes ? " Your file is that file." : ""}` : bytes ? " Your file is the committed bytes." : ""} This proves where these bytes were bound in the sequence; the attestation's time is a layer on that position. It says nothing about when or how they were made.`
@@ -1258,7 +1258,7 @@ export default function ProofPage() {
                 ? { id: "bytes.digest", name: "The root document is the bytes the proof names", result: "TRUE", restsOn: "SHA-256", detail: "the root document beside the proof hashes to the signed artifact digest", level: offline }
                 : { id: "bytes.digest", name: "The root document is the bytes the proof names", result: "FALSE", restsOn: "", detail: treeBinding && !treeBinding.ok ? treeBinding.reason : "no root document", level: offline },
               ...(treeBound
-                ? [{ id: "tree.root", name: "The root document carries this position's commitment", result: "TRUE" as const, restsOn: "SHA-256 over the signed position record and its nonce", detail: `a tree of ${treeBound.count.toLocaleString()} file${treeBound.count === 1 ? "" : "s"}, root ${bytesToHex(treeBound.root).slice(0, 16)}\u2026`, level: offline }]
+                ? [{ id: "tree.root", name: "The root document carries this position's commitment", result: "TRUE" as const, restsOn: "SHA-256 over the signed Trusted Origin Token and its random number", detail: `a tree of ${treeBound.count.toLocaleString()} file${treeBound.count === 1 ? "" : "s"}, root ${bytesToHex(treeBound.root).slice(0, 16)}\u2026`, level: offline }]
                 : []),
               treeMember
                 ? { id: "tree.member", name: "The file in hand is in the tree", result: "TRUE", restsOn: "SHA-256 (RFC 9162 path)", detail: `file ${(treeMember.index + 1).toLocaleString()} of ${treeMember.count.toLocaleString()}; ${treeMember.floorCovers === "record" ? "kept as is: it existed by the commit" : "its committed bytes were finished after the position opened"}`, level: offline }
@@ -1312,7 +1312,7 @@ export default function ProofPage() {
             positions: showPositions ? { intro: positions.length === 1 ? "One position." : `${positions.length} positions. Each sits at its own place in the sequence.`, rows: positionRows } : null,
             positionRecord: slot ? [
               { label: "Position", value: `#${slot.counter}`, highlight: true },
-              ...(slot.nonceB64 ? [{ label: "Nonce", value: String(slot.nonceB64), mono: true }] : []),
+              ...(slot.nonceB64 ? [{ label: "TOT random number", value: String(slot.nonceB64), mono: true }] : []),
               ...(slot.signatureB64 ? [{ label: "Signature", value: String(slot.signatureB64), mono: true }] : []),
               ...(slot.epochId ? [{ label: "Epoch", value: String(slot.epochId), mono: true }] : []),
             ] : [],
@@ -1320,9 +1320,9 @@ export default function ProofPage() {
               { label: "Commit position", value: `#${commit.counter}`, highlight: true },
               ...(!slot && commit.epochId ? [{ label: "Epoch", value: String(commit.epochId), mono: true }] : []),
               ...(commit.prevB64 ? [{ label: "Previous BitGraph", value: commit.prevB64, mono: true }] : []),
-              ...(!slot && commit.nonceB64 ? [{ label: "Nonce", value: commit.nonceB64, mono: true }] : []),
+              ...(!slot && commit.nonceB64 ? [{ label: "TOT random number", value: commit.nonceB64, mono: true }] : []),
               ...(!slot && commit.slotCounter != null ? [{ label: "Reserved position", value: `#${commit.slotCounter}` }] : []),
-              ...(commit.slotHashB64 ? [{ label: "Position record hash", value: commit.slotHashB64, mono: true }] : []),
+              ...(commit.slotHashB64 ? [{ label: "TOT hash", value: commit.slotHashB64, mono: true }] : []),
             ],
             // In the order they come about: the epoch's key, the signature it makes, then the finished proof's hash.
             signatureRows: [

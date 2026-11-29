@@ -4,7 +4,7 @@ import { ArtTwo } from "@/components/art-two";
 /** The image generator, rebuilt on two BitGraphs with the same method as the other demos (2026-10-17; unlinked). */
 export const metadata: Metadata = {
   title: "Generate image",
-  description: "One click makes BitGraph A; its nonce draws a picture, and the picture is bound as BitGraph B.",
+  description: "One click makes BitGraph A; its Trusted Origin Token (TOT) draws a picture, and the picture is bound as BitGraph B.",
 };
 
 export default function GeneratePage() {
