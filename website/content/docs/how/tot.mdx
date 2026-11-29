@@ -1,0 +1,91 @@
+---
+title: "The Trusted Origin Token"
+description: "A single-use token, made and spent in one step."
+---
+
+A Trusted Origin Token (TOT) is a token that allows one record to be made. It is made inside a trusted execution environment at the moment a file’s hash arrives, and it is spent on that hash in the same atomic operation.
+
+A TOT is a small signed record that takes one count. It is made, spent and attested in one atomic step inside the enclave, and the proof is the only thing that ever leaves.
+
+A BitGraph is the proof that one TOT was used, exactly once.
+
+## What a TOT holds.
+
+It has four things in it, and one thing it never has.
+
+| | |
+|---|---|
+| **A random number** | 32 bytes from the enclave’s hardware. Nobody could predict it or choose it. |
+| **A count** | The next number on a counter that only moves forward. |
+| **An epoch** | Which run of the enclave made it. |
+| **A key** | The enclave’s public key for that epoch, which also signs the TOT. |
+| **Never** | The file’s hash, or anything else from the request. |
+
+The random number is drawn with no input from the request, so a file cannot influence the TOT that will be spent on it.
+
+In a proof, the TOT is the record named `slotAllocation`.
+
+## Made, then spent.
+
+Each BitGraph takes two counts, one right after the other. The first is the TOT. The second is the record that spends it on the hash that arrived. The same key signs both.
+
+1.  **A hash arrives.** The enclave checks that it is a SHA-256 and nothing else.
+2.  **The TOT is made.** The hardware draws the random number, with no input from the request. The enclave gives it the next count and signs it.
+3.  **The TOT is spent.** A second record, at the very next count, holds the file’s hash and the hash of the TOT. The same key signs it.
+4.  **The proof is released.** The hardware attests to the record that spends the TOT, and the counter moves by exactly two.
+
+If any step fails, nothing is released, the counter does not move, and the random number never leaves the enclave. Step by step, with the figure: [The mechanism](/how/mechanism).
+
+## Why it needs no wallet or ledger.
+
+A token that allows one thing to happen normally needs a ledger. Something has to track which tokens exist, who holds them and which are spent, or the same token gets used twice.
+
+A TOT is never held. There is no moment when one exists outside the enclave and has not been spent, so there is nothing to track.
+
+| A token, normally | A TOT |
+|---|---|
+| Made ahead of time | Made when a file’s hash arrives |
+| Held in a wallet | Held by nobody |
+| Tracked on a ledger, so it can’t be spent twice | Spent in the step that makes it |
+| Can be passed to someone else | Bound to one hash. It can’t be passed on or pointed at another |
+
+Take a token on Ethereum. It is an entry in a contract’s records on a shared ledger. It can sit unused in a wallet, so the ledger has to track who holds it, and moving it takes a transaction that costs a fee.
+
+A TOT has no balance, no wallet and no transaction of its own. The enclave makes it and spends it on the arriving hash in one step, and the proof is the only thing that leaves. Nothing is left to transfer or to spend twice, so nothing needs a ledger.
+
+## What keeps it single-use.
+
+- **It can’t be spent twice.** The counter can’t go backward within its epoch, and the count right after a TOT is taken by the record that spent it.
+- **It can’t be made ahead of time.** The random number is drawn after the hash arrives, and it can’t be predicted.
+- **It can’t be moved to another file.** The record that spends a TOT holds the TOT’s hash and is signed by the same key. Change the file’s hash and the signature no longer checks.
+- **The file can’t steer it.** A TOT has no place to put the file’s hash, and the hardware’s random number takes nothing from the request.
+
+Each epoch has its own key and starts its count from zero, so there is no single counter across epochs. What links one epoch to the next is the [hourly publication](/how/time). More on counts and epochs: [The sequence](/how/sequence).
+
+## What “origin” means.
+
+The origin is the origin of the position: the place in line where a record begins. It is not the origin of the file.
+
+The position is new even if the file is old. An old file can be bound today, and it gets a new position.
+
+A TOT says nothing about who made a file, whether its contents are true, or how old it is. It says one thing: this hash was bound at this count, right after this random number, inside this enclave.
+
+“Trusted” is about who made the token. An AWS Nitro enclave running a published, reproducible build made it, and the hardware’s attestation says so. What that rests on: [Trust and threats](/how/trust).
+
+## After it is spent.
+
+Once a TOT is spent, its random number is in the proof for anyone to read. That number did not exist before, so anything that contains it was made after that BitGraph.
+
+This is how two BitGraphs bracket work between them. The first supplies a random number that could not have existed earlier. The work is made from that number. The second binds a result that contains it. The [demos](/examples) run this way.
+
+## Checking one.
+
+Anyone who holds a proof can check its TOT offline, without BitGraph:
+
+1.  The TOT’s own signature checks.
+2.  The record that spends it holds the TOT’s hash.
+3.  Both records carry the same random number, key and epoch.
+4.  The spend’s count is the TOT’s count plus one.
+5.  The hardware’s attestation covers the record that spends it. That record holds the TOT’s hash, so the TOT is covered too.
+
+Every field, and the full check: [The proof and checking it](/how/proof).

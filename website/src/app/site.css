@@ -421,3 +421,6 @@
    stands on its own line with the sentence under it, and the dash is dropped. */
 .pillars-list .sep { white-space: pre; }
 @container (max-width: 560px) { .pillars-list strong { display: block; } .pillars-list .sep { display: none; } }
+
+/* A table written with no column names (| | | in the MDX) shows no empty first row. */
+.prose table thead:not(:has(th:not(:empty))) { display: none; }
