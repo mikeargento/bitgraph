@@ -22,11 +22,13 @@ Photographs, music and audio, artwork, AI-generated images and video.
 
 Each in more detail: [Use cases](/use-cases). How a BitGraph is made and checked: [How it works](/how).
 
-## One spot, used once.
+## A token that needs no ledger.
 
-A Trusted Origin Token (TOT) is a single-use position made inside a trusted execution environment. When a file’s hash arrives, the enclave draws a random value nobody could predict or choose, assigns it the next count on a counter that only moves forward, and binds the hash at the very next count. Both steps are cryptographically bound and attested by the hardware.
+Picture a token that allows one record to be made. One token, one record. Tokens like that normally need a ledger: something has to track which tokens exist, who holds them and which are spent, or the same token gets used twice.
 
-A TOT never sits unused. It is made and used in the same atomic operation, so there is nothing to track and nothing to spend twice. The counter can’t go backward within its epoch, so a position can’t be reused. The random value can’t be predicted, so the token can’t be made ahead of time.
+BitGraph removes the ledger by never letting a token sit unused. A Trusted Origin Token (TOT) is made inside a trusted execution environment at the moment a file’s hash arrives, and it is spent in the same atomic operation. The enclave draws a random value nobody could predict or choose, assigns it the next count on a counter that only moves forward, and binds the hash at the very next count. Both steps are cryptographically bound and attested by the hardware.
+
+Nobody ever holds a token, so there is nothing to track and nothing to spend twice. The counter can’t go backward within its epoch, so a token can’t be reused. The random value can’t be predicted, so a token can’t be made ahead of time.
 
 A BitGraph is the proof that one TOT was used, exactly once.
 
