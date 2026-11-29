@@ -22,8 +22,8 @@ function buildMonths(todayISO: string): MonthGrid[] {
       leading: new Date(Date.UTC(y, m - 1, 1)).getUTCDay(),
       days: Array.from({ length: daysInMonth }, (_, i) => {
         const iso = `${y}-${pad2(m)}-${pad2(i + 1)}`;
-        if (iso === todayISO) return { n: i + 1, kind: "today", href: "/bitgraphs", ariaLabel: "Today" } as CalendarDay;
-        if (iso >= LEDGER_FIRST_DAY && iso < todayISO) return { n: i + 1, kind: "recorded", href: `/bitgraphs?day=${iso}` } as CalendarDay;
+        if (iso === todayISO) return { n: i + 1, kind: "today", href: "/records", ariaLabel: "Today" } as CalendarDay;
+        if (iso >= LEDGER_FIRST_DAY && iso < todayISO) return { n: i + 1, kind: "recorded", href: `/records?day=${iso}` } as CalendarDay;
         return { n: i + 1, kind: iso > todayISO ? "future" : "idle" } as CalendarDay;
       }),
     });

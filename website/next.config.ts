@@ -64,11 +64,14 @@ const nextConfig: NextConfig = {
       { source: "/api-reference", destination: docs, permanent: false },
       { source: "/overview", destination: docs, permanent: false },
       { source: "/spec", destination: docs, permanent: false },
-      { source: "/roll", destination: "/bitgraphs", permanent: false },
-      { source: "/rolls", destination: "/bitgraphs", permanent: false },
+      { source: "/roll", destination: "/records", permanent: false },
+      { source: "/rolls", destination: "/records", permanent: false },
       // The list of every BitGraph moved from /ledger (2026-11-28); a query such as ?day= carries over.
-      { source: "/ledger", destination: "/bitgraphs", permanent: true },
-      { source: "/ledger/:path*", destination: "/bitgraphs/:path*", permanent: true },
+      // The list of every BitGraph is Records; its two earlier addresses go there.
+      { source: "/ledger", destination: "/records", permanent: true },
+      { source: "/ledger/:path*", destination: "/records/:path*", permanent: true },
+      { source: "/bitgraphs", destination: "/records", permanent: false },
+      { source: "/bitgraphs/:path*", destination: "/records/:path*", permanent: false },
       ...[
         "/generate/:path+", "/benchmark", "/ceilings", "/ceilings/:path*", "/deck",
         "/fuse", "/subjects", "/uses", "/why", "/solutions", "/image", "/portrait", "/painting",

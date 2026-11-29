@@ -1,14 +1,14 @@
 {
   "pages": [
     "[Home](/)",
-    "[Make a BitGraph](/demos)",
-    "[BitGraphs](/bitgraphs)",
-    "[Calendar](/bitgraphs/calendar)",
-    "use-cases",
-    "licensing",
-    "[Contact](/contact)",
     "how",
     "examples",
-    "integrate"
+    "integrate",
+    "[Make a BitGraph](/demos)",
+    "[Records](/records)",
+    "[Calendar](/records/calendar)",
+    "use-cases",
+    "licensing",
+    "[Contact](/contact)"
   ]
 }

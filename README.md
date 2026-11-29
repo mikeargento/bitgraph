@@ -14,7 +14,7 @@ binds the hash at a counted position, right after a fresh Trusted Origin Token (
 JSON file that checks offline, without BitGraph. Once an hour a fingerprint of the sequence is published on Base;
 no blockchain is read to make a proof.
 
-[Make a BitGraph](https://bitgraph.ing/demos) · [BitGraphs](https://bitgraph.ing/bitgraphs) · [Demos](https://bitgraph.ing/examples) · [Technology](https://bitgraph.ing/technology) · [Developers](https://bitgraph.ing/integrate) · [Licensing](https://bitgraph.ing/licensing)
+[Make a BitGraph](https://bitgraph.ing/demos) · [Records](https://bitgraph.ing/records) · [Demos](https://bitgraph.ing/examples) · [Technology](https://bitgraph.ing/technology) · [Developers](https://bitgraph.ing/integrate) · [Licensing](https://bitgraph.ing/licensing)
 
 ## The mechanism
 
