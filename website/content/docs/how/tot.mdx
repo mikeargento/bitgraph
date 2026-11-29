@@ -1,17 +1,13 @@
 ---
-title: "The Trusted Origin Token"
+title: "Trusted Origin Token (TOT)"
 description: "A single-use token, made and spent in one step."
 ---
 
 A Trusted Origin Token (TOT) is a token that allows one record to be made. It is made inside a trusted execution environment at the moment a file’s hash arrives, and it is spent on that hash in the same atomic operation.
 
-A TOT is a small signed record that takes one count. It is made, spent and attested in one atomic step inside the enclave, and the proof is the only thing that ever leaves.
-
 A BitGraph is the proof that one TOT was used, exactly once.
 
-## What a TOT holds.
-
-It has four things in it, and one thing it never has.
+The token itself is a small signed record that takes one count. The proof is the only thing that ever leaves the enclave. A TOT has four things in it, and one thing it never has.
 
 | | |
 |---|---|
