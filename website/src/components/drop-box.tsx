@@ -236,13 +236,13 @@ async function firstsOf(digests: string[], onProgress?: (done: number) => void):
   await pool(batches, 3, async (batch) => {
     const keys = batch.map(toUrlSafe);
     const res = await fetch("/api/proofs/batch", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ digests: keys }) });
-    if (!res.ok) throw new Error(`the ledger answered ${res.status}`);
+    if (!res.ok) throw new Error(`the server answered ${res.status}`);
     const body = (await res.json()) as { results?: Record<string, { proofs?: Array<{ proof: Proof; writeTime?: number | null; kind?: string }>; unavailable?: boolean }>; environments?: Record<string, Record<string, unknown>> };
     const results = body.results ?? {};
     attachEnvironments(results as never, body.environments);
     batch.forEach((d, k) => {
       const r = results[keys[k]!];
-      if (!r || r.unavailable) throw new Error("part of the ledger could not be read");
+      if (!r || r.unavailable) throw new Error("part of the list could not be read");
       const f = earliestOf((r.proofs ?? []).filter((e) => !e.kind || e.kind === "recorded"));
       if (f) out.set(d, f);
     });

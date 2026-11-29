@@ -14,7 +14,7 @@ First a number nobody could predict, then your record, bound right after it in a
 5.  **Attest, then sign.** The hardware is asked for an attestation whose user data is the SHA-256 of the canonical signed body; the body is then signed.
 6.  **Advance.** Only now does the counter move, by exactly two, and the chain hash update. The proof is released.
 
-Why the nonce: it is what makes the position its own. Because it is drawn after the digest arrives, a position cannot be reserved in advance and filled later, and every proof carries a value no one could have known before it existed. Work made from one BitGraph’s published nonce could not have existed before that BitGraph, which is how two BitGraphs bracket work between them.
+Why the nonce: it is what makes the position its own. Because it is drawn after the digest arrives, a position cannot be reserved in advance and filled later, and every proof carries a value no one could have known before it existed. That single-use position is the Trusted Origin Token (TOT): made and used in the same action, so there is never an unused one to keep track of. Work made from one BitGraph’s published nonce could not have existed before that BitGraph, which is how two BitGraphs bracket work between them.
 
 ## Atomic by construction
 

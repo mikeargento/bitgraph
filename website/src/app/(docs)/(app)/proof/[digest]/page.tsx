@@ -1225,7 +1225,7 @@ export default function ProofPage() {
           })) : [];
           // The BitGraphed file (carrier/6) is offered for a proof made in one atomic action, with the file in hand.
           const carrierPossible = Boolean(cachedFile && !isSet && !isTree && atomicCarrier);
-          const PROOF_PIECE: DownloadView = { label: "Proof (.json)", busyLabel: "Proof (.json)", onClick: downloadProof, busy: false, desc: "The signed proof alone, byte for byte as the ledger serves it." };
+          const PROOF_PIECE: DownloadView = { label: "Proof (.json)", busyLabel: "Proof (.json)", onClick: downloadProof, busy: false, desc: "The signed proof alone, byte for byte as BitGraph serves it." };
           const CARRIER_PIECE: DownloadView = { label: "BitGraphed file", busyLabel: "Assembling\u2026", onClick: () => void downloadCarrier(), busy: carrierBusy, desc: "The file with the proof inside: one file that verifies with nothing else." };
           const pieces: DownloadView[] = isTree
             ? [PROOF_PIECE]

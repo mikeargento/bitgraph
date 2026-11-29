@@ -18,7 +18,7 @@ export const viewport: Viewport = {
 };
 
 const SITE_DESCRIPTION =
-  "BitGraph instantly makes any digital file a one-of-a-kind record. No NFTs, wallets, or blockchain required.";
+  "BitGraph instantly makes any digital file a one-of-a-kind record. No blockchain required.";
 
 export const metadata: Metadata = {
   title: {

@@ -2,8 +2,8 @@
   "pages": [
     "[Home](/)",
     "[Make a BitGraph](/demos)",
-    "[Ledger](/ledger)",
-    "[Calendar](/ledger/calendar)",
+    "[BitGraphs](/bitgraphs)",
+    "[Calendar](/bitgraphs/calendar)",
     "use-cases",
     "licensing",
     "[Contact](/contact)",

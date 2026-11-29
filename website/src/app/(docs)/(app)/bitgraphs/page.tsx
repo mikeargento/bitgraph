@@ -12,7 +12,7 @@ import { LEDGER_FIRST_DAY, ledgerPage, type LedgerPage } from "@/lib/running-led
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Ledger",
+  title: "BitGraphs",
   description: "Every BitGraph, in order, newest first. Open any one for its proof.",
 };
 
@@ -55,21 +55,21 @@ export default async function LedgerPageView({ searchParams }: { searchParams: P
 
   const dayLinks = (
     <div className="rl-days">
-      {prev >= LEDGER_FIRST_DAY && <a href={`/ledger?day=${prev}`}>&lsaquo; {shortLabel(prev)}</a>}
-      {next && <a href={next >= todayUTC ? "/ledger" : `/ledger?day=${next}`}>{next >= todayUTC ? "Today" : shortLabel(next)} &rsaquo;</a>}
-      <Link href="/ledger/calendar">All days</Link>
+      {prev >= LEDGER_FIRST_DAY && <a href={`/bitgraphs?day=${prev}`}>&lsaquo; {shortLabel(prev)}</a>}
+      {next && <a href={next >= todayUTC ? "/bitgraphs" : `/bitgraphs?day=${next}`}>{next >= todayUTC ? "Today" : shortLabel(next)} &rsaquo;</a>}
+      <Link href="/bitgraphs/calendar">All days</Link>
     </div>
   );
 
   return (
     <div className="frame home home-typing prose home-scroll docs-page tools-page sx-page ledger-page">
-      <h1>Ledger</h1>
+      <h1>BitGraphs</h1>
       <section className="home-section" aria-labelledby="ledger-h">
         <p className="home-kicker">Calendar</p>
         <h2 id="ledger-h">{day ? longLabel(day) : "Every BitGraph, in order."}</h2>
         {dayLinks}
         {failed || !page ? (
-          <p className="rl-empty">The ledger could not be read. Try again in a moment.</p>
+          <p className="rl-empty">The list could not be read. Try again in a moment.</p>
         ) : (
           <LedgerRows key={shown} day={shown} live={!day} initial={page.rows} newestKey={page.newestKey} hasOlder={page.hasOlder} />
         )}

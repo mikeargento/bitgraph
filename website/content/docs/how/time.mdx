@@ -34,7 +34,7 @@ The enclave gives every BitGraph its place in line. Once an hour, BitGraph publi
 1.  **Fingerprint.** The BitGraphs made since the last write are hashed into one tree (RFC 6962, SHA-256), each leaf the hash of a whole proof. The tree’s root stands for all of them, in order.
 2.  **Write.** One small transaction on Base carries the root, the epoch, the first and last counts it covers, how many BitGraphs that is, and the hash of the write before it. An epoch’s first write also names the epoch’s public key.
 3.  **Confirm.** The write is kept once ten more blocks have been built on top of it and its block is still part of the chain.
-4.  **Bind back.** BitGraph then makes one ordinary BitGraph of a short note naming that transaction and its block. On the [Calendar](/ledger) that row reads “Published on Base”. Every BitGraph after it was made after that block.
+4.  **Bind back.** BitGraph then makes one ordinary BitGraph of a short note naming that transaction and its block. In the list of [BitGraphs](/bitgraphs) that row reads “Published on Base”. Every BitGraph after it was made after that block.
 
 ### What it gives
 

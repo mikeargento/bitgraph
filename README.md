@@ -14,7 +14,7 @@ binds the hash at a counted position, right after a fresh hardware nonce, signed
 JSON file that checks offline, without BitGraph. Once an hour a fingerprint of the sequence is published on Base;
 no blockchain is read to make a proof.
 
-[Make a BitGraph](https://bitgraph.ing/demos) · [Calendar](https://bitgraph.ing/ledger) · [Demos](https://bitgraph.ing/examples) · [Technology](https://bitgraph.ing/technology) · [Developers](https://bitgraph.ing/integrate) · [Licensing](https://bitgraph.ing/licensing)
+[Make a BitGraph](https://bitgraph.ing/demos) · [BitGraphs](https://bitgraph.ing/bitgraphs) · [Demos](https://bitgraph.ing/examples) · [Technology](https://bitgraph.ing/technology) · [Developers](https://bitgraph.ing/integrate) · [Licensing](https://bitgraph.ing/licensing)
 
 ## The mechanism
 
@@ -201,7 +201,7 @@ No terms are published here. Start at [bitgraph.ing/licensing](https://bitgraph.
 | [`packages/mcp`](packages/mcp) | `@mikeargento/bitgraph-mcp`. The same for AI agents. |
 | [`packages/audit`](packages/audit) | `@mikeargento/bitgraph-audit`, MIT. Checks a folder of proofs offline. |
 | [`spec`](spec), [`docs`](docs) | Format specifications. `spec/SPEC.md` and `spec/SPEC-v2.md` are frozen: their hashes are signed into the tree proofs made under them. |
-| [`website`](website) | [bitgraph.ing](https://bitgraph.ing): the technology and evaluation pages, Make, the Calendar of BitGraphs and the proof pages. |
+| [`website`](website) | [bitgraph.ing](https://bitgraph.ing): the technology and evaluation pages, Make, the list of every BitGraph and the proof pages. |
 
 ## License
 
