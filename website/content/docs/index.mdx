@@ -10,7 +10,7 @@ description: "BitGraph instantly makes any digital file a one-of-a-kind record."
 
 ## A token that needs no ledger.
 
-Picture a token that allows one record to be made. One token, one record. Tokens like that normally need a ledger: something has to track which tokens exist, who holds them and which are spent, or the same token gets used twice.
+Imagine a token that allows one record to be made. One token, one record. Tokens like that normally need a ledger: something has to track which tokens exist, who holds them and which are spent, or the same token gets used twice.
 
 BitGraph removes the ledger by never letting a token sit unused. A Trusted Origin Token (TOT) is made inside a trusted execution environment at the moment a file’s hash arrives, and it is spent in the same atomic operation. The enclave draws a random value nobody could predict or choose, assigns it the next count on a counter that only moves forward, and binds the hash at the very next count. Both steps are cryptographically bound and attested by the hardware.
 
