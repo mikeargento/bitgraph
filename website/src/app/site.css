@@ -431,11 +431,12 @@
 
 /* Link cards (Home's four, the topics under How it works): white on the gray page with a clear edge, a semibold title
    and a description dark enough to read. The framework's card is almost the page's own gray, with a faint edge and
-   gray text. In dark mode the card is a raised gray. */
-a[data-card] { background: #ffffff; border-color: #cfcfcf; }
-a[data-card]:hover { background: #ffffff; border-color: var(--link-color); }
-a[data-card] > h3 { font-weight: 600; font-size: 15px; }
-a[data-card] > div { color: #454545; }
-.dark a[data-card] { background: color-mix(in oklab, var(--color-fd-foreground) 7%, var(--color-fd-background)); border-color: color-mix(in oklab, var(--color-fd-foreground) 22%, var(--color-fd-background)); }
-.dark a[data-card]:hover { background: color-mix(in oklab, var(--color-fd-foreground) 7%, var(--color-fd-background)); border-color: var(--link-color); }
-.dark a[data-card] > div { color: color-mix(in oklab, var(--color-fd-foreground) 78%, var(--color-fd-background)); }
+   gray text. In dark mode the card is a raised gray. The framework marks heading links with data-card too, so the
+   card is picked out by its own background class. */
+a[data-card].bg-fd-card { background: #ffffff; border-color: #cfcfcf; }
+a[data-card].bg-fd-card:hover { background: #ffffff; border-color: var(--link-color); }
+a[data-card].bg-fd-card > h3 { font-weight: 600; font-size: 15px; }
+a[data-card].bg-fd-card > div { color: #454545; }
+.dark a[data-card].bg-fd-card { background: color-mix(in oklab, var(--color-fd-foreground) 7%, var(--color-fd-background)); border-color: color-mix(in oklab, var(--color-fd-foreground) 22%, var(--color-fd-background)); }
+.dark a[data-card].bg-fd-card:hover { background: color-mix(in oklab, var(--color-fd-foreground) 7%, var(--color-fd-background)); border-color: var(--link-color); }
+.dark a[data-card].bg-fd-card > div { color: color-mix(in oklab, var(--color-fd-foreground) 78%, var(--color-fd-background)); }
