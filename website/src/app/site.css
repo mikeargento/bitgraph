@@ -67,13 +67,15 @@
 .app-page ul { list-style: disc; }
 .app-page ol { list-style: decimal; }
 .app-page li { margin: 8px 0; }
-.app-page a:hover { text-decoration: underline; }
+@media (hover: hover) { .app-page a:hover { text-decoration: underline; } }
 .app-page code { font-family: var(--font-code); font-size: 0.875em; background: var(--code-bg); padding: 1px 4px; border-radius: 4px; }
 .app-page pre { font-family: var(--font-code); font-size: 13px; line-height: 1.55; background: var(--code-bg); border: 1px solid var(--color-fd-border); padding: 12px 16px; overflow-x: auto; border-radius: 8px; margin: 0 0 20px; }
 .app-page .home-kicker, .app-page .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .app-page .sx-fine, .app-page .note { font-size: 14px; color: var(--dim); }
 .nb { white-space: nowrap; }
 
+/* Every highlight under the pointer on this site is inside "@media (hover: hover)", so it applies only where there
+   is a pointer to move away. On a phone a tap would otherwise leave the highlight stuck on the thing just touched. */
 /* Buttons on the working pages: one kind, outlined in cobalt with cobalt text, a faint cobalt tint under the pointer. */
 .app-page .bg-action-link, .app-page .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box;
@@ -81,7 +83,7 @@
   color: var(--link-color); background: transparent; border: 1px solid var(--link-color); text-decoration: none; cursor: pointer;
 }
 .app-page a.bg-action-link, .app-page a.bg-action-link:hover { color: var(--link-color); text-decoration: none; }
-.app-page .bg-action-link:hover, .app-page .btn:hover { background: color-mix(in oklab, var(--link-color) 10%, transparent); }
+@media (hover: hover) { .app-page .bg-action-link:hover, .app-page .btn:hover { background: color-mix(in oklab, var(--link-color) 10%, transparent); } }
 .app-page .bg-action-link[disabled], .app-page button[disabled] { opacity: 0.5; cursor: default; }
 .app-page .sx-cta, .app-page .demo-bars { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
 
@@ -89,7 +91,7 @@
 .app-page .code-block { position: relative; margin: 0 0 16px; }
 .app-page .code-block pre { margin: 0; padding-right: 64px; }
 .app-page .code-copy { position: absolute; top: 6px; right: 6px; display: inline-flex; align-items: center; gap: 4px; font: inherit; font-size: 12px; padding: 3px 8px; background: var(--sheet); border: 1px solid var(--line); color: var(--dim); cursor: pointer; }
-.app-page .code-copy:hover { color: var(--ink); }
+@media (hover: hover) { .app-page .code-copy:hover { color: var(--ink); } }
 
 /* ── The mechanism figure (components/mechanism-figure.tsx) ──
    Rounded boxes, a dashed enclave, the position record green and the commit purple. The digest's line comes down from
@@ -177,13 +179,14 @@
 
 /* ── The drop box (components/drop-box.tsx) ── */
 .db-zone { display: flex; flex-direction: column; align-items: center; gap: 8px; box-sizing: border-box; padding: 40px 24px; margin: 16px 0; border: 2px dashed var(--line); background: var(--panel); text-align: center; cursor: pointer; }
-.db-zone:hover, .db-zone.is-over, .db-zone[data-over] { border-color: var(--link); }
+.db-zone.is-over, .db-zone[data-over] { border-color: var(--link); }
+@media (hover: hover) { .db-zone:hover { border-color: var(--link); } }
 .db-zone-hero { display: none; }
 .db-zone-icon { color: var(--dim); }
 .db-zone-title { font-size: 16px; }
 .db-zone-sub { font-size: 13px; color: var(--dim); }
 .db-zone-pick { font: inherit; color: var(--link); background: none; border: 0; padding: 0; cursor: pointer; }
-.db-zone-pick:hover { text-decoration: underline; }
+@media (hover: hover) { .db-zone-pick:hover { text-decoration: underline; } }
 .db-zone-touch { display: none; }
 @media (hover: none) { .db-zone-desk { display: none; } .db-zone-touch { display: inline; } }
 .bg-working { display: none; }
@@ -196,7 +199,7 @@
 .db-ok { color: var(--ok); }
 .db-bad { color: var(--err); }
 .db-link { font: inherit; color: var(--link); background: none; border: 0; padding: 0; cursor: pointer; }
-.db-link:hover { text-decoration: underline; }
+@media (hover: hover) { .db-link:hover { text-decoration: underline; } }
 .db-make { margin: 12px 0; }
 @media (max-width: 560px) { .db-row { grid-template-columns: minmax(0, 1fr); } }
 
@@ -217,7 +220,7 @@
 .rl-rows { border-top: 1px solid var(--line); }
 .rl-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 16px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--line-2); font-size: 14px; color: var(--ink); }
 .app-page a.rl-row { color: var(--ink); }
-.app-page a.rl-row:hover { text-decoration: none; background: var(--panel); }
+@media (hover: hover) { .app-page a.rl-row:hover { text-decoration: none; background: var(--panel); } }
 .rl-num { font-family: var(--font-code); font-size: 13px; color: var(--dim); }
 .rl-what code { background: none; padding: 0; font-size: 13px; color: var(--link); }
 .rl-what.is-floor { color: var(--dim); }
@@ -242,7 +245,7 @@
 .pv-strong { font-weight: 600; }
 .pv-nowrap { white-space: nowrap; }
 .pv-link, .pv-link-btn { font: inherit; font-size: 14px; color: var(--link); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: none; }
-.pv-link:hover, .pv-link-btn:hover { text-decoration: underline; }
+@media (hover: hover) { .pv-link:hover, .pv-link-btn:hover { text-decoration: underline; } }
 .pv-link-btn[disabled] { color: var(--dim); cursor: default; }
 .pv-note, .pv-sub-note, .pv-offline-text { font-size: 14px; color: var(--dim); }
 .pv-sub { margin: 8px 0; }
@@ -268,7 +271,7 @@
 .app-page .pv-raw pre { margin: 0; border: 0; border-radius: 0; background: none; padding: 12px 44px 12px 16px; font-family: var(--font-code); font-size: 12.5px; line-height: 1.55; white-space: pre; color: var(--color-fd-foreground); }
 .pv-raw .pv-copy { position: sticky; float: right; top: 8px; margin: 8px 8px 0 0; }
 .pv-copy { display: inline-flex; align-items: center; justify-content: center; padding: 4px; color: var(--color-fd-muted-foreground); background: var(--color-fd-background); border: 1px solid var(--color-fd-border); border-radius: 6px; cursor: pointer; }
-.pv-copy:hover { color: var(--color-fd-foreground); }
+@media (hover: hover) { .pv-copy:hover { color: var(--color-fd-foreground); } }
 .pv-reading { font-size: 14px; }
 .pv-reading.is-false { color: var(--err); }
 .pv-reading-clamp { max-height: 7.5em; overflow: hidden; }
@@ -340,7 +343,7 @@
 .demo-links { display: flex; flex-wrap: wrap; gap: 4px 10px; }
 .rec-card { display: block; border: 1px solid var(--color-fd-border); border-radius: 8px; padding: 12px 14px; font-size: 13px; line-height: 1.45; background: var(--color-fd-card); }
 .prose a.rec-card, .prose a.rec-card * { color: var(--color-fd-foreground); text-decoration: none; }
-.prose a.rec-card:hover { border-color: var(--link-color); }
+@media (hover: hover) { .prose a.rec-card:hover { border-color: var(--link-color); } }
 .prose .rec-card p, .prose .rec-card dl, .prose .rec-card dd, .prose .rec-card dt { margin: 0; }
 .rec-head { display: flex; justify-content: space-between; gap: 8px; }
 .prose a.rec-card .rec-head, .prose a.rec-card .rec-meta { color: var(--color-fd-muted-foreground); }
@@ -378,7 +381,7 @@
 .site-foot .row > span { position: relative; padding-left: 1.1em; white-space: nowrap; }
 .site-foot .row > span::before { content: "\00b7"; position: absolute; left: 0.42em; }
 .site-foot a { color: inherit; text-decoration: none; }
-.site-foot a:hover { color: var(--link-color); }
+@media (hover: hover) { .site-foot a:hover { color: var(--link-color); } }
 
 /* Home's line break before "a one-of-a-kind record." is for phones 360px and wider; narrower, the line wraps on its
    own ("…any digital / file a one-of-a-kind record."), which reads better than a lone "file". */
@@ -450,16 +453,16 @@
    gray text. In dark mode the card is a raised gray. The framework marks heading links with data-card too, so the
    card is picked out by its own background class. */
 a[data-card].bg-fd-card { background: #ffffff; border-color: #cfcfcf; }
-a[data-card].bg-fd-card:hover { background: #ffffff; border-color: var(--link-color); }
+@media (hover: hover) { a[data-card].bg-fd-card:hover { background: #ffffff; border-color: var(--link-color); } }
 a[data-card].bg-fd-card > h3 { font-weight: 600; font-size: 15px; }
 a[data-card].bg-fd-card > div { color: #454545; }
 .dark a[data-card].bg-fd-card { background: color-mix(in oklab, var(--color-fd-foreground) 7%, var(--color-fd-background)); border-color: color-mix(in oklab, var(--color-fd-foreground) 22%, var(--color-fd-background)); }
-.dark a[data-card].bg-fd-card:hover { background: color-mix(in oklab, var(--color-fd-foreground) 7%, var(--color-fd-background)); border-color: var(--link-color); }
+@media (hover: hover) { .dark a[data-card].bg-fd-card:hover { background: color-mix(in oklab, var(--color-fd-foreground) 7%, var(--color-fd-background)); border-color: var(--link-color); } }
 .dark a[data-card].bg-fd-card > div { color: color-mix(in oklab, var(--color-fd-foreground) 78%, var(--color-fd-background)); }
 
 /* The previous and next links at the foot of a page are cards like the rest: white on the gray page, raised in dark mode. */
 #nd-page > .grid > a { background: var(--color-fd-card); }
-#nd-page > .grid > a:hover { background: var(--color-fd-card); border-color: var(--link-color); }
+@media (hover: hover) { #nd-page > .grid > a:hover { background: var(--color-fd-card); border-color: var(--link-color); } }
 
 /* The pass, fail and caution colors have lighter shades in dark mode; the light-mode ones are too dark to read there. */
 .dark { --ok: #5fd08a; --warn: #f0b455; --err: #ff8f85; }
