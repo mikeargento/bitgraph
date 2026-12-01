@@ -8,6 +8,8 @@ type Status = "idle" | "sending" | "sent" | "error";
 const INTERESTS = ["General question", "Managed recording", "Mechanism license (OEM)", "Custom integration", "Strategic partnership", "Technology acquisition", "Not sure yet"];
 /** Contact asks one thing before the message: what it is about. The second and third show the two fields a licensing or evaluation conversation starts from. */
 const ABOUT = ["General question", "Licensing", "Technical evaluation"] as const;
+/** What each button reads. One word each, so the three sit in one row on the narrowest phone; the email carries the full name. */
+const ABOUT_LABEL: Record<(typeof ABOUT)[number], string> = { "General question": "General", Licensing: "Licensing", "Technical evaluation": "Evaluation" };
 const SCALES = ["Under 10,000 records a month", "10,000 to 1 million a month", "Over 1 million a month", "Not sure yet"];
 
 /**
@@ -64,7 +66,7 @@ export function InquiryForm({ topic }: { topic: "Contact" | "Licensing" | "Evalu
           <legend className={styles.aboutLabel}>What is it about?</legend>
           <div className={styles.choices} role="radiogroup" aria-label="What is it about?">
             {ABOUT.map((x) => (
-              <button key={x} type="button" role="radio" aria-checked={about === x} className={styles.choice} onClick={() => setAbout(x)}>{x}</button>
+              <button key={x} type="button" role="radio" aria-checked={about === x} className={styles.choice} onClick={() => setAbout(x)}>{ABOUT_LABEL[x]}</button>
             ))}
           </div>
         </fieldset>

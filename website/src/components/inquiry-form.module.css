@@ -1,4 +1,5 @@
-/* The Contact form's one choice, as a row of square buttons: what the message is about. */
+/* The Contact form's one choice: what the message is about. Three square buttons of equal width in one row, at any
+   width; a name never breaks onto a second line. */
 .about {
   border: 0;
   padding: 0;
@@ -13,18 +14,20 @@
   color: var(--ink);
 }
 .choices {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
+  max-width: 420px;
 }
 .choice {
   appearance: none;
   box-sizing: border-box;
   height: 36px;
-  padding: 0 14px;
+  padding: 0 6px;
   margin: 0;
   border: 1px solid var(--field-line);
-  border-radius: 6px;
+  white-space: nowrap;
+  text-align: center;
   background: var(--color-fd-card);
   color: var(--color-fd-foreground);
   font: inherit;
@@ -33,7 +36,7 @@
   line-height: 1;
   cursor: pointer;
 }
-/* The chosen topic: outlined in cobalt with cobalt text and a faint tint, like the site's buttons. */
+/* The chosen topic: outlined in the link color with text in it and a faint tint, like the site's buttons. */
 .choice[aria-checked="true"] {
   border-color: var(--link-color);
   color: var(--link-color);
