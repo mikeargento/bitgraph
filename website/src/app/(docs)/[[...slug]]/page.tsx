@@ -20,7 +20,7 @@ export default async function Page({ params }: { params: Promise<{ slug?: string
   }
   const MDX = page.data.body;
   return (
-    <DocsPage toc={page.data.toc} full={page.data.full} tableOfContent={{ enabled: false }} tableOfContentPopover={{ enabled: false }}>
+    <DocsPage toc={page.data.toc} full={page.data.full} tableOfContent={{ enabled: false }} tableOfContentPopover={{ enabled: false }} footer={{ enabled: false }}>
       {!slug?.length && <OldAnchors />}
       {/* A hyphenated word in a title never splits at its hyphen. A title of two sentences (Home's) puts the second on
           its own line on phones; from the md width up it is one line. */}

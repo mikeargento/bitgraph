@@ -25,8 +25,6 @@
 #nd-sidebar { --color-fd-card: hsl(0, 0%, 94.7%); }
 .dark #nd-sidebar { --color-fd-card: hsl(0, 0%, 9.8%); --color-fd-muted-foreground: hsl(0, 0%, 76%); }
 .prose a:not([data-card]):not(.not-prose a), .prose :where(a):not(:where([class~="not-prose"] *)) { color: var(--link-color); text-decoration-color: color-mix(in oklab, var(--link-color) 40%, transparent); }
-/* Previous and next at the foot of a page: the page name is a link, so it is cobalt; the line under it stays gray. */
-#nd-page > .grid > a > div:first-child { color: var(--link-color); }
 .prose :is(h1, h2, h3, h4, h5, h6) a { color: inherit; text-decoration: none; }
 .app-page a:not(.bg-action-link):not(.rl-row):not(.rec-card) { color: var(--link-color); }
 
@@ -411,8 +409,6 @@
 #nd-page .prose > :first-child { margin-top: 0; }
 #nd-page .prose > :is(ol, ul):first-child > li:first-child { margin-top: 0; }
 
-/* Previous and next at the foot of a page stand apart from the text above them. */
-#nd-page > .grid:has(> a[href]) { margin-top: 24px; }
 
 /* The proof page's file box ("Have the original?", "Find this file"): the drop box's look, a dashed rounded panel
    with its lines centered; the compact one (under "Connect the file") a quieter solid panel. */
@@ -525,7 +521,15 @@ code, pre, kbd, samp { font-family: var(--font-code); }
 :is(#nd-sidebar, #nd-sidebar-mobile) div[data-state] > div[data-state]::before { display: none; }
 :is(#nd-sidebar, #nd-sidebar-mobile) div[data-state] > div > div > a[data-active="true"]::before { position: static; width: auto; height: auto; inset: auto; background: none; }
 
-/* Previous and next at the foot of a page are plain links, one at each side, with no box and no second line. */
-#nd-page > .grid > a { background: none; border: 0; border-radius: 0; padding: 0; font-size: 15px; }
-#nd-page > .grid > a > p { display: none; }
-@media (hover: hover) { #nd-page > .grid > a:hover { background: none; } #nd-page > .grid > a:hover > div:first-child { text-decoration: underline; text-underline-offset: 3px; } }
+
+/* The enclave's dashed outline in the figures is drawn, not a dashed border: four runs of dashes, one along each edge.
+   Browsers draw a dashed border on a square box each in their own way, and Safari on a phone leaves the two sides
+   out. Drawn dashes come out the same everywhere. The border stays, transparent, so nothing moves. */
+.mf3-enclave, .pf-enclave {
+  border: 1.5px solid transparent;
+  background:
+    repeating-linear-gradient(90deg, var(--wire) 0 4px, transparent 4px 8px) left top / 100% 1.5px no-repeat border-box,
+    repeating-linear-gradient(90deg, var(--wire) 0 4px, transparent 4px 8px) left bottom / 100% 1.5px no-repeat border-box,
+    repeating-linear-gradient(0deg, var(--wire) 0 4px, transparent 4px 8px) left top / 1.5px 100% no-repeat border-box,
+    repeating-linear-gradient(0deg, var(--wire) 0 4px, transparent 4px 8px) right top / 1.5px 100% no-repeat border-box;
+}

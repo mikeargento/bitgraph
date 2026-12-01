@@ -6,7 +6,7 @@ import { SiteFoot } from "@/components/site-foot";
  *  sidebar. Each page prints its own title. */
 export default function AppPageLayout({ children }: { children: React.ReactNode }) {
   return (
-    <DocsPage tableOfContent={{ enabled: false }} tableOfContentPopover={{ enabled: false }}>
+    <DocsPage tableOfContent={{ enabled: false }} tableOfContentPopover={{ enabled: false }} footer={{ enabled: false }}>
       <div className="app-page">{children}</div>
       <SiteFoot />
     </DocsPage>

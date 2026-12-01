@@ -386,6 +386,23 @@ export function ProofView({ m }: { m: ProofViewModel }) {
   const opened = (() => { const g = epochGenesis(genesisRec); return g && Number(commit.counter) > g.counter ? g : null; })();
   /** A link to a write on Base, named as one: the start and end of its transaction hash. */
   const txLink = (chainId: number, txHash: string) => <a className="pv-link pv-pub-link" href={explorerTx(chainId, txHash)} target="_blank" rel="noopener">{`Transaction ${txHash.slice(0, 8)}\u2026${txHash.slice(-4)}`}</a>;
+  /** A write on Base, one fact to a row like the rest of the receipt: the transaction (a link), its block, its time. */
+  const writeRows = (label: string, w: { chainId: number; txHash: string; blockNumber: number; blockTimestamp: number }) => (
+    <>
+      <div className="pv-row">
+        <div className="pv-row-label">{label}</div>
+        <div className="pv-row-value">{txLink(w.chainId, w.txHash)}</div>
+      </div>
+      <div className="pv-row">
+        <div className="pv-row-label">Block</div>
+        <div className="pv-row-value">{fmtNum(w.blockNumber)}</div>
+      </div>
+      <div className="pv-row">
+        <div className="pv-row-label">Block time</div>
+        <div className="pv-row-value">{stampTz(new Date(w.blockTimestamp * 1000))}</div>
+      </div>
+    </>
+  );
   const proofFile = `bitgraph-${contentCount ?? safe(m.proof.artifact.digestB64).slice(0, 12)}.json`;
   // The receipt as a file is the signed receipt alone, the same text as the Raw JSON on the page, whenever it is
   // downloaded. What Base holds about it is a separate file, offered once it is published: the receipt with the
@@ -506,13 +523,7 @@ export function ProofView({ m }: { m: ProofViewModel }) {
         <div className="pv-receipt-group">
           <div className="pv-section-title is-signal">{binds.genesis ? "Epoch genesis" : "Publication on Base"}</div>
           <div className="pv-counter-grid">
-            <div className="pv-row">
-              <div className="pv-row-label">{binds.genesis ? "Written to Base in" : "Binds the write in"}</div>
-              <div className="pv-row-value">
-                {txLink(binds.chainId, binds.txHash)}
-                {`, block ${fmtNum(binds.blockNumber)}, ${stampTz(new Date(binds.blockTimestamp * 1000))}`}
-              </div>
-            </div>
+            {writeRows(binds.genesis ? "Written to Base" : "Binds the write", binds)}
           </div>
         </div>
       )}
@@ -520,13 +531,7 @@ export function ProofView({ m }: { m: ProofViewModel }) {
         <div className="pv-receipt-group">
           <div className="pv-section-title is-signal">Its epoch on Base</div>
           <div className="pv-counter-grid">
-            <div className="pv-row">
-              <div className="pv-row-label">Opened by</div>
-              <div className="pv-row-value">
-                {txLink(opened.chainId, opened.txHash)}
-                {`, block ${fmtNum(opened.blockNumber)}, ${stampTz(new Date(opened.blockTimestamp * 1000))}`}
-              </div>
-            </div>
+            {writeRows("Opened by", opened)}
             {opened.after && (
               <div className="pv-row">
                 <div className="pv-row-label">Made after</div>
@@ -543,13 +548,7 @@ export function ProofView({ m }: { m: ProofViewModel }) {
         <div className="pv-receipt-group">
           <div className="pv-section-title is-signal">Published on Base</div>
           <div className="pv-counter-grid">
-            <div className="pv-row">
-              <div className="pv-row-label">Published in</div>
-              <div className="pv-row-value">
-                {txLink(published.chainId, published.publishedIn.txHash)}
-                {`, block ${fmtNum(published.publishedIn.blockNumber)}, ${stampTz(new Date(published.publishedIn.blockTimestamp * 1000))}`}
-              </div>
-            </div>
+            {writeRows("Published in", { chainId: published.chainId, ...published.publishedIn })}
             {published.madeAfter && (
               <div className="pv-row">
                 <div className="pv-row-label">Made after</div>
