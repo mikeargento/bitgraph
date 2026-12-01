@@ -15,7 +15,7 @@ const DEMOS: Card[] = [
   { href: "/jev", title: "Ask AI", body: "Two questions made from A’s Trusted Origin Token (TOT), answered by an AI, and bound as B.", live: true },
   { href: "/generate", title: "Generate image", body: "A picture drawn by code from A’s TOT and bound as B.", live: true },
   { href: "/exam", title: "Sealed exam", body: "Twenty benchmark questions made from A’s TOT, a model’s answers bound as B, checked offline.", live: false },
-  { href: "/examples/copies", title: "Copies", body: "Three files, three places in line: a photograph saved three times, a picture with its video and copy, a record in three versions.", live: false },
+  { href: "/examples/copies", title: "Copies", body: "Three files that look alike, three places in line.", live: false },
 ];
 const HOME = [
   { href: "/demos", title: "Drop a file", body: "Drop any file. Its hash is bound at the next place in line, and the file stays with you." },

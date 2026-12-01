@@ -448,27 +448,9 @@
    shows against regular text. */
 .prose strong, .prose b { font-weight: 600; }
 
-/* Link cards (Home's four, the topics under How it works): white on the gray page with a clear edge, a semibold title
-   and a description dark enough to read. The framework's card is almost the page's own gray, with a faint edge and
-   gray text. In dark mode the card is a raised gray. The framework marks heading links with data-card too, so the
-   card is picked out by its own background class. */
-a[data-card].bg-fd-card { background: #ffffff; border-color: #cfcfcf; }
-@media (hover: hover) { a[data-card].bg-fd-card:hover { background: #ffffff; border-color: var(--link-color); } }
-a[data-card].bg-fd-card > h3 { font-weight: 600; font-size: 15px; }
-a[data-card].bg-fd-card > div { color: #454545; }
-.dark a[data-card].bg-fd-card { background: color-mix(in oklab, var(--color-fd-foreground) 7%, var(--color-fd-background)); border-color: color-mix(in oklab, var(--color-fd-foreground) 22%, var(--color-fd-background)); }
-@media (hover: hover) { .dark a[data-card].bg-fd-card:hover { background: color-mix(in oklab, var(--color-fd-foreground) 7%, var(--color-fd-background)); border-color: var(--link-color); } }
-.dark a[data-card].bg-fd-card > div { color: color-mix(in oklab, var(--color-fd-foreground) 78%, var(--color-fd-background)); }
-
-/* The previous and next links at the foot of a page are cards like the rest: white on the gray page, raised in dark mode. */
-#nd-page > .grid > a { background: var(--color-fd-card); }
-@media (hover: hover) { #nd-page > .grid > a:hover { background: var(--color-fd-card); border-color: var(--link-color); } }
-
 /* The pass, fail and caution colors have lighter shades in dark mode; the light-mode ones are too dark to read there. */
 .dark { --ok: #5fd08a; --warn: #f0b455; --err: #ff8f85; }
 
-/* A grid of link cards keeps every row as tall as its tallest, so the boxes are one size. */
-div:has(> a[data-card].bg-fd-card) { grid-auto-rows: 1fr; }
 
 /* A select's arrow is drawn here, with room at its right, in place of the browser's own, which sits against the edge. */
 .app-page select {
@@ -500,3 +482,50 @@ figure.shiki > div:has(> button[aria-live]) { top: 8px; right: 8px; border-radiu
 @media (hover: hover) {
   .app-page .code-copy:hover, .pv-copy:hover, figure.shiki > div > button[aria-live]:hover { color: var(--color-fd-foreground); }
 }
+
+/* ── The typographic look (2026-12-01) ─────────────────────────────────────────────────────────────────────────────
+   One block, so it can be judged and removed as one. Geist for text and Geist Mono for code; headings at a medium
+   weight, not bold; a larger title with a quiet line under it and a rule below; body text a size smaller, a shade
+   softer and set looser; the sidebar's nested pages drawn as a tree, with the current page marked by its weight and
+   not by a filled pill. Links keep the site's cobalt. */
+html, body { font-family: var(--font-geist-sans), -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+:root { --font-code: var(--font-geist-mono), ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; --soft: color-mix(in oklab, var(--color-fd-foreground) 76%, var(--color-fd-background)); }
+code, pre, kbd, samp { font-family: var(--font-code); }
+
+/* The page's head: the section name small and gray, the title, the one line under it, then a rule. */
+#nd-page > div:first-child > a { color: var(--color-fd-muted-foreground); font-size: 13px; font-weight: 400; }
+#nd-page > h1, .app-page h1 { font-size: 32px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; }
+@media (max-width: 480px) { #nd-page > h1, .app-page h1 { font-size: 27px; } }
+@media (max-width: 360px) { #nd-page > h1, .app-page h1 { font-size: 23px; } }
+#nd-page > h1 + p { font-size: 16px; line-height: 1.6; color: var(--color-fd-muted-foreground); margin-bottom: 40px; padding-bottom: 32px; border-bottom: 1px solid var(--color-fd-border); }
+
+/* The text. */
+#nd-page .prose { font-size: 15px; line-height: 1.7; color: var(--soft); }
+#nd-page .prose :is(p, li, td) { line-height: 1.7; }
+#nd-page .prose :is(h2, h3, h4) { font-weight: 500; color: var(--color-fd-foreground); letter-spacing: -0.005em; }
+#nd-page .prose h2 { font-size: 20px; line-height: 1.5; margin-top: 56px; margin-bottom: 16px; }
+#nd-page .prose h3 { font-size: 16px; line-height: 1.5; margin-top: 32px; margin-bottom: 8px; }
+#nd-page .prose :is(strong, b) { font-weight: 500; color: var(--color-fd-foreground); }
+#nd-page .prose :where(th) { font-weight: 500; }
+#nd-page .prose figure.shiki pre, #nd-page .prose pre code { font-size: 13px; }
+
+/* Square corners, everywhere: boxes, fields, buttons, tables, code, the search box and the sidebar's highlights, the
+   framework's and the site's own alike. One rule, so nothing is missed. A true dot stays a dot. */
+*, *::before, *::after { border-radius: 0 !important; }
+[style*="border-radius: 50%"] { border-radius: 50% !important; }
+
+/* The sidebar: quiet gray names, the current page in the text color at a medium weight with no fill, and a section's
+   pages hung from it as a tree. */
+:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active] { font-size: 14px; }
+:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active="true"] { background: transparent; color: var(--color-fd-foreground); font-weight: 500; }
+:is(#nd-sidebar, #nd-sidebar-mobile) div[data-state] > div > div > a { gap: 0; }
+:is(#nd-sidebar, #nd-sidebar-mobile) div[data-state] > div > div > a::before { content: "\251C\2500"; font-family: var(--font-code); font-weight: 400; color: var(--off); margin-right: 8px; flex: none; }
+:is(#nd-sidebar, #nd-sidebar-mobile) div[data-state] > div > div > a:last-child::before { content: "\2514\2500"; }
+/* The framework draws its own guide line down a section and a bar on the current page; the tree marks replace both. */
+:is(#nd-sidebar, #nd-sidebar-mobile) div[data-state] > div[data-state]::before { display: none; }
+:is(#nd-sidebar, #nd-sidebar-mobile) div[data-state] > div > div > a[data-active="true"]::before { position: static; width: auto; height: auto; inset: auto; background: none; }
+
+/* Previous and next at the foot of a page are plain links, one at each side, with no box and no second line. */
+#nd-page > .grid > a { background: none; border: 0; border-radius: 0; padding: 0; font-size: 15px; }
+#nd-page > .grid > a > p { display: none; }
+@media (hover: hover) { #nd-page > .grid > a:hover { background: none; } #nd-page > .grid > a:hover > div:first-child { text-decoration: underline; text-underline-offset: 3px; } }
