@@ -22,6 +22,14 @@
  * the old epoch's closing BitGraph to reach the ledger; its floor lands in the new epoch, and the new epoch's writes
  * continue on the hour. Nothing is written for an epoch that has had its last write.
  *
+ * In genesis mode (PUBLICATION_MODE=genesis) there are no writes on the hour and no floors. One write goes out at the
+ * start of each epoch: once the parent has opened a new epoch and the old one's closing BitGraph is in the ledger, the
+ * publisher writes a note that closes the old epoch (its range, its count and the root over everything in it not yet
+ * covered), names the write before this one and names a confirmed Base block; binds that note through the parent, so
+ * the new enclave's first act on record is a BitGraph of it; and writes the receipt to Base whole, as JSON text, with
+ * the note in its unsigned metadata (bitgraph-genesis/1 in @mikeargento/bitgraph-audit). When that write is confirmed
+ * it keeps the genesis record and one small bitgraph-publication/2 record for every BitGraph the root covers.
+ *
  * State is one JSON file, written before anything leaves: a signed transaction is saved before it is broadcast, so a
  * restart rebroadcasts the same bytes instead of using a second nonce; a stalled one is replaced at a higher fee, and
  * one whose nonce was used by something else (none of its sends known to the chain, twice) is re-signed with a fresh nonce. Nothing here can stop a BitGraph from
@@ -34,11 +42,12 @@ import { join } from "node:path";
 import {
   encodeHourCalldata, hourLink, hourTree, floorNoteText, floorNoteDigestB64, parseFloorNote, publishedChainHash,
   HOUR_RECORD_FORMAT, PUBLICATION_METADATA_KEY,
-  type HourRecord, type PublicationBlock, type WriteEvidence,
+  genesisNoteText, genesisNoteDigestB64, encodeGenesisCalldata, genesisLink, GENESIS_FORMAT, EPOCH_PUBLICATION_KEY,
+  type HourRecord, type PublicationBlock, type WriteEvidence, type GenesisRecord,
 } from "@mikeargento/bitgraph-audit";
 import { epochEndFileText } from "../parent/epoch-end.js";
 import type { Chain } from "./base.js";
-import type { FloorRecord, Line, Store } from "./ledger.js";
+import { genesisKey, type EpochBlockRecord, type FloorRecord, type GenesisMark, type Line, type Store } from "./ledger.js";
 
 export interface PublisherOptions {
   stateDir: string;
@@ -47,7 +56,9 @@ export interface PublisherOptions {
   store: Store;
   /** Bind one digest through the parent; the proof it returns. */
   bind: (digestB64: string) => Promise<Record<string, unknown>>;
-  /** Milliseconds between writes; writes fall on multiples of it (on the hour for 3_600_000). */
+  /** "hourly" (the default): a write every interval and a floor of each. "genesis": one write at the start of each epoch. */
+  mode?: "hourly" | "genesis";
+  /** Milliseconds between writes; writes fall on multiples of it (on the hour for 3_600_000). Not used in genesis mode. */
   intervalMs: number;
   /** Replace a write still unmined after this many blocks. */
   replaceAfterBlocks: number;
@@ -81,6 +92,8 @@ interface EpochState {
   /** Whether the last BitGraph covered so far is the epoch's closing note: only then can a last write with nothing new close it. */
   lastIsClose?: boolean;
   done?: boolean;
+  /** The genesis write that opened this epoch, once it is confirmed: its link, its record's key and its BitGraph's count. */
+  genesis?: { link: string; key: string; counter: number };
 }
 
 interface SentRec { txHash: string; rawTx: string; nonce: number; sentAt: string; sentHead: number }
@@ -101,6 +114,22 @@ interface Pending {
   sends: SentRec[];
   /** Consecutive checks that found the nonce used and none of the sends known to the chain. */
   lostChecks?: number;
+  /** Set on a genesis write: the epoch it opens, its BitGraph's count there, and the note. `epochId` is the epoch it closes. */
+  genesis?: { opens: string; counter: number; note: string };
+}
+
+/** A genesis note already bound, waiting to be signed and sent: kept so a restart does not bind a second one. */
+interface GenesisDraft {
+  closes: string;
+  opens: string;
+  counter: number;
+  note: string;
+  receipt: Record<string, unknown>;
+  first: number;
+  last: number;
+  members: Array<{ counter: string; chainHashB64: string }>;
+  missing: string[];
+  lastIsClose: boolean;
 }
 
 interface PendingFloor { link: string; chainId: number; blockNumber: number; blockHash: string; blockTimestamp: number; txHash: string }
@@ -114,6 +143,7 @@ export interface PublisherState {
   pendingFloor: PendingFloor | null;
   lastWriteAt: number | null;
   epochChangeSeenAt: number | null;
+  genesisDraft?: GenesisDraft | null;
 }
 
 const ZERO = "0".repeat(64);
@@ -160,7 +190,7 @@ export class Publisher {
       // A floor still to bind is tried first; if the parent cannot take it, the hour's write still goes out when due
       // (and gives the floor up, see write()).
       const floor = this.state.pendingFloor ? await this.bindFloor() : null;
-      const did = await this.maybeWrite();
+      const did = this.o.mode === "genesis" ? await this.maybeGenesis() : await this.maybeWrite();
       return did === "idle" && floor !== null ? floor : did;
     } finally {
       this.busy = false;
@@ -264,6 +294,157 @@ export class Publisher {
     return final ? "final-sent" : "sent";
   }
 
+  // ── the genesis write ─────────────────────────────────────────────────────
+
+  private async maybeGenesis(): Promise<string> {
+    const now = this.o.now();
+    const open = await this.o.line.openEpoch();
+    if (this.state.current === null) {
+      // Nothing is written for the epoch found running at the first start: its genesis is the next epoch's to make.
+      if (!open) return "no-epoch";
+      this.state.current = open;
+      this.save();
+      return "idle";
+    }
+    const cur = this.state.current;
+    if (this.epoch(cur).done) {
+      if (!open || open === cur) return "no-epoch";
+      this.state.current = open;
+      this.state.epochChangeSeenAt = null;
+      this.save();
+      return "idle";
+    }
+    if (open === null || open === cur) return "idle";
+    if (this.state.epochChangeSeenAt === null) { this.state.epochChangeSeenAt = now; this.save(); }
+    if (now - this.state.epochChangeSeenAt < this.o.finalGraceMs) return "waiting-for-close";
+    return this.genesis(cur, now);
+  }
+
+  /** Close `cur` with a genesis note bound in the epoch now open, and send the receipt to Base. */
+  private async genesis(cur: string, now: number): Promise<string> {
+    let d = this.state.genesisDraft ?? null;
+    if (d && d.closes !== cur) d = null;
+    if (!d) {
+      const es = this.epoch(cur);
+      const found = await this.o.line.proofs(cur, es.lastCovered);
+      const members: Array<{ counter: number; proof: Record<string, unknown> }> = [];
+      const missing: number[] = [];
+      let expect = es.lastCovered + 2;
+      for (const p of found) {
+        // The epoch is over: a count not in the ledger by now is recorded as missing.
+        for (let c = expect; c < p.counter; c += 2) missing.push(c);
+        members.push(p);
+        expect = p.counter + 2;
+      }
+      const lastIsClose = members.length > 0 ? digestOf(members.at(-1)!.proof) === closeDigest(cur) : !!es.lastIsClose;
+      if (!lastIsClose) {
+        // The old epoch's closing BitGraph is not in the ledger yet: wait for it, up to a limit (an epoch that crashed
+        // has none).
+        const waited = now - (this.state.epochChangeSeenAt ?? now);
+        if (waited < this.o.finalMaxWaitMs) return "waiting-for-close";
+        this.o.log({ type: "close-missing", epochId: cur, waitedMs: waited });
+      }
+      // The block the genesis BitGraph is made after: deep enough to stay on the chain.
+      const at = (await this.o.chain.head()) - this.o.confirmations;
+      const blk = at >= 0 ? await this.o.chain.blockAt(at) : null;
+      if (!blk) {
+        this.o.log({ type: "genesis-block-unavailable", epochId: cur, blockNumber: at });
+        return "genesis-retry";
+      }
+      const chainHashes = members.map((m) => publishedChainHash(m.proof));
+      const first = members[0]?.counter ?? es.lastCovered;
+      const last = members.at(-1)?.counter ?? es.lastCovered;
+      const note = genesisNoteText({
+        chainId: this.o.chain.chainId, prevLinkHex: this.state.lastLink ?? ZERO,
+        closes: { epochId: cur, first, last, leaves: members.length, rootHex: hourTree(chainHashes).rootHex },
+        after: { blockNumber: at, blockHash: blk.blockHash, blockTimestamp: blk.blockTimestamp },
+      });
+      let receipt: Record<string, unknown>;
+      try {
+        receipt = await this.o.bind(genesisNoteDigestB64(note));
+      } catch (e) {
+        this.o.log({ type: "genesis-bind-error", epochId: cur, error: (e as Error).message.slice(0, 300) });
+        return "genesis-retry";
+      }
+      const commit = receipt["commit"] as { epochId?: string; counter?: string } | undefined;
+      const opens = commit?.epochId;
+      const counter = Number(commit?.counter);
+      if (!opens || !Number.isSafeInteger(counter) || opens === cur) {
+        this.o.log({ type: "genesis-bind-error", epochId: cur, error: !opens || !Number.isSafeInteger(counter) ? "the parent returned a proof with no epoch or count" : "the parent bound the genesis in the epoch it closes" });
+        return "genesis-retry";
+      }
+      d = {
+        closes: cur, opens, counter, note, receipt, first, last, lastIsClose,
+        members: members.map((m, i) => ({ counter: String(m.counter), chainHashB64: chainHashes[i]! })), missing: missing.map(String),
+      };
+      // Saved as soon as it is bound, before anything is signed: a restart sends this one and binds no second.
+      this.state.genesisDraft = d;
+      this.save();
+      this.o.log({ type: "genesis-bound", closes: cur, opens, counter, leaves: d.members.length, missing: d.missing.length, afterBlock: at });
+    }
+    const calldata = encodeGenesisCalldata(d.receipt, d.note);
+    const nonce = await this.o.chain.nextNonce();
+    const signed = await this.o.chain.sign(calldata, nonce, 0);
+    const head = await this.o.chain.head();
+    this.state.pending = {
+      epochId: cur, calldata: hex(calldata), link: genesisLink(calldata), first: d.first, last: d.last, key: false,
+      members: d.members, missing: d.missing, final: true, lastIsClose: d.lastIsClose, gap: null, nonce,
+      sends: [{ txHash: signed.txHash, rawTx: signed.rawTx, nonce, sentAt: new Date(now).toISOString(), sentHead: head }],
+      genesis: { opens: d.opens, counter: d.counter, note: d.note },
+    };
+    this.state.genesisDraft = null;
+    this.state.lastWriteAt = now;
+    this.save();
+    await this.broadcast(signed.rawTx);
+    this.o.log({ type: "genesis-sent", closes: cur, opens: d.opens, counter: d.counter, leaves: d.members.length, bytes: calldata.length, nonce, txHash: signed.txHash });
+    return "genesis-sent";
+  }
+
+  private async finishGenesis(p: Pending, ev: WriteEvidence): Promise<void> {
+    const g = p.genesis!;
+    const closed = this.epoch(p.epochId);
+    const prevLink = this.state.lastLink ?? ZERO;
+    const record: GenesisRecord = {
+      format: GENESIS_FORMAT, epochId: g.opens, counter: String(g.counter), calldata: p.calldata, link: p.link, note: g.note, write: ev,
+      members: p.members, missing: p.missing, writtenAt: new Date(this.o.now()).toISOString(),
+    };
+    await this.o.store.putGenesis(g.opens, record);
+    const key = genesisKey(g.opens, record);
+
+    // Each BitGraph of the closed epoch: its path under this genesis's root, and the genesis that opened its epoch when
+    // that one is the write this one links back to and its BitGraph comes first.
+    const tree = hourTree(p.members.map((m) => m.chainHashB64));
+    const opening = closed.genesis && closed.genesis.link === prevLink ? closed.genesis : null;
+    for (let i = 0; i < p.members.length; i++) {
+      const m = p.members[i]!;
+      const c = Number(m.counter);
+      const block: EpochBlockRecord = {
+        format: EPOCH_PUBLICATION_KEY, epochId: p.epochId, counter: m.counter, chainHashB64: m.chainHashB64, leafIndex: i, path: tree.paths[i]!,
+        closedBy: { key }, openedBy: opening && opening.counter < c ? { key: opening.key } : null,
+      };
+      await this.o.store.putBlock(p.epochId, c, block);
+    }
+    // The genesis BitGraph's own row in the ledger.
+    const mark: GenesisMark = {
+      format: GENESIS_FORMAT, epochId: g.opens, counter: String(g.counter), digestB64: genesisNoteDigestB64(g.note), note: g.note,
+      write: { chainId: ev.chainId, blockNumber: ev.blockNumber, blockHash: ev.blockHash, blockTimestamp: ev.blockTimestamp, txHash: ev.txHash, link: p.link },
+    };
+    try { await this.o.store.putFloor(g.opens, g.counter, mark); } catch (e) { this.o.log({ type: "genesis-mark-error", epochId: g.opens, error: (e as Error).message.slice(0, 300) }); }
+
+    if (p.members.length > 0) { closed.lastCovered = p.last; closed.lastIsClose = p.lastIsClose; }
+    closed.done = true;
+    this.epoch(g.opens).genesis = { link: p.link, key, counter: g.counter };
+    this.state.lastLink = p.link;
+    this.state.pending = null;
+    // The epoch the genesis BitGraph landed in is the current one, unless the parent has opened another since.
+    const open = await this.o.line.openEpoch();
+    if (open && open !== g.opens && open !== p.epochId) this.o.log({ type: "epoch-skipped", opened: g.opens, open });
+    this.state.current = g.opens;
+    this.state.epochChangeSeenAt = null;
+    this.save();
+    this.o.log({ type: "genesis-published", closes: p.epochId, opens: g.opens, counter: g.counter, first: p.first, last: p.last, leaves: p.members.length, blockNumber: ev.blockNumber, blockHash: ev.blockHash, txHash: ev.txHash });
+  }
+
   private async broadcast(rawTx: string): Promise<void> {
     try {
       await this.o.chain.broadcast(rawTx);
@@ -345,6 +526,7 @@ export class Publisher {
   }
 
   private async finish(p: Pending, ev: WriteEvidence): Promise<void> {
+    if (p.genesis) return this.finishGenesis(p, ev);
     const es = this.epoch(p.epochId);
     const prevLink = this.state.lastLink ?? ZERO;
     const record: HourRecord = {

@@ -19,7 +19,7 @@ import { decodeNitroAttestation, treeMemberOf } from "@mikeargento/bitgraph-veri
 import { CopyIcon, useCopied } from "@/components/copy-icon";
 import { toUrlSafeB64, truncateHash } from "@/lib/explorer";
 import type { C2PAReadResult } from "@/lib/c2pa-reader";
-import { PUBLICATION_METADATA_KEY, explorerTx, floorWrite, summarize } from "@/lib/publication";
+import { explorerBlock, explorerTx, floorWrite, summarize } from "@/lib/publication";
 
 const mono = "var(--font-mono), 'SF Mono', SFMono-Regular, monospace";
 const safe = (s: string) => s.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -371,17 +371,26 @@ export function ProofView({ m }: { m: ProofViewModel }) {
   }, [commit.epochId, commit.counter]);
   const binds = floorWrite(floorRec);
   const proofFile = `bitgraph-${contentCount ?? safe(m.proof.artifact.digestB64).slice(0, 12)}.json`;
-  const download = () => {
-    // The download carries the publication block in its unsigned metadata when the hour is published, so the file
-    // checks against Base offline (checkPublication in @mikeargento/bitgraph-audit).
-    const md = (m.proof as { metadata?: Record<string, unknown> }).metadata;
-    const out = published ? { ...m.proof, metadata: { ...(md ?? {}), [PUBLICATION_METADATA_KEY]: pub } } : m.proof;
-    const blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
+  // The receipt as a file is the signed receipt alone, the same text as the Raw JSON on the page, whenever it is
+  // downloaded. What Base holds about it is a separate file, offered once it is published: the receipt with the
+  // publication block in its unsigned metadata, which checks against Base offline (@mikeargento/bitgraph-audit).
+  const fileJson = JSON.stringify(m.proof, null, 2);
+  const save = (text: string, name: string) => {
+    const blob = new Blob([text], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = proofFile;
+    a.download = name;
     a.click();
     URL.revokeObjectURL(a.href);
+  };
+  const downloadEvidence = () => {
+    const md = (m.proof as { metadata?: Record<string, unknown> }).metadata;
+    const key = (pub as { format?: unknown } | null)?.format;
+    if (typeof key !== "string") return;
+    save(JSON.stringify({ ...m.proof, metadata: { ...(md ?? {}), [key]: pub } }, null, 2), proofFile.replace(/\.json$/, "-base.json"));
+  };
+  const download = () => {
+    save(fileJson, proofFile);
   };
 
   const checksBlock = (
@@ -450,7 +459,7 @@ export function ProofView({ m }: { m: ProofViewModel }) {
       <div className="pv-receipt-group">
         <div className="pv-section-title">Check it anywhere</div>
         <div className="pv-downloads">
-          <button type="button" className="pv-card-btn" onClick={download}><span className="pv-card-title">Download receipt</span><span className="pv-card-desc">The signed JSON, on its own.</span></button>
+          <button type="button" className="pv-card-btn" onClick={download}><span className="pv-card-title">Download receipt</span><span className="pv-card-desc">The JSON file. Checks offline.</span></button>
           {bitgraphed ? (
             <button type="button" className="pv-card-btn" disabled={bitgraphed.busy} onClick={bitgraphed.onClick}><span className="pv-card-title">{bitgraphed.busy ? "Assembling\u2026" : "Download BitGraphed file"}</span><span className="pv-card-desc">The file with its receipt inside.</span></button>
           ) : endFileHref ? (
@@ -474,14 +483,15 @@ export function ProofView({ m }: { m: ProofViewModel }) {
         commit.epochId ? <Row key="epoch" f={{ label: "Epoch", value: commit.epochId, mono: true }} /> : null,
         prevB64 ? <Row key="prev" f={{ label: "Previous BitGraph", value: prevB64, mono: true }} /> : null,
       ])}
-      {/* Published on Base: the block of its hour's write (it existed by then) and the block its floor names (it was made
-          after that). Shown once the hour's write has landed. */}
+      {/* Published on Base: the block of the write that covers it (it existed by then) and the block its floor names (it
+          was made after that), with the file that checks both offline. Shown once that write has landed. An epoch's
+          genesis BitGraph, like an hourly floor, also names the write it belongs to. */}
       {binds && (
         <div className="pv-receipt-group">
-          <div className="pv-section-title is-signal">Hourly publication</div>
+          <div className="pv-section-title is-signal">{binds.genesis ? "Epoch genesis" : "Hourly publication"}</div>
           <div className="pv-counter-grid">
             <div className="pv-row">
-              <div className="pv-row-label">Binds the write in</div>
+              <div className="pv-row-label">{binds.genesis ? "Written to Base in" : "Binds the write in"}</div>
               <div className="pv-row-value">
                 <a className="pv-link pv-pub-link" href={explorerTx(binds.chainId, binds.txHash)} target="_blank" rel="noopener">{`Block ${fmtNum(binds.blockNumber)}`}</a>
                 {`, ${stampTz(new Date(binds.blockTimestamp * 1000))}`}
@@ -505,11 +515,14 @@ export function ProofView({ m }: { m: ProofViewModel }) {
               <div className="pv-row">
                 <div className="pv-row-label">Made after</div>
                 <div className="pv-row-value">
-                  <a className="pv-link pv-pub-link" href={explorerTx(published.chainId, published.madeAfter.txHash)} target="_blank" rel="noopener">{`Block ${fmtNum(published.madeAfter.blockNumber)}`}</a>
+                  <a className="pv-link pv-pub-link" href={published.madeAfter.txHash ? explorerTx(published.chainId, published.madeAfter.txHash) : explorerBlock(published.chainId, published.madeAfter.blockNumber)} target="_blank" rel="noopener">{`Block ${fmtNum(published.madeAfter.blockNumber)}`}</a>
                   {`, ${stampTz(new Date(published.madeAfter.blockTimestamp * 1000))}`}
                 </div>
               </div>
             )}
+          </div>
+          <div className="pv-sub-note" style={{ marginTop: 10 }}>
+            <button type="button" className="pv-link pv-link-btn" onClick={downloadEvidence}>Download receipt with Base evidence</button>
           </div>
         </div>
       )}
@@ -536,7 +549,7 @@ export function ProofView({ m }: { m: ProofViewModel }) {
       </div>
       <div className="pv-receipt-group pv-details">
         <div className="pv-section-title">Raw JSON</div>
-        <RawJson proof={m.proof} />
+        <RawJson text={fileJson} />
       </div>
         </>
       )}
@@ -696,9 +709,8 @@ function EnclaveDecoded({ proof }: { proof: BitGraphProof }) {
   return <>{rows.map((f) => <Row key={f.label} f={f} />)}</>;
 }
 
-function RawJson({ proof }: { proof: BitGraphProof }) {
+function RawJson({ text }: { text: string }) {
   const [copied, copy] = useCopied();
-  const text = JSON.stringify(proof, null, 2);
   return (
     <div className="pv-raw pv-row-copyable">
       <CopyIcon copied={copied} onCopy={() => copy(text)} label="the raw JSON" />

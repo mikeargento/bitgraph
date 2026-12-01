@@ -10,13 +10,19 @@
  *   publication/hours/<epoch>/<Base block, 12 digits>-<link, first 16 hex>.json   one bitgraph-hour/1 record per write, in write order
  *   publication/proofs/<epoch>/<count, 12 digits>.json                            one bitgraph-publication/1 block per BitGraph
  *   publication/floors/<epoch>/<count, 12 digits>.json                            one record per floor BitGraph: its note and the write it names
+ *   publication/genesis/<epoch opened>/<Base block, 12 digits>-<link, first 16 hex>.json   one bitgraph-genesis/1 record per genesis write
+ *
+ * Under epoch genesis, a BitGraph's record at publication/proofs/... is a bitgraph-publication/2 record: its path, and
+ * the keys of the genesis records that hold the evidence (the one that closed its epoch, and the one that opened it
+ * when that comes before the BitGraph). A reader joins them into the block the offline check takes (epochBlock()).
+ * The genesis BitGraph also gets a record under publication/floors/, so the ledger can name its row.
  *
  * Epochs in keys are URL-safe base64 without padding, as in proofs/.
  */
 
 import { mkdirSync, existsSync, writeFileSync, readFileSync, renameSync } from "node:fs";
 import { dirname, join } from "node:path";
-import type { HourRecord, PublicationBlock } from "@mikeargento/bitgraph-audit";
+import { EPOCH_PUBLICATION_KEY, type EpochPublicationBlock, type GenesisRecord, type HourRecord, type PublicationBlock } from "@mikeargento/bitgraph-audit";
 
 export interface StoredProof { counter: number; proof: Record<string, unknown> }
 
@@ -37,15 +43,53 @@ export interface FloorRecord {
   write: { chainId: number; blockNumber: number; blockHash: string; blockTimestamp: number; txHash: string; link: string };
 }
 
+/** The genesis BitGraph, as the ledger lists it: which count it is, the note it binds, and the write that carries it. */
+export interface GenesisMark {
+  format: "bitgraph-genesis/1";
+  epochId: string;
+  counter: string;
+  digestB64: string;
+  note: string;
+  write: { chainId: number; blockNumber: number; blockHash: string; blockTimestamp: number; txHash: string; link: string };
+}
+
+/** One BitGraph's place under the genesis that closed its epoch, as stored: the evidence stays in the genesis records. */
+export interface EpochBlockRecord {
+  format: typeof EPOCH_PUBLICATION_KEY;
+  epochId: string;
+  counter: string;
+  chainHashB64: string;
+  leafIndex: number;
+  path: string;
+  /** The key of the genesis record that closed this epoch. */
+  closedBy: { key: string };
+  /** The key of the genesis record that opened this epoch, when its BitGraph comes before this one. */
+  openedBy: { key: string } | null;
+}
+
+/** The block the offline check takes, joined from a BitGraph's record and the genesis records it names. */
+export function epochBlock(r: EpochBlockRecord, closing: GenesisRecord, opening: GenesisRecord | null): EpochPublicationBlock {
+  // The raw transaction is left out: it is the leaf of the inclusion proof, and the check reads it from there.
+  const { rawTx: _raw, ...evidence } = closing.write;
+  return {
+    format: EPOCH_PUBLICATION_KEY, epochId: r.epochId, counter: r.counter, chainHashB64: r.chainHashB64, leafIndex: r.leafIndex, path: r.path,
+    closedBy: evidence,
+    openedBy: r.openedBy && opening ? { calldata: opening.calldata } : null,
+  };
+}
+
 export interface Store {
   putHour(epochId: string, record: HourRecord): Promise<void>;
-  putBlock(epochId: string, counter: number, block: PublicationBlock): Promise<void>;
-  putFloor(epochId: string, counter: number, record: FloorRecord): Promise<void>;
+  putBlock(epochId: string, counter: number, block: PublicationBlock | EpochBlockRecord): Promise<void>;
+  putFloor(epochId: string, counter: number, record: FloorRecord | GenesisMark): Promise<void>;
+  /** Keep one genesis write's record, under the epoch it opens. */
+  putGenesis(epochId: string, record: GenesisRecord): Promise<void>;
 }
 
 export const safeEpoch = (b64: string): string => b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 export const pad12 = (n: number): string => String(n).padStart(12, "0");
 export const hourKey = (epochId: string, r: HourRecord): string => `publication/hours/${safeEpoch(epochId)}/${pad12(r.write.blockNumber)}-${r.link.slice(0, 16)}.json`;
+export const genesisKey = (epochId: string, r: GenesisRecord): string => `publication/genesis/${safeEpoch(epochId)}/${pad12(r.write.blockNumber)}-${r.link.slice(0, 16)}.json`;
 export const blockKey = (epochId: string, counter: number): string => `publication/proofs/${safeEpoch(epochId)}/${pad12(counter)}.json`;
 export const floorKey = (epochId: string, counter: number): string => `publication/floors/${safeEpoch(epochId)}/${pad12(counter)}.json`;
 
@@ -158,6 +202,7 @@ export function s3Store(o: { bucket: string; region: string; retainDays?: number
     putHour: (epochId, r) => put(hourKey(epochId, r), r),
     putBlock: (epochId, counter, b) => put(blockKey(epochId, counter), b),
     putFloor: (epochId, counter, r) => put(floorKey(epochId, counter), r),
+    putGenesis: (epochId, r) => put(genesisKey(epochId, r), r),
   };
 }
 
@@ -176,6 +221,7 @@ export function fileStore(dir: string): Store {
     putHour: async (epochId, r) => put(hourKey(epochId, r), r),
     putBlock: async (epochId, counter, b) => put(blockKey(epochId, counter), b),
     putFloor: async (epochId, counter, r) => put(floorKey(epochId, counter), r),
+    putGenesis: async (epochId, r) => put(genesisKey(epochId, r), r),
   };
 }
 

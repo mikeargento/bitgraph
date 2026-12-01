@@ -161,3 +161,15 @@ export type {
   HourWrite, HourTree, FloorNote, WriteEvidence, PublicationFloor, PublicationBlock,
   PublicationCheck, PublicationCheckOptions, PublicationVerifyOptions, HourRecord, HourChainCheck,
 } from "./publication.js";
+
+/* Epoch genesis on Base (bitgraph-genesis/1, bitgraph-publication/2): one write at the start of each epoch, and the offline check. */
+export {
+  GENESIS_FORMAT, EPOCH_PUBLICATION_KEY,
+  genesisNoteText, parseGenesisNote, genesisNoteDigestB64,
+  encodeGenesisCalldata, decodeGenesisCalldata, genesisLink,
+  checkGenesis, verifyGenesis, epochPublicationOf, checkEpochPublication, verifyEpochPublication, checkGenesisChain,
+} from "./genesis.js";
+export type {
+  GenesisNote, GenesisWrite, GenesisCheck, GenesisEvidence, EpochPublicationBlock, EpochPublicationCheck,
+  EpochPublicationOptions, EpochPublicationVerifyOptions, GenesisRecord, GenesisChainCheck,
+} from "./genesis.js";

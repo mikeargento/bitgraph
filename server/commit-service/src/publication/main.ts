@@ -14,6 +14,7 @@
  *   LEDGER_BUCKET, LEDGER_REGION   the ledger (default region us-east-2), as the parent uses
  *   PARENT_URL                  default http://127.0.0.1:8787
  *   PARENT_API_KEY              optional: sent as the bearer key on the floor's POST /commit
+ *   PUBLICATION_MODE            default hourly; "genesis" for one write at the start of each epoch and none on the hour
  *   PUBLICATION_INTERVAL_MS     default 3600000 (on the hour)
  *   PUBLICATION_REPLACE_BLOCKS  default 30 (a minute on Base)
  *   PUBLICATION_FINAL_GRACE_MS  default 120000
@@ -63,6 +64,7 @@ const publisher = new Publisher({
   line: s3Line({ bucket, region, parentUrl }),
   store: s3Store({ bucket, region }),
   bind: (digestB64) => parentBind(parentUrl, digestB64, apiKey),
+  mode: process.env["PUBLICATION_MODE"]?.trim() === "genesis" ? "genesis" : "hourly",
   intervalMs: num("PUBLICATION_INTERVAL_MS", 3_600_000),
   replaceAfterBlocks: num("PUBLICATION_REPLACE_BLOCKS", 30),
   finalGraceMs: num("PUBLICATION_FINAL_GRACE_MS", 120_000),
@@ -72,7 +74,7 @@ const publisher = new Publisher({
   log,
 });
 
-log({ type: "start", writer: chain.writer, chainId: chain.chainId, balanceWei: (await chain.balanceWei().catch(() => -1n)).toString() });
+log({ type: "start", mode: process.env["PUBLICATION_MODE"]?.trim() === "genesis" ? "genesis" : "hourly", writer: chain.writer, chainId: chain.chainId, balanceWei: (await chain.balanceWei().catch(() => -1n)).toString() });
 
 let stopping = false;
 const loop = async (): Promise<void> => {

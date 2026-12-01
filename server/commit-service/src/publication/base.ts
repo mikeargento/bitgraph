@@ -34,6 +34,8 @@ export interface Chain {
   evidence(txHash: string): Promise<WriteEvidence | null>;
   /** The hash of the block at a height on the chain as it stands now; null when the node does not have it. */
   blockHashAt(n: number): Promise<string | null>;
+  /** The block at a height on the chain as it stands now: its hash and its time; null when the node does not have it. */
+  blockAt(n: number): Promise<{ blockHash: string; blockTimestamp: number } | null>;
   /** The writer's nonce counting mined transactions only. */
   confirmedNonce(): Promise<number>;
   /** Whether the chain knows a transaction: not at all, waiting to be mined, or mined. */
@@ -226,6 +228,12 @@ export class BaseChain implements Chain {
   async blockHashAt(n: number): Promise<string | null> {
     const b = (await this.rpc("eth_getBlockByNumber", ["0x" + n.toString(16), false])) as { hash?: string } | null;
     return b?.hash ? b.hash.toLowerCase() : null;
+  }
+
+  async blockAt(n: number): Promise<{ blockHash: string; blockTimestamp: number } | null> {
+    const b = (await this.rpc("eth_getBlockByNumber", ["0x" + n.toString(16), false])) as { hash?: string; timestamp?: string } | null;
+    const t = Number(b?.timestamp);
+    return b?.hash && Number.isSafeInteger(t) ? { blockHash: b.hash.toLowerCase(), blockTimestamp: t } : null;
   }
 
   confirmedNonce(): Promise<number> { return this.client.getTransactionCount({ address: this.account.address, blockTag: "latest" }); }

@@ -176,6 +176,11 @@ export function hourTree(chainHashesB64: readonly string[]): HourTree {
   return { rootHex, paths };
 }
 
+/** The root a chain hash reaches by its path (siblings concatenated, base64) in a tree of `leaves`; null when the path is malformed. */
+export function pathRoot(chainHashB64: string, index: number, leaves: number, pathB64: string): string | null {
+  return rootFromPath(chainHashB64, index, leaves, pathB64);
+}
+
 function rootFromPath(chainHashB64: string, index: number, leaves: number, pathB64: string): string | null {
   const cat = pathB64 === "" ? new Uint8Array(0) : b64ToBytes(pathB64);
   if (!cat || cat.length % 32 !== 0) return null;
