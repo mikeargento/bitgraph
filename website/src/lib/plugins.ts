@@ -106,7 +106,7 @@ export async function bindOne(digestB64: string): Promise<Proof> {
   if (!res.ok) throw new Error("The BitGraph could not be made just now. Nothing was recorded.");
   const raw = (await res.json()) as Proof[] | { proofs?: Proof[] };
   const p = (Array.isArray(raw) ? raw : raw.proofs ?? []).find((x) => x.artifact?.digestB64 === digestB64);
-  if (!p) throw new Error("No receipt came back. Look the file up under BitGraphs before trying again.");
+  if (!p) throw new Error("No receipt came back. Look the file up under Receipts before trying again.");
   return p;
 }
 

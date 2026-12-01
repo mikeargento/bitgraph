@@ -12,7 +12,7 @@ import { LEDGER_FIRST_DAY, ledgerPage, type LedgerPage } from "@/lib/running-led
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "BitGraphed records",
+  title: "Receipts",
   description: "Every BitGraph, in order, newest first. Open any one for its receipt.",
 };
 
@@ -63,7 +63,7 @@ export default async function LedgerPageView({ searchParams }: { searchParams: P
 
   return (
     <div className="frame home home-typing prose home-scroll docs-page tools-page sx-page ledger-page">
-      <h1>BitGraphed records</h1>
+      <h1>Receipts</h1>
       <section className="home-section" aria-labelledby="ledger-h">
         <p className="home-kicker">Calendar</p>
         <h2 id="ledger-h">{day ? longLabel(day) : "Every BitGraph, in order."}</h2>

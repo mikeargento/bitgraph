@@ -444,19 +444,19 @@ export function ProofView({ m }: { m: ProofViewModel }) {
       {group("When", [
         attested !== null ? <Row key="rec" f={{ label: "Recorded", value: stampTz(new Date(attested)) }} /> : null,
       ])}
-      {/* Check it anywhere follows when: text links like the rest of the receipt, under their own eyebrow. The proof;
-          and the BitGraphed file when the original is in hand, the epoch-end note on an epoch's closing record, or
+      {/* Check it anywhere follows when, under its own eyebrow: cards like the ones on the text pages, a title and one
+          line each, side by side on a wide page and stacked on a phone. The receipt; and the BitGraphed file when the original is in hand, the epoch-end note on an epoch's closing record, or
           Connect the file, which opens the drop box right under these lines. */}
       <div className="pv-receipt-group">
         <div className="pv-section-title">Check it anywhere</div>
-        <div className="pv-sub-note" style={{ display: "grid", gap: 6, marginTop: 0 }}>
-          <button type="button" className="pv-link pv-link-btn" onClick={download}>Download receipt</button>
+        <div className="pv-downloads">
+          <button type="button" className="pv-card-btn" onClick={download}><span className="pv-card-title">Download receipt</span><span className="pv-card-desc">The signed JSON, on its own.</span></button>
           {bitgraphed ? (
-            <button type="button" className="pv-link pv-link-btn" disabled={bitgraphed.busy} onClick={bitgraphed.onClick}>{bitgraphed.busy ? "Assembling\u2026" : "Download BitGraphed file"}</button>
+            <button type="button" className="pv-card-btn" disabled={bitgraphed.busy} onClick={bitgraphed.onClick}><span className="pv-card-title">{bitgraphed.busy ? "Assembling\u2026" : "Download BitGraphed file"}</span><span className="pv-card-desc">The file with its receipt inside.</span></button>
           ) : endFileHref ? (
-            <a className="pv-link pv-link-btn" style={{ width: "fit-content" }} href={endFileHref} download="epoch-end.json">Download epoch-end.json</a>
+            <a className="pv-card-btn" href={endFileHref} download="epoch-end.json"><span className="pv-card-title">Download epoch-end.json</span><span className="pv-card-desc">The note this BitGraph bound.</span></a>
           ) : m.canConnect ? (
-            <button type="button" className="pv-link pv-link-btn" onClick={() => setSearching(true)}>Connect the file</button>
+            <button type="button" className="pv-card-btn" onClick={() => setSearching(true)}><span className="pv-card-title">Connect the file</span><span className="pv-card-desc">Check it against this receipt.</span></button>
           ) : null}
         </div>
         {m.canConnect && searching && <div style={{ marginTop: 14 }}>{m.filePane}</div>}

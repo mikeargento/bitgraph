@@ -248,6 +248,19 @@
 @media (hover: hover) { .pv-link:hover, .pv-link-btn:hover { text-decoration: underline; } }
 .pv-link-btn[disabled] { color: var(--dim); cursor: default; }
 .pv-note, .pv-sub-note, .pv-offline-text { font-size: 14px; color: var(--dim); }
+/* The receipt page's downloads are cards like the ones on the text pages: a cobalt title and one line under it,
+   white on the gray page and raised in dark mode. Side by side, and stacked on a phone. */
+.pv-downloads { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 12px; }
+@media (max-width: 560px) { .pv-downloads { grid-template-columns: 1fr; } }
+.app-page .pv-card-btn {
+  display: block; box-sizing: border-box; width: 100%; height: auto; padding: 16px; font: inherit; text-align: left; text-decoration: none;
+  background: #ffffff; border: 1px solid #cfcfcf; border-radius: 12px; cursor: pointer;
+}
+.pv-card-title { display: block; margin-bottom: 4px; font-size: 15px; font-weight: 600; line-height: 1.43; color: var(--link-color); }
+.pv-card-desc { display: block; font-size: 14px; line-height: 20px; color: #454545; }
+@media (hover: hover) { .app-page .pv-card-btn:hover:not([disabled]) { border-color: var(--link-color); } }
+.dark .app-page .pv-card-btn { background: color-mix(in oklab, var(--color-fd-foreground) 7%, var(--color-fd-background)); border-color: color-mix(in oklab, var(--color-fd-foreground) 22%, var(--color-fd-background)); }
+.dark .pv-card-desc { color: color-mix(in oklab, var(--color-fd-foreground) 78%, var(--color-fd-background)); }
 .pv-sub { margin: 8px 0; }
 .pv-verified { font-size: 14px; color: var(--dim); margin-top: 4px; }
 .pv-verified.is-valid .pv-verified-a { color: var(--ok); font-weight: 600; }

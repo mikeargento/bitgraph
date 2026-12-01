@@ -8,13 +8,13 @@
 
 BitGraph instantly makes any digital file a one-of-a-kind record.
 
-Each proof is a place in line, so anyone can see which record came first. The file is never uploaded:
+Each BitGraph is a place in line, so anyone can see which record came first. The file is never uploaded:
 only its SHA-256 is sent, and only that hash is ever public. Inside a measured AWS Nitro enclave, one atomic action
-binds the hash at a counted position, right after a fresh Trusted Origin Token (TOT), signed and attested. The proof is a small
+binds the hash at a counted position, right after a fresh Trusted Origin Token (TOT), signed and attested. The receipt is a small
 JSON file that checks offline, without BitGraph. Once an hour a fingerprint of the sequence is published on Base;
-no blockchain is read to make a proof.
+no blockchain is read to make a BitGraph.
 
-[Make a BitGraph](https://bitgraph.ing/demos) · [BitGraphed records](https://bitgraph.ing/records) · [Demos](https://bitgraph.ing/examples) · [Technology](https://bitgraph.ing/technology) · [Developers](https://bitgraph.ing/integrate) · [Licensing](https://bitgraph.ing/licensing)
+[Make a BitGraph](https://bitgraph.ing/demos) · [Receipts](https://bitgraph.ing/records) · [Demos](https://bitgraph.ing/examples) · [Technology](https://bitgraph.ing/technology) · [Developers](https://bitgraph.ing/integrate) · [Licensing](https://bitgraph.ing/licensing)
 
 ## The mechanism
 
@@ -46,7 +46,7 @@ no blockchain is read to make a proof.
 ┆      │                                            │      ┆
 ┆      │       The digest and the TOT's hash        │      ┆
 ┆      │       Count N+1, the very next count       │      ┆
-┆      │         Hash of the previous proof         │      ┆
+┆      │        Hash of the previous receipt        │      ┆
 ┆      │                                            │      ┆
 ┆      │                Signature 2                 │      ┆
 ┆      └────────────────────────────────────────────┘      ┆
@@ -66,7 +66,7 @@ no blockchain is read to make a proof.
                              │
                              ▼
        ┌────────────────────────────────────────────┐
-       │               Attested proof               │
+       │              Attested receipt              │
        │      Checks offline, without BitGraph      │
        └────────────────────────────────────────────┘
 
@@ -80,8 +80,8 @@ no blockchain is read to make a proof.
 ```
 
 When a digest arrives, the enclave checks its form, draws a 32-byte random number from the Nitro Secure Module's hardware RNG
-with no input from the request, signs a Trusted Origin Token (TOT) holding it at count N (`slotAllocation` in the proof), binds the digest
-at count N+1 with the same random number, the TOT's hash and the hash of the previous proof, asks the hardware for
+with no input from the request, signs a Trusted Origin Token (TOT) holding it at count N (`slotAllocation` in the receipt), binds the digest
+at count N+1 with the same random number, the TOT's hash and the hash of the previous receipt, asks the hardware for
 an attestation over the exact signed body, signs it with its Ed25519 key, and only then advances the counter, by
 exactly two. If any step fails, nothing is released, the counter does not move, and the random number never leaves the enclave
 ([`app.ts`](server/commit-service/src/enclave/app.ts), tested in
@@ -90,11 +90,11 @@ exactly two. If any step fails, nothing is released, the counter does not move, 
 ## What a BitGraph establishes
 
 1. **Position.** These exact bytes were bound at count N+1 of one enclave's sequence, immediately after a fresh TOT
-   at count N. Nothing was counted between them, no count is given out twice, and each proof carries the hash of the one
+   at count N. Nothing was counted between them, no count is given out twice, and each receipt carries the hash of the one
    before it, so gaps show.
 2. **The program.** The binding was done by a specific enclave build whose measurement (PCR0) is published and
-   reproducible, as AWS Nitro hardware attests in a document signed for that exact proof.
-3. **Time, as evidence.** The attestation carries a time signed by AWS, the same root the proof already rests on. The
+   reproducible, as AWS Nitro hardware attests in a document signed for that exact receipt.
+3. **Time, as evidence.** The attestation carries a time signed by AWS, the same root the receipt already rests on. The
    claim is the position; the time comes with it.
 
 The enclave restarts once a day, at 23:59 UTC. Each run is an epoch with a new key made inside the enclave and a count
@@ -104,8 +104,8 @@ attested time or from one record citing another.
 
 A BitGraph does not establish when content was created, who made it, or that it is true. It binds bytes. An old file
 can be bound today. The trust root is the measured enclave and its AWS attestation, and nothing else is needed to
-verify a proof. Anyone who wants an outside anchor, such as an RFC 3161 timestamp or a transparency log, can add one
-to a proof afterward; that is not part of BitGraph.
+verify a receipt. Anyone who wants an outside anchor, such as an RFC 3161 timestamp or a transparency log, can add one
+to a receipt afterward; that is not part of BitGraph.
 
 Many items are bound at once as an RFC 6962 Merkle tree in one action, and each proves its own inclusion. Two
 BitGraphs bracket everything bound between them, and content that contains the random number from a BitGraph's TOT was made after that
@@ -116,7 +116,7 @@ Full mechanism, threat model and comparisons with signatures, RFC 3161, transpar
 
 ## Evaluate it in fifteen minutes
 
-Verify a real v13 production proof offline, pinned to the published measurement. It is BitGraph #304, the ChatGPT picture on
+Verify a real v13 production receipt offline, pinned to the published measurement. It is BitGraph #304, the ChatGPT picture on
 the home page:
 
 ```bash
@@ -131,7 +131,7 @@ TRUE
   These exact bytes were bound by BitGraph's published enclave image v13, as the AWS Nitro hardware attests, at 2026-11-02T06:24:05.154Z. This says where and when the bytes were bound, not when or how they were made.
 ```
 
-Then edit any field of the proof, or one byte of the file, and verify again: each change fails, for its own reason, with
+Then edit any field of the receipt, or one byte of the file, and verify again: each change fails, for its own reason, with
 exit code 2.
 
 Rebuild the enclave's measurement from source (Docker on linux/amd64; no Nitro hardware needed):
@@ -151,7 +151,7 @@ The whole guide, with every tamper case and its expected result: [bitgraph.ing/e
 
 ## Integrate
 
-Send a SHA-256, get a proof. Content never leaves your systems.
+Send a SHA-256, get a receipt. Content never leaves your systems.
 
 ```bash
 curl -X POST https://bitgraph.ing/api/commit \
@@ -168,7 +168,7 @@ npm install @mikeargento/bitgraph-sdk
 claude mcp add bitgraph -- npx -y @mikeargento/bitgraph-mcp
 ```
 
-Verify inside your own product, so your customers check proofs without you or BitGraph:
+Verify inside your own product, so your customers check receipts without you or BitGraph:
 
 ```js
 import { verifyAttested } from "@mikeargento/bitgraph-verify";
@@ -196,12 +196,12 @@ No terms are published here. Start at [bitgraph.ing/licensing](https://bitgraph.
 | Path | What it is |
 |---|---|
 | [`server/commit-service`](server/commit-service) | The enclave, its parent host, and the reproducible build. The deployed v13 source is the [`enclave-v13`](https://github.com/mikeargento/bitgraph/tree/enclave-v13) branch. |
-| [`packages/verify`](packages/verify) | `@mikeargento/bitgraph-verify`, MIT. Checks a proof offline. |
+| [`packages/verify`](packages/verify) | `@mikeargento/bitgraph-verify`, MIT. Checks a receipt offline. |
 | [`packages/sdk`](packages/sdk) | `@mikeargento/bitgraph-sdk`. Make and check BitGraphs from code or the `bitgraph` CLI. |
 | [`packages/mcp`](packages/mcp) | `@mikeargento/bitgraph-mcp`. The same for AI agents. |
-| [`packages/audit`](packages/audit) | `@mikeargento/bitgraph-audit`, MIT. Checks a folder of proofs offline. |
-| [`spec`](spec), [`docs`](docs) | Format specifications. `spec/SPEC.md` and `spec/SPEC-v2.md` are frozen: their hashes are signed into the tree proofs made under them. |
-| [`website`](website) | [bitgraph.ing](https://bitgraph.ing): the technology and evaluation pages, Make, the list of every BitGraph and the proof pages. |
+| [`packages/audit`](packages/audit) | `@mikeargento/bitgraph-audit`, MIT. Checks a folder of receipts offline. |
+| [`spec`](spec), [`docs`](docs) | Format specifications. `spec/SPEC.md` and `spec/SPEC-v2.md` are frozen: their hashes are signed into the tree receipts made under them. |
+| [`website`](website) | [bitgraph.ing](https://bitgraph.ing): the technology and evaluation pages, Make, the list of every BitGraph and the receipt pages. |
 
 ## License
 
