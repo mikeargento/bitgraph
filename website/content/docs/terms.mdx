@@ -10,7 +10,7 @@ BitGraph is operated by Argento Computing Inc., a Delaware corporation. You can 
 
 ## 2\. What the service does
 
-A sealed environment mints a single-use position, then binds your file's SHA-256 fingerprint to it in one indivisible step. Positions form a counted, forward-only chain. Each day's sequence ends with a closing record of its own. Every hour the service publishes a fingerprint of the sequence on the Base blockchain; it does not read from any blockchain to make a record.
+A sealed environment mints a single-use position, then binds your file's SHA-256 fingerprint to it in one indivisible step. Positions form a counted, forward-only chain. Each day's sequence ends with a closing record of its own. At the start of each day's sequence the service publishes a fingerprint of the one before it on the Base blockchain; it does not read from any blockchain to make a record.
 
 Only fingerprints are bound. Files are fingerprinted on your machine, and file contents are never transmitted to BitGraph, so BitGraph cannot see, store, or reconstruct them. The site's export, or your own tooling, can assemble a portable verification bundle (your local copy of the file and its receipt) that anyone can verify offline with open-source tooling, with no account and nothing to look up.
 

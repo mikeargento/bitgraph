@@ -21,13 +21,13 @@ It is reproducible: two independent builds from the `enclave-v13` branch produce
 
 Not trusted: BitGraph’s website, its servers, its storage, or its word. A receipt that checks offline against the published measurement checks whether or not BitGraph is still running.
 
-The hourly publication adds one thing to rely on, for one question only. Where a BitGraph sits among other epochs, and that its hour has not been rewritten, rests on Base’s history. Whether a receipt is valid does not.
+The publication on Base adds one thing to rely on, for one question only. Where a BitGraph sits among other epochs, and that its epoch has not been rewritten, rests on Base’s history. Whether a receipt is valid does not.
 
 ## Threat model
 
 | Party | Cannot | Can |
 | --- | --- | --- |
-| The host operator (BitGraph included) | Forge a receipt that passes the attested check; see or choose the random number in a Trusted Origin Token (TOT); reuse a count; insert or reorder receipts inside a sequence without breaking the counts and hash links; change a receipt’s attested time by releasing it late; alter an hour already published on Base without contradicting that record. | Choose the order in which it submits digests; delay or refuse submissions; withhold released receipts (gaps then show to anyone holding the neighbors); restart the enclave to begin a new epoch. |
+| The host operator (BitGraph included) | Forge a receipt that passes the attested check; see or choose the random number in a Trusted Origin Token (TOT); reuse a count; insert or reorder receipts inside a sequence without breaking the counts and hash links; change a receipt’s attested time by releasing it late; alter an epoch already published on Base without contradicting that record. | Choose the order in which it submits digests; delay or refuse submissions; withhold released receipts (gaps then show to anyone holding the neighbors); restart the enclave to begin a new epoch. |
 | A client | Get a position without binding a digest; get its digest bound at a count of its choosing. | Bind any 32-byte digest, including one of content it does not own. Binding says nothing about authorship. |
 | Someone holding a receipt | Edit any signed field, swap the digest, the counter, the previous-receipt link or the measurement, without the check failing. | Withhold it, or show it out of context. A receipt shows its own position, not what else was bound. |
 | A stolen enclave key | Pass the attested check. Keys are per epoch and live only in enclave memory. | Sign bodies that pass a signature-only check. Always verify with attestation. |

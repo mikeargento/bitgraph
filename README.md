@@ -11,7 +11,7 @@ BitGraph instantly makes any digital file a one-of-a-kind record.
 Each BitGraph is a place in line, so anyone can see which record came first. The file is never uploaded:
 only its SHA-256 is sent, and only that hash is ever public. Inside a measured AWS Nitro enclave, one atomic action
 binds the hash at a counted position, right after a fresh Trusted Origin Token (TOT), signed and attested. The receipt is a small
-JSON file that checks offline, without BitGraph. Once an hour a fingerprint of the sequence is published on Base;
+JSON file that checks offline, without BitGraph. At the start of each epoch a fingerprint of the one before it is published on Base;
 no blockchain is read to make a BitGraph.
 
 [Make a BitGraph](https://bitgraph.ing/demos) · [Receipts](https://bitgraph.ing/records) · [Demos](https://bitgraph.ing/examples) · [Technology](https://bitgraph.ing/technology) · [Developers](https://bitgraph.ing/integrate) · [Licensing](https://bitgraph.ing/licensing)

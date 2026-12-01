@@ -105,6 +105,17 @@ export function floorWrite(record: unknown): { chainId: number; blockNumber: num
   return { chainId: w.chainId, blockNumber: w.blockNumber, blockTimestamp: w.blockTimestamp, txHash: w.txHash, genesis: r.format === GENESIS_FORMAT };
 }
 
+/** What an epoch published on Base at its start, from its genesis BitGraph's record: the BitGraph's count, the write
+ *  that carries its receipt, and the Base block its note names. Null when the record is not one. */
+export function epochGenesis(record: unknown): { counter: number; chainId: number; blockNumber: number; blockTimestamp: number; txHash: string; after: { blockNumber: number; blockTimestamp: number } | null } | null {
+  const w = floorWrite(record);
+  const r = record as { counter?: unknown; note?: unknown } | null;
+  const counter = Number(r?.counter);
+  if (!w || !w.genesis || !Number.isSafeInteger(counter)) return null;
+  const a = typeof r?.note === "string" ? /\nafter block: (\d+)\nafter block hash: 0x[0-9a-f]{64}\nafter block time: (\d+)\n$/.exec(r.note) : null;
+  return { counter, chainId: w.chainId, blockNumber: w.blockNumber, blockTimestamp: w.blockTimestamp, txHash: w.txHash, after: a ? { blockNumber: Number(a[1]), blockTimestamp: Number(a[2]) } : null };
+}
+
 /** A BitGraph's record under epoch genesis, as the publisher keeps it: its path and the keys of the genesis records. */
 export interface EpochBlockRecord {
   format: typeof EPOCH_PUBLICATION_KEY;

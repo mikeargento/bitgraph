@@ -19,7 +19,7 @@ import { decodeNitroAttestation, treeMemberOf } from "@mikeargento/bitgraph-veri
 import { CopyIcon, useCopied } from "@/components/copy-icon";
 import { toUrlSafeB64, truncateHash } from "@/lib/explorer";
 import type { C2PAReadResult } from "@/lib/c2pa-reader";
-import { explorerBlock, explorerTx, floorWrite, summarize } from "@/lib/publication";
+import { epochGenesis, explorerBlock, explorerTx, floorWrite, summarize } from "@/lib/publication";
 
 const mono = "var(--font-mono), 'SF Mono', SFMono-Regular, monospace";
 const safe = (s: string) => s.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -370,6 +370,22 @@ export function ProofView({ m }: { m: ProofViewModel }) {
     return () => { gone = true; };
   }, [commit.epochId, commit.counter]);
   const binds = floorWrite(floorRec);
+  // What this BitGraph's epoch published on Base when it opened. It is there from the epoch's first minutes, long before
+  // the epoch is closed, so a new BitGraph has a write to point to at once.
+  const [genesisRec, setGenesisRec] = useState<unknown>(null);
+  useEffect(() => {
+    const e = commit.epochId;
+    if (!e) return;
+    let gone = false;
+    fetch(`/api/publication?epoch=${encodeURIComponent(safe(e))}&kind=genesis`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: unknown) => { if (!gone) setGenesisRec(j); })
+      .catch(() => {});
+    return () => { gone = true; };
+  }, [commit.epochId]);
+  const opened = (() => { const g = epochGenesis(genesisRec); return g && Number(commit.counter) > g.counter ? g : null; })();
+  /** A link to a write on Base, named as one: the start and end of its transaction hash. */
+  const txLink = (chainId: number, txHash: string) => <a className="pv-link pv-pub-link" href={explorerTx(chainId, txHash)} target="_blank" rel="noopener">{`Transaction ${txHash.slice(0, 8)}\u2026${txHash.slice(-4)}`}</a>;
   const proofFile = `bitgraph-${contentCount ?? safe(m.proof.artifact.digestB64).slice(0, 12)}.json`;
   // The receipt as a file is the signed receipt alone, the same text as the Raw JSON on the page, whenever it is
   // downloaded. What Base holds about it is a separate file, offered once it is published: the receipt with the
@@ -488,15 +504,38 @@ export function ProofView({ m }: { m: ProofViewModel }) {
           genesis BitGraph, like an hourly floor, also names the write it belongs to. */}
       {binds && (
         <div className="pv-receipt-group">
-          <div className="pv-section-title is-signal">{binds.genesis ? "Epoch genesis" : "Hourly publication"}</div>
+          <div className="pv-section-title is-signal">{binds.genesis ? "Epoch genesis" : "Publication on Base"}</div>
           <div className="pv-counter-grid">
             <div className="pv-row">
               <div className="pv-row-label">{binds.genesis ? "Written to Base in" : "Binds the write in"}</div>
               <div className="pv-row-value">
-                <a className="pv-link pv-pub-link" href={explorerTx(binds.chainId, binds.txHash)} target="_blank" rel="noopener">{`Block ${fmtNum(binds.blockNumber)}`}</a>
-                {`, ${stampTz(new Date(binds.blockTimestamp * 1000))}`}
+                {txLink(binds.chainId, binds.txHash)}
+                {`, block ${fmtNum(binds.blockNumber)}, ${stampTz(new Date(binds.blockTimestamp * 1000))}`}
               </div>
             </div>
+          </div>
+        </div>
+      )}
+      {opened && !published && (
+        <div className="pv-receipt-group">
+          <div className="pv-section-title is-signal">Its epoch on Base</div>
+          <div className="pv-counter-grid">
+            <div className="pv-row">
+              <div className="pv-row-label">Opened by</div>
+              <div className="pv-row-value">
+                {txLink(opened.chainId, opened.txHash)}
+                {`, block ${fmtNum(opened.blockNumber)}, ${stampTz(new Date(opened.blockTimestamp * 1000))}`}
+              </div>
+            </div>
+            {opened.after && (
+              <div className="pv-row">
+                <div className="pv-row-label">Made after</div>
+                <div className="pv-row-value">
+                  <a className="pv-link pv-pub-link" href={explorerBlock(opened.chainId, opened.after.blockNumber)} target="_blank" rel="noopener">{`Block ${fmtNum(opened.after.blockNumber)}`}</a>
+                  {`, ${stampTz(new Date(opened.after.blockTimestamp * 1000))}`}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -507,8 +546,8 @@ export function ProofView({ m }: { m: ProofViewModel }) {
             <div className="pv-row">
               <div className="pv-row-label">Published in</div>
               <div className="pv-row-value">
-                <a className="pv-link pv-pub-link" href={explorerTx(published.chainId, published.publishedIn.txHash)} target="_blank" rel="noopener">{`Block ${fmtNum(published.publishedIn.blockNumber)}`}</a>
-                {`, ${stampTz(new Date(published.publishedIn.blockTimestamp * 1000))}`}
+                {txLink(published.chainId, published.publishedIn.txHash)}
+                {`, block ${fmtNum(published.publishedIn.blockNumber)}, ${stampTz(new Date(published.publishedIn.blockTimestamp * 1000))}`}
               </div>
             </div>
             {published.madeAfter && (
