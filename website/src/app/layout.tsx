@@ -9,17 +9,15 @@ import { FigMarkers } from "@/components/figures/fig";
 // Page views, counted anonymously by Vercel Web Analytics: no cookies (the privacy page says so).
 import { Analytics } from "@vercel/analytics/next";
 
-/* The site is a documentation site on Fumadocs (2026-11-25): every page in one frame, a sidebar of every page, search,
+/* The site is a documentation site on Fumadocs (2026-11-25): every page in one frame, a sidebar of every page,
    and the page. The text is MDX in content/docs; the pages that do work are routes under app/(docs)/(app). */
 
 /* The site's two typefaces: Geist for text, Geist Mono for code, hashes and the sidebar's tree marks. Both ship with
    the site (the geist package), so a build fetches nothing from a font service. */
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
-  ],
+  themeColor: "#000000",
+  colorScheme: "dark",
 };
 
 const SITE_DESCRIPTION =
@@ -43,16 +41,21 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+    // The site has one look, dark: the class is in the markup, and nothing switches it.
+    <html lang="en" className={`dark ${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+      <head>
+        {/* The framework's icon in the phone menu's buttons is hidden here, in the page itself, so it never shows for a
+            moment before the stylesheet loads; the stylesheet draws the three lines. */}
+        <style>{'button[aria-controls="nd-sidebar-mobile"] svg{display:none}'}</style>
+      </head>
       <body className="flex flex-col min-h-screen">
         {/* Figure arrowheads, once per page, before any figure (see FigMarkers in components/figures/fig.tsx). */}
         <FigMarkers />
         <ScrollToTop />
         {/* No one-word last lines: the last two words of every block of text are kept together. */}
         <NoOrphans />
-        {/* Light, dark or the system's choice, from the switch in the sidebar. The page search is /api/docs-search
-            (/api/search is the proof lookup). */}
-        <RootProvider search={{ options: { api: "/api/docs-search" } }}>{children}</RootProvider>
+        {/* No theme switching and no page search: the site is dark only, and the sidebar lists every page. */}
+        <RootProvider search={{ enabled: false }} theme={{ enabled: false }}>{children}</RootProvider>
         <Analytics />
       </body>
     </html>

@@ -6,24 +6,25 @@
    pieces the site's own pages use: the drop box, the ledger, proofs, the figures and the demos. Pages that do work
    stand in .app-page (app/(docs)/(app)/layout.tsx). */
 
-/* Links and solid buttons are the site's cobalt, a lighter cobalt in dark mode so text stays readable. */
-:root, .light { --code-tint: #e9ebef; --link-color: #2241c4; --color-fd-primary: #2241c4; --color-fd-primary-foreground: #ffffff; }
-.dark { --code-tint: #1b1c1f; --link-color: #8ea2ff; --color-fd-primary: #4a66e8; --color-fd-primary-foreground: #ffffff; }
-
-/* Contrast, for the whole site. The framework's neutral theme puts panels in almost the page's own gray, draws edges
-   half-transparent and sets secondary text in a mid gray. Here panels (cards, tables, boxes) are white on the gray
-   page, edges are solid, and secondary text is dark enough to read at small sizes. Dark mode gets the same treatment:
-   raised panels, visible edges, lighter secondary text. The sidebar keeps its own quiet ground. */
-:root, .light { --color-fd-card: #ffffff; --color-fd-border: #d4d4d4; --color-fd-muted-foreground: #4d4d4d; }
-.dark { --color-fd-card: hsl(0, 0%, 11.8%); --color-fd-border: hsl(0, 0%, 23%); --color-fd-muted-foreground: hsl(0, 0%, 76%); }
-/* In dark mode the cobalt used for the sidebar's current page and the section name over a title is the light one, so
-   it reads as text; anything filled with it carries dark text. */
-.dark { --color-fd-primary: #8ea2ff; --color-fd-primary-foreground: #10121f; }
-/* A day that cannot be opened yet, and the edge of a field someone types in: both gray, and both dark enough to see. */
-:root, .light { --off: #8a8a8a; --field-line: #8f8f8f; }
-.dark { --off: #7d7d7d; --field-line: #7a7a7a; }
-#nd-sidebar { --color-fd-card: hsl(0, 0%, 94.7%); }
-.dark #nd-sidebar { --color-fd-card: hsl(0, 0%, 9.8%); --color-fd-muted-foreground: hsl(0, 0%, 76%); }
+/* One look, dark, in Vercel's colors (the Geist palette): a black page, panels one step up from it, solid gray edges,
+   near-white text with gray secondary text, and blue links. There is no light mode and no switch; the page's root
+   carries the dark class in its markup (app/layout.tsx). */
+:root, .dark {
+  color-scheme: dark;
+  --color-fd-background: #000000; --color-fd-foreground: #ededed;
+  --color-fd-card: #0a0a0a; --color-fd-card-foreground: #ededed;
+  --color-fd-popover: #0a0a0a; --color-fd-popover-foreground: #ededed;
+  --color-fd-muted: #1a1a1a; --color-fd-muted-foreground: #a1a1a1;
+  --color-fd-secondary: #1a1a1a; --color-fd-secondary-foreground: #ededed;
+  --color-fd-accent: #1f1f1f; --color-fd-accent-foreground: #ededed;
+  --color-fd-border: #2e2e2e; --color-fd-ring: #52a8ff;
+  /* Anything filled (and the current entry of a page's contents list) is near-white with dark text on it. */
+  --color-fd-primary: #ededed; --color-fd-primary-foreground: #0a0a0a;
+  --code-tint: #1a1a1a; --link-color: #52a8ff;
+  /* A day that cannot be opened yet, and the edge of a field someone types in. */
+  --off: #7c7c7c; --field-line: #454545;
+}
+.dark #nd-sidebar { --color-fd-muted: #1a1a1a; --color-fd-secondary: #1a1a1a; --color-fd-muted-foreground: #a1a1a1; }
 .prose a:not([data-card]):not(.not-prose a), .prose :where(a):not(:where([class~="not-prose"] *)) { color: var(--link-color); text-decoration-color: color-mix(in oklab, var(--link-color) 40%, transparent); }
 .prose :is(h1, h2, h3, h4, h5, h6) a { color: inherit; text-decoration: none; }
 .app-page a:not(.bg-action-link):not(.rl-row):not(.rec-card) { color: var(--link-color); }
@@ -39,9 +40,9 @@
   --panel: var(--color-fd-card);
   --sheet: var(--color-fd-background);
   --code-bg: var(--code-tint);
-  --ok: #188038;
-  --warn: #8a5a00;
-  --err: #b3261e;
+  --ok: #62c073;
+  --warn: #ff990a;
+  --err: #ff6166;
   --font-code: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   /* Names components still use inline. */
   --bg: var(--color-fd-background); --accent: var(--ink); --text: var(--ink); --muted: var(--dim); --mute: var(--dim);
@@ -74,7 +75,7 @@
 
 /* Every highlight under the pointer on this site is inside "@media (hover: hover)", so it applies only where there
    is a pointer to move away. On a phone a tap would otherwise leave the highlight stuck on the thing just touched. */
-/* Buttons on the working pages: one kind, outlined in cobalt with cobalt text, a faint cobalt tint under the pointer. */
+/* Buttons on the working pages: one kind, outlined in the link blue with blue text, a faint blue tint under the pointer. */
 .app-page .bg-action-link, .app-page .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box;
   height: 36px; padding: 0 14px; font-size: 14px; font-weight: 500; line-height: 1; border-radius: 6px;
@@ -96,15 +97,8 @@
    the top box and runs into the commit; it is drawn in a row that shares the enclave's columns, so its turn lands on
    the commit's center at any width. On phones everything stacks and the arrows run straight down. */
 .mf3 {
-  --pad: 28px; --gap: 64px; --wire: #9aa0a6;
-  --g-bg: #e8f5ef; --g-line: #2f8f6a; --g-ink: #0b5d45;
-  --p-bg: #efeefc; --p-line: #6f63d9; --p-ink: #3d3399;
+  --pad: 28px; --gap: 64px; --wire: #878787; --g-bg: #0f2e18; --g-line: #46a758; --g-ink: #62c073; --p-bg: #2e1938; --p-line: #8e4ec6; --p-ink: #bf7af0;
   margin: 32px 0; max-width: 760px; line-height: 1.4;
-}
-.dark .mf3 {
-  --wire: #6b7078;
-  --g-bg: #10291f; --g-line: #3a9c76; --g-ink: #9adbbf;
-  --p-bg: #1c1a38; --p-line: #7f75e6; --p-ink: #bdb6ff;
 }
 .mf3-box { box-sizing: border-box; border: 1px solid var(--color-fd-border); border-radius: 8px; background: var(--color-fd-card); padding: 16px; text-align: center; color: var(--color-fd-foreground); }
 .mf3-box.is-green { background: var(--g-bg); border-color: var(--g-line); color: var(--g-ink); }
@@ -294,10 +288,9 @@
    The mechanism figure's look: rounded boxes, BitGraph A green and BitGraph B purple, the steps between them plain,
    thin gray arrows with open heads, and a thin bracket over the caption. Stacks on phones. */
 .pf-figure {
-  --wire: #9aa0a6; --g-bg: #e8f5ef; --g-line: #2f8f6a; --g-ink: #0b5d45; --p-bg: #efeefc; --p-line: #6f63d9; --p-ink: #3d3399;
+  --wire: #878787; --g-bg: #0f2e18; --g-line: #46a758; --g-ink: #62c073; --p-bg: #2e1938; --p-line: #8e4ec6; --p-ink: #bf7af0;
   margin: 32px 0; max-width: 760px; line-height: 1.4;
 }
-.dark .pf-figure { --wire: #6b7078; --g-bg: #10291f; --g-line: #3a9c76; --g-ink: #9adbbf; --p-bg: #1c1a38; --p-line: #7f75e6; --p-ink: #bdb6ff; }
 .pf-row { display: flex; align-items: stretch; }
 .pf-box { flex: 1 1 0; min-width: 0; box-sizing: border-box; border: 1px solid var(--color-fd-border); border-radius: 8px; background: var(--color-fd-card); padding: 14px 10px; text-align: center; display: flex; flex-direction: column; justify-content: center; color: var(--color-fd-foreground); }
 .pf-row > .pf-end:first-child { background: var(--g-bg); border-color: var(--g-line); color: var(--g-ink); }
@@ -326,7 +319,7 @@
 
 /* The demos' code and result pieces. */
 .app-page .jev-code, .app-page .gen-nonce pre { font-family: var(--font-code); font-size: 14px; word-break: break-all; white-space: pre-wrap; background: var(--code-bg); padding: 10px 12px; }
-.jev-mark { background: #2241c429; color: var(--ink); }
+.jev-mark { background: #52a8ff33; color: var(--ink); }
 .jev-wrong { color: var(--err); }
 .demo-progress { display: inline-block; width: 120px; height: 4px; background: var(--line); }
 .demo-progress > span { display: block; height: 100%; background: var(--link); }
@@ -362,7 +355,7 @@
 @container (max-width: 790px) { .demo-row.is-records { grid-template-columns: minmax(0, 1fr); max-width: 380px; } }
 @container (max-width: 400px) { .demo-row { grid-template-columns: minmax(0, 1fr); } }
 
-/* Form fields on the working pages (Contact): white like the other panels, with an edge dark enough to show where to type. */
+/* Form fields on the working pages (Contact): a panel's ground, with an edge light enough to show where to type. */
 .app-page input[type="text"], .app-page input[type="email"], .app-page input:not([type]), .app-page textarea, .app-page select {
   display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 8px 10px; font: inherit; font-size: 14px;
   color: var(--ink); background: var(--color-fd-card); border: 1px solid var(--field-line); border-radius: 8px;
@@ -424,7 +417,7 @@
 
 /* Use cases: each case is a named section with one bold line saying what it gives, then the same four-row table.
    The labels stay on one line. The row for what exists today has a gray label, and the row for what BitGraph adds
-   is tinted; no label is cobalt, so none reads as a link. */
+   is tinted; no label is in the link blue, so none reads as a link. */
 .uc-lead { margin: 4px 0 16px; font-size: 1.0625em; font-weight: 600; color: var(--color-fd-foreground); }
 #nd-page .prose:has(.uc-lead) h3 { margin-top: 44px; font-size: 1.25em; }
 #nd-page .prose:has(.uc-lead) td:first-child { width: 1%; white-space: nowrap; }
@@ -444,18 +437,13 @@
    shows against regular text. */
 .prose strong, .prose b { font-weight: 600; }
 
-/* The pass, fail and caution colors have lighter shades in dark mode; the light-mode ones are too dark to read there. */
-.dark { --ok: #5fd08a; --warn: #f0b455; --err: #ff8f85; }
 
 
 /* A select's arrow is drawn here, with room at its right, in place of the browser's own, which sits against the edge. */
 .app-page select {
   appearance: none; -webkit-appearance: none; padding-right: 38px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23333333' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23a1a1a1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 14px center; background-size: 14px 14px;
-}
-.dark .app-page select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23d0d0d0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6'/%3E%3C/svg%3E");
 }
 
 /* One copy button for the whole site: the two-sheet mark and the word Copy in a small square box. Three things draw
@@ -483,7 +471,7 @@ figure.shiki > div:has(> button[aria-live]) { top: 8px; right: 8px; border-radiu
    One block, so it can be judged and removed as one. Geist for text and Geist Mono for code; headings at a medium
    weight, not bold; a larger title with a quiet line under it and a rule below; body text a size smaller, a shade
    softer and set looser; the sidebar's nested pages drawn as a tree, with the current page marked by its weight and
-   not by a filled pill. Links keep the site's cobalt. */
+   not by a filled pill. */
 html, body { font-family: var(--font-geist-sans), -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
 :root { --font-code: var(--font-geist-mono), ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; --soft: color-mix(in oklab, var(--color-fd-foreground) 76%, var(--color-fd-background)); }
 code, pre, kbd, samp { font-family: var(--font-code); }
@@ -505,21 +493,59 @@ code, pre, kbd, samp { font-family: var(--font-code); }
 #nd-page .prose :where(th) { font-weight: 500; }
 #nd-page .prose figure.shiki pre, #nd-page .prose pre code { font-size: 13px; }
 
+/* The pages that do work (Make a BitGraph, Receipts, a receipt, the demos, Contact) carry the same head and text as
+   the text pages: the title, its one line in gray, a rule, then text at the same size, weight and looseness. */
+.app-page { font-size: 15px; line-height: 1.7; }
+.app-page p, .app-page li { color: var(--soft); }
+#nd-page .app-page h1 ~ .home-section:first-of-type > h2:first-of-type, #nd-page .app-page h1 ~ section:first-of-type > h2:first-of-type,
+#nd-page .app-page .home-hero + section > h2:first-of-type, #nd-page .app-page .home-hero + div > section:first-of-type > h2:first-of-type {
+  margin: 16px 0 40px; padding-bottom: 32px; border-bottom: 1px solid var(--color-fd-border);
+  font-size: 16px; line-height: 1.6; font-weight: 400; letter-spacing: 0; color: var(--color-fd-muted-foreground);
+}
+.app-page h2 { font-size: 20px; font-weight: 500; line-height: 1.5; margin: 56px 0 16px; letter-spacing: -0.005em; }
+.app-page h3 { font-size: 16px; font-weight: 500; line-height: 1.5; margin: 32px 0 8px; }
+.app-page strong, .app-page b { font-weight: 500; color: var(--color-fd-foreground); }
+
 /* Square corners, everywhere: boxes, fields, buttons, tables, code, the search box and the sidebar's highlights, the
    framework's and the site's own alike. One rule, so nothing is missed. A true dot stays a dot. */
 *, *::before, *::after { border-radius: 0 !important; }
 [style*="border-radius: 50%"] { border-radius: 50% !important; }
 
-/* The sidebar: quiet gray names, the current page in the text color at a medium weight with no fill, and a section's
-   pages hung from it as a tree. */
-:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active] { font-size: 14px; }
-:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active="true"] { background: transparent; color: var(--color-fd-foreground); font-weight: 500; }
-:is(#nd-sidebar, #nd-sidebar-mobile) div[data-state] > div > div > a { gap: 0; }
-:is(#nd-sidebar, #nd-sidebar-mobile) div[data-state] > div > div > a::before { content: "\251C\2500"; font-family: var(--font-code); font-weight: 400; color: var(--off); margin-right: 8px; flex: none; }
-:is(#nd-sidebar, #nd-sidebar-mobile) div[data-state] > div > div > a:last-child::before { content: "\2514\2500"; }
-/* The framework draws its own guide line down a section and a bar on the current page; the tree marks replace both. */
-:is(#nd-sidebar, #nd-sidebar-mobile) div[data-state] > div[data-state]::before { display: none; }
-:is(#nd-sidebar, #nd-sidebar-mobile) div[data-state] > div > div > a[data-active="true"]::before { position: static; width: auto; height: auto; inset: auto; background: none; }
+/* The sidebar, plain: the page's own ground with one rule at its edge; small gray names, the current page in the text
+   color; a section's pages one step in beside a thin line; no filled highlights and no boxes. Every
+   section is open. */
+:is(#nd-sidebar, #nd-sidebar-mobile) { --color-fd-card: var(--color-fd-background); --side-dim: color-mix(in oklab, var(--color-fd-foreground) 60%, var(--color-fd-background)); background: var(--color-fd-background); }
+:is(#nd-sidebar, #nd-sidebar-mobile) [data-radix-scroll-area-viewport] a[data-active] { font-size: 13px; line-height: 1.5; padding-block: 5px; gap: 0; color: var(--side-dim); background: transparent; font-weight: 400; }
+:is(#nd-sidebar, #nd-sidebar-mobile) [data-radix-scroll-area-viewport] a[data-active="true"] { color: var(--color-fd-foreground); }
+@media (hover: hover) { :is(#nd-sidebar, #nd-sidebar-mobile) [data-radix-scroll-area-viewport] a[data-active]:hover { color: var(--color-fd-foreground); background: transparent; } }
+/* Rows are close on a desktop, so the whole open tree fits a laptop screen, and roomier under a thumb. */
+#nd-sidebar [data-radix-scroll-area-viewport] a[data-active] { padding-block: 4px; }
+#nd-sidebar-mobile [data-radix-scroll-area-viewport] a[data-active] { padding-block: 7px; font-size: 15px; }
+/* No marks on the pages. A section's pages sit one step in, to the right of a single thin line, and the stretch of
+   that line beside the open page is in the text color. */
+:is(#nd-sidebar, #nd-sidebar-mobile) [data-radix-scroll-area-viewport] a[data-active] { padding-inline-start: 0 !important; }
+:is(#nd-sidebar, #nd-sidebar-mobile) [data-radix-scroll-area-viewport] div[data-state] > div > div > a[data-active] { padding-inline-start: 16px !important; }
+:is(#nd-sidebar, #nd-sidebar-mobile) div[data-state] > div[data-state]::before { content: ""; position: absolute; inset: auto; left: 2px; top: 4px; bottom: 2px; width: 1px; background: var(--color-fd-border); }
+:is(#nd-sidebar, #nd-sidebar-mobile) [data-radix-scroll-area-viewport] a[data-active]::before { display: none; }
+:is(#nd-sidebar, #nd-sidebar-mobile) [data-radix-scroll-area-viewport] div[data-state] > div > div > a[data-active="true"]::before { content: ""; display: block; position: absolute; inset: auto; left: 2px; top: 0; bottom: 0; width: 1px; height: auto; background: var(--color-fd-foreground); }
+/* Every section is always open, so there is no arrow to fold one. */
+:is(#nd-sidebar, #nd-sidebar-mobile) [data-radix-scroll-area-viewport] a[data-active] > svg { display: none; }
+/* The sidebar's collapse button is not shown. On a phone the menu button is three plain lines, and the menu closes
+   with a plain cross. The framework's own icon in the button is hidden by a rule in the page's head (app/layout.tsx),
+   so it is gone before this sheet arrives. */
+#nd-sidebar button[aria-label="Collapse Sidebar"] { display: none; }
+#nd-subnav button[aria-controls="nd-sidebar-mobile"] svg { display: none; }
+#nd-subnav button[aria-controls="nd-sidebar-mobile"] { background: transparent; color: var(--color-fd-foreground); }
+#nd-subnav button[aria-controls="nd-sidebar-mobile"]::before {
+  content: ""; display: block; box-sizing: border-box; width: 20px; height: 14px;
+  border-top: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
+}
+/* The menu's own button is named Close while the menu is open and Open while it slides shut, so it is matched by what
+   it controls, not by its name; matched by name, the framework's icon came back for the length of the slide. */
+#nd-sidebar-mobile button[aria-controls="nd-sidebar-mobile"] svg { display: none; }
+#nd-sidebar-mobile button[aria-controls="nd-sidebar-mobile"] { background: transparent; }
+#nd-sidebar-mobile button[aria-controls="nd-sidebar-mobile"]::before { content: "\00D7"; font-size: 26px; font-weight: 300; line-height: 1; color: var(--side-dim); }
 
 
 /* The enclave's dashed outline in the figures is drawn, not a dashed border: four runs of dashes, one along each edge.
