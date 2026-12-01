@@ -93,11 +93,11 @@
 @media (hover: hover) { .app-page .code-copy:hover { color: var(--ink); } }
 
 /* ── The mechanism figure (components/mechanism-figure.tsx) ──
-   Rounded boxes, a dashed enclave, the position record green and the commit purple. The digest's line comes down from
+   Square boxes, a dashed enclave, the TOT made in green and the TOT spent in the link blue. The digest's line comes down from
    the top box and runs into the commit; it is drawn in a row that shares the enclave's columns, so its turn lands on
    the commit's center at any width. On phones everything stacks and the arrows run straight down. */
 .mf3 {
-  --pad: 28px; --gap: 64px; --wire: #878787; --g-bg: #0f2e18; --g-line: #46a758; --g-ink: #62c073; --p-bg: #2e1938; --p-line: #8e4ec6; --p-ink: #bf7af0;
+  --pad: 28px; --gap: 64px; --wire: #878787; --g-bg: #0f2e18; --g-line: #46a758; --g-ink: #62c073; --p-bg: #0a1a33; --p-line: #0070f3; --p-ink: #52a8ff;
   margin: 32px 0; max-width: 760px; line-height: 1.4;
 }
 .mf3-box { box-sizing: border-box; border: 1px solid var(--color-fd-border); border-radius: 8px; background: var(--color-fd-card); padding: 16px; text-align: center; color: var(--color-fd-foreground); }
@@ -285,10 +285,10 @@
 .app-page .pv { margin: 0; }
 
 /* ── The A-to-B figures on the demos (components/primitive-figures.tsx) ──
-   The mechanism figure's look: rounded boxes, BitGraph A green and BitGraph B purple, the steps between them plain,
+   The mechanism figure's look: square boxes, BitGraph A green and BitGraph B in the link blue, the steps between them plain,
    thin gray arrows with open heads, and a thin bracket over the caption. Stacks on phones. */
 .pf-figure {
-  --wire: #878787; --g-bg: #0f2e18; --g-line: #46a758; --g-ink: #62c073; --p-bg: #2e1938; --p-line: #8e4ec6; --p-ink: #bf7af0;
+  --wire: #878787; --g-bg: #0f2e18; --g-line: #46a758; --g-ink: #62c073; --p-bg: #0a1a33; --p-line: #0070f3; --p-ink: #52a8ff;
   margin: 32px 0; max-width: 760px; line-height: 1.4;
 }
 .pf-row { display: flex; align-items: stretch; }
