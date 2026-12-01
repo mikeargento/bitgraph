@@ -7,7 +7,7 @@ A Trusted Origin Token (TOT) is a token that allows one record to be made. It is
 
 A BitGraph is the proof that one TOT was used, exactly once.
 
-The token itself is a small signed record that takes one count. The proof is the only thing that ever leaves the enclave. A TOT has four things in it, and one thing it never has.
+The token itself is a small signed record that takes one count. The receipt is the only thing that ever leaves the enclave. A TOT has four things in it, and one thing it never has.
 
 | | |
 |---|---|
@@ -19,7 +19,7 @@ The token itself is a small signed record that takes one count. The proof is the
 
 The random number is drawn with no input from the request, so a file cannot influence the TOT that will be spent on it.
 
-In a proof, the TOT is the one record named `slotAllocation`. It carries those four things together, along with a format version, the name of the line and the enclave’s signature over all of it.
+In a receipt, the TOT is the one record named `slotAllocation`. It carries those four things together, along with a format version, the name of the line and the enclave’s signature over all of it.
 
 ## Made, then spent.
 
@@ -28,7 +28,7 @@ Each BitGraph takes two counts, one right after the other. The first is the TOT.
 1.  **A hash arrives.** The enclave checks that it has the form of a SHA-256 digest: 32 bytes, nothing more.
 2.  **The TOT is made.** The hardware draws the random number, with no input from the request. The enclave gives it the next count and signs it.
 3.  **The TOT is spent.** A second record, at the very next count, holds the file’s hash and the hash of the TOT. The same key signs it.
-4.  **The proof is released.** The hardware attests to the record that spends the TOT, and the counter moves by exactly two.
+4.  **The receipt is released.** The hardware attests to the record that spends the TOT, and the counter moves by exactly two.
 
 If any step fails, nothing is released, the counter does not move, and the random number never leaves the enclave. Step by step, with the figure: [The mechanism](/how/mechanism).
 
@@ -47,7 +47,7 @@ A TOT is never held. There is no moment when one exists outside the enclave and 
 
 Take a token on Ethereum. It is an entry in a contract’s records on a shared ledger. It can sit unused in a wallet, so the ledger has to track who holds it, and moving it takes a transaction that costs a fee.
 
-A TOT has no balance, no wallet and no transaction of its own. The enclave makes it and spends it on the arriving hash in one step, and the proof is the only thing that leaves. Nothing is left to transfer or to spend twice, so nothing needs a ledger.
+A TOT has no balance, no wallet and no transaction of its own. The enclave makes it and spends it on the arriving hash in one step, and the receipt is the only thing that leaves. Nothing is left to transfer or to spend twice, so nothing needs a ledger.
 
 ## What keeps it single-use.
 
@@ -70,13 +70,13 @@ Neither a TOT nor the BitGraph that spends it says who made a file, whether its 
 
 ## After it is spent.
 
-Once a TOT is spent, its random number is in the proof for anyone to read. Nobody could have known that number before the enclave drew it, so a file that contains it was put together after that BitGraph.
+Once a TOT is spent, its random number is in the receipt for anyone to read. Nobody could have known that number before the enclave drew it, so a file that contains it was put together after that BitGraph.
 
 This is how two BitGraphs bracket work between them. The first supplies the random number. The work is made from that number. The second binds the result. That sets an order for the result, not an age for everything inside it: old material can go into new work. The [demos](/examples) run this way.
 
 ## Checking one.
 
-Anyone who holds a proof can check its TOT offline, without BitGraph:
+Anyone who holds a receipt can check its TOT offline, without BitGraph:
 
 1.  Both signatures check: the TOT’s, and that of the record that spends it.
 2.  The record that spends it holds the TOT’s hash.
@@ -85,4 +85,4 @@ Anyone who holds a proof can check its TOT offline, without BitGraph:
 5.  The hardware’s attestation is genuine: it chains to AWS’s published root.
 6.  The attestation names the published build, and it covers the record that spends the TOT. That record holds the TOT’s hash, so the TOT is covered too.
 
-Every field, and the full check: [The proof and checking it](/how/proof).
+Every field, and the full check: [The receipt and checking it](/how/proof).

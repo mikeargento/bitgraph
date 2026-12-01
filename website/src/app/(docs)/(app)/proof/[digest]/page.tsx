@@ -387,7 +387,7 @@ export default function ProofPage() {
       const ok = r.valid && (inTree === null || inTree);
       const reading = ok
         ? `Bound by BitGraph's published enclave image ${r.image?.version ?? ""}, as the AWS Nitro hardware attests${r.attestedAtMs !== null ? `, at ${new Date(r.attestedAtMs).toISOString().replace("T", " ").slice(0, 19)} UTC` : ""}.${tm ? ` Recorded as file ${(tm.index + 1).toLocaleString("en-US")} of a tree of ${tm.files.toLocaleString("en-US")}, all bound at this position.${bytes ? " Your file is that file." : ""}` : bytes ? " Your file is the committed bytes." : ""} This proves where these bytes were bound in the sequence; the attestation's time is a layer on that position. It says nothing about when or how they were made.`
-        : tm && inTree === false ? "This hash is not in the tree the proof binds." : `This proof does not check: ${r.reason ?? "it did not verify"}.`;
+        : tm && inTree === false ? "This hash is not in the tree the proof binds." : `This receipt does not check: ${r.reason ?? "it did not verify"}.`;
       setChecks((c) => ({ ...c, state: "done", claims, reading, verdict: ok ? "TRUE" : "FALSE", note: null, bytesInHand: !!bytes, confirming: false, confirmed: true }));
     } catch (e) {
       setChecks((c) => ({ ...c, state: "failed", note: `The checks could not run in this browser: ${(e as Error).message}` }));
@@ -808,7 +808,7 @@ export default function ProofPage() {
           // the skeleton up forever.
           if (!seeded && !cancelled) {
             setError(resp.status >= 500
-              ? "The lookup failed just now. That is not a finding about this BitGraph. Try again in a moment, or check the proof offline."
+              ? "The lookup failed just now. That is not a finding about this BitGraph. Try again in a moment, or check the receipt offline."
               : "BitGraph not found");
             setLoading(false);
           }
@@ -992,7 +992,7 @@ export default function ProofPage() {
           ? `In the artifact's own bytes, found at byte ${inlineFound.offset}`
           : inlineFound.category === "COMMITMENT_ABSENT"
             ? "Declared, but not present in the file on this device"
-            : "Declared, but the file on this device does not verify against this proof"
+            : "Declared, but the file on this device does not verify against this receipt"
     : placementId === null ? "Not declared"
     : isTree ? "In each file's committed bytes, except a file kept as is, which carries none"
     : placementId.startsWith("set/") ? "In each member's bytes"
@@ -1093,7 +1093,7 @@ export default function ProofPage() {
       const kept = redrawnRecipe.current?.v18 && redrawnRecipe.current.commitment === toBase64Url(c) ? redrawnRecipe.current.v18 : null;
       const kept19 = redrawnRecipe.current?.v19 && redrawnRecipe.current.commitment === toBase64Url(c) ? redrawnRecipe.current.v19 : null;
       const want = new TextEncoder().encode(v19 ? svgTextV19(kept19 ?? planV19(c), c) : v18 ? svgTextV18(kept ?? planV18(c), c) : v17 ? svgTextV17(planV17(c), c) : svgTextV16(planV16(c), c));
-      if (!svg || svg.length !== want.length || !svg.every((b, i) => b === want[i])) throw new Error("the SVG inside this file is not the one drawn from this proof's commitment");
+      if (!svg || svg.length !== want.length || !svg.every((b, i) => b === want[i])) throw new Error("the SVG inside this file is not the one drawn from this receipt's commitment");
       const url = URL.createObjectURL(new Blob([svg as BlobPart], { type: "image/svg+xml" }));
       const el = document.createElement("a"); el.href = url; el.download = cachedFile.name.replace(/\.png$/i, ".svg"); el.click();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
@@ -1225,13 +1225,13 @@ export default function ProofPage() {
           })) : [];
           // The BitGraphed file (carrier/6) is offered for a proof made in one atomic action, with the file in hand.
           const carrierPossible = Boolean(cachedFile && !isSet && !isTree && atomicCarrier);
-          const PROOF_PIECE: DownloadView = { label: "Proof (.json)", busyLabel: "Proof (.json)", onClick: downloadProof, busy: false, desc: "The signed proof alone, byte for byte as BitGraph serves it." };
-          const CARRIER_PIECE: DownloadView = { label: "BitGraphed file", busyLabel: "Assembling\u2026", onClick: () => void downloadCarrier(), busy: carrierBusy, desc: "The file with the proof inside: one file that verifies with nothing else." };
+          const PROOF_PIECE: DownloadView = { label: "Receipt (.json)", busyLabel: "Receipt (.json)", onClick: downloadProof, busy: false, desc: "The signed receipt alone, byte for byte as BitGraph serves it." };
+          const CARRIER_PIECE: DownloadView = { label: "BitGraphed file", busyLabel: "Assembling\u2026", onClick: () => void downloadCarrier(), busy: carrierBusy, desc: "The file with the receipt inside: one file that verifies with nothing else." };
           const pieces: DownloadView[] = isTree
             ? [PROOF_PIECE]
             : [
                 ...(carrierPossible ? [CARRIER_PIECE] : []),
-                ...(redrawn && (redrawnAlgo === ART_ALGORITHM_V16 || redrawnAlgo === ART_ALGORITHM_V17 || redrawnAlgo === ART_ALGORITHM_V18 || redrawnAlgo === ART_ALGORITHM_V19) && cachedFile ? [{ label: "SVG for print", busyLabel: "SVG for print", onClick: downloadPrintSvg, busy: false, desc: "The print version inside the recorded PNG, checked against a redrawing from this proof. It prints sharp at any size." }] : []),
+                ...(redrawn && (redrawnAlgo === ART_ALGORITHM_V16 || redrawnAlgo === ART_ALGORITHM_V17 || redrawnAlgo === ART_ALGORITHM_V18 || redrawnAlgo === ART_ALGORITHM_V19) && cachedFile ? [{ label: "SVG for print", busyLabel: "SVG for print", onClick: downloadPrintSvg, busy: false, desc: "The print version inside the recorded PNG, checked against a redrawing from this receipt. It prints sharp at any size." }] : []),
                 PROOF_PIECE,
                 ...(cachedFile && !isSet && cachedRole !== "original" && isFuseName(attr?.name) && !isInlineProof(proof) ? [{ label: "Original file", busyLabel: "Recovering\u2026", onClick: downloadOriginal, busy: originBusy, desc: "The original, back out of the committed file." }] : []),
               ];
@@ -1239,7 +1239,7 @@ export default function ProofPage() {
             ...(originMsg ? [originMsg] : []),
             ...(carrierMsg ? [carrierMsg] : []),
             ...(svgMsg ? [svgMsg] : []),
-            ...(!cachedFile ? ["The file itself is not on this device: the proof downloads on its own, and the BitGraphed file needs the file in hand."] : []),
+            ...(!cachedFile ? ["The file itself is not on this device: the receipt downloads on its own, and the BitGraphed file needs the file in hand."] : []),
           ];
           /* The checks, for a tree: the carrier checks run without bytes (a
              tree's committed artifact is its root document, never a file), and
@@ -1802,8 +1802,8 @@ function BringYourFile({
         </>
       ) : mismatch && ownProof ? (
         <>
-          <div className="dropbox-title">That&rsquo;s this BitGraph&rsquo;s proof.</div>
-          <div className="dropbox-line">The proof describes a file; drop that file here to check it against the&nbsp;proof.</div>
+          <div className="dropbox-title">That&rsquo;s this BitGraph&rsquo;s receipt.</div>
+          <div className="dropbox-line">The receipt describes a file; drop that file here to check it against the&nbsp;receipt.</div>
         </>
       ) : mismatch ? (
         <>

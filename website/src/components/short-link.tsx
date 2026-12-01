@@ -23,7 +23,7 @@ export async function ShortLink({ code, bare = false }: { code: string; bare?: b
       {!ok ? (
         <p className="lede">A short link is <code>bitgraph.ing/</code> followed by at least the first eight characters of a record&rsquo;s digest.</p>
       ) : failed ? (
-        <p className="lede">The proof could not be looked up just now. Try the link again in a moment.</p>
+        <p className="lede">The receipt could not be looked up just now. Try the link again in a moment.</p>
       ) : found.length === 0 ? (
         <p className="lede">No BitGraph has a digest beginning <code>{code}</code>.</p>
       ) : (

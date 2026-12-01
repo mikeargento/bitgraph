@@ -55,7 +55,7 @@ export function TreeFileList({ digestB64, epochId, counter }: { digestB64: strin
         {rows.map((r) => (
           <li key={r.index} className="plug-member">
             <span className="plug-member-name">{names?.[r.index] ?? `${(r.index + 1).toLocaleString("en-US")}. ${toHex(r.digestB64).slice(0, 16)}…`}</span>
-            <a href={href(r.digestB64)}>View proof</a>
+            <a href={href(r.digestB64)}>View receipt</a>
           </li>
         ))}
       </ul>

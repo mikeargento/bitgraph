@@ -86,7 +86,7 @@ export function HeroVideo() {
           : <video src={d.video!.src} poster={d.display} autoPlay loop muted playsInline />}
       </div>
       <p className="hero-credit">
-        {d.caption} &middot; <a href={d.proof}>View proof</a>
+        {d.caption} &middot; <a href={d.proof}>View receipt</a>
       </p>
     </>
   );
@@ -95,12 +95,12 @@ export function HeroVideo() {
 function Tile({ d }: { d: Demo }) {
   return (
     <figure className={`demo-tile${d.video ? " is-video" : ""}${d.bw ? " is-bw" : ""}`}>
-      {/* The picture opens its proof too; the View proof link below is the one in the tab order. */}
+      {/* The picture opens its proof too; the View receipt link below is the one in the tab order. */}
       <a className="demo-media-link" href={d.proof} tabIndex={-1} aria-hidden="true"><Media d={d} /></a>
       <figcaption>
         <div className="demo-caption">{d.place ? <>{d.place} &middot; </> : null}{d.caption}</div>
         <div className="demo-links">
-          <a href={d.proof}>View proof</a>
+          <a href={d.proof}>View receipt</a>
         </div>
       </figcaption>
     </figure>
@@ -139,7 +139,7 @@ function PlaceTile({ d }: { d: Demo }) {
       <a className="demo-media-link" href={d.proof} tabIndex={-1} aria-hidden="true"><Media d={shown} /></a>
       <figcaption>
         <div className="demo-links">
-          <a href={d.proof}>{d.caption} proof</a>
+          <a href={d.proof}>{d.caption} receipt</a>
         </div>
       </figcaption>
     </figure>
@@ -190,7 +190,7 @@ function RecordTile({ r, n }: { r: RecordVersion; n: number }) {
       </div>
       {/* Its place in line: a bar at the foot of the card with the arrow. */}
       <span className={r.proof ? "rec-proof" : "rec-proof is-pending"}>
-        <span className="rec-proof-label">{r.proof ? `${r.place} proof` : r.place}</span>
+        <span className="rec-proof-label">{r.proof ? `${r.place} receipt` : r.place}</span>
         {r.proof ? <span className="rec-proof-n">{`#${new URL(r.proof, "https://bitgraph.ing").searchParams.get("counter") ?? ""}`}</span> : null}
         {r.proof ? <GoArrow /> : null}
       </span>
@@ -200,7 +200,7 @@ function RecordTile({ r, n }: { r: RecordVersion; n: number }) {
   return (
     <figure className="demo-tile rec-tile">
       {r.proof
-        ? <a className="rec-card" href={r.proof} aria-label={`Version ${n} of the record, ${r.date}, ${r.what}: ${r.place} proof`}>{page}</a>
+        ? <a className="rec-card" href={r.proof} aria-label={`Version ${n} of the record, ${r.date}, ${r.what}: ${r.place} receipt`}>{page}</a>
         : <div className="rec-card">{page}</div>}
     </figure>
   );

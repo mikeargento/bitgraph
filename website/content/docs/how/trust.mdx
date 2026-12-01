@@ -5,7 +5,7 @@ description: "What you rely on, and why."
 
 ## The measured enclave
 
-Each proof carries an AWS Nitro attestation document, signed by AWS’s hardware (ES384, certificate chain to the AWS Nitro root). It states the enclave image’s measurement, PCR0, and carries as its user data the SHA-256 of the exact signed body of that proof. The signing key is generated inside the enclave at start and never exported; it is tied to the hardware through that per-proof attestation.
+Each receipt carries an AWS Nitro attestation document, signed by AWS’s hardware (ES384, certificate chain to the AWS Nitro root). It states the enclave image’s measurement, PCR0, and carries as its user data the SHA-256 of the exact signed body of that receipt. The signing key is generated inside the enclave at start and never exported; it is tied to the hardware through that per-receipt attestation.
 
 The current image, v13, measures:
 
@@ -15,19 +15,19 @@ It is reproducible: two independent builds from the `enclave-v13` branch produce
 
 ## What you trust
 
--   **AWS Nitro.** The Secure Module’s RNG, clock and attestation key, and the Nitro root certificate. A flaw in Nitro is a flaw in every proof.
+-   **AWS Nitro.** The Secure Module’s RNG, clock and attestation key, and the Nitro root certificate. A flaw in Nitro is a flaw in every receipt.
 -   **The enclave image.** Its source is public on the `enclave-v13` branch and its measurement reproduces, so what it does can be read and rebuilt rather than taken on trust.
 -   **SHA-256, Ed25519, ES384.**
 
-Not trusted: BitGraph’s website, its servers, its storage, or its word. A proof that checks offline against the published measurement checks whether or not BitGraph is still running.
+Not trusted: BitGraph’s website, its servers, its storage, or its word. A receipt that checks offline against the published measurement checks whether or not BitGraph is still running.
 
-The hourly publication adds one thing to rely on, for one question only. Where a BitGraph sits among other epochs, and that its hour has not been rewritten, rests on Base’s history. Whether a proof is valid does not.
+The hourly publication adds one thing to rely on, for one question only. Where a BitGraph sits among other epochs, and that its hour has not been rewritten, rests on Base’s history. Whether a receipt is valid does not.
 
 ## Threat model
 
 | Party | Cannot | Can |
 | --- | --- | --- |
-| The host operator (BitGraph included) | Forge a proof that passes the attested check; see or choose the random number in a Trusted Origin Token (TOT); reuse a count; insert or reorder proofs inside a sequence without breaking the counts and hash links; change a proof’s attested time by releasing it late; alter an hour already published on Base without contradicting that record. | Choose the order in which it submits digests; delay or refuse submissions; withhold released proofs (gaps then show to anyone holding the neighbors); restart the enclave to begin a new epoch. |
+| The host operator (BitGraph included) | Forge a receipt that passes the attested check; see or choose the random number in a Trusted Origin Token (TOT); reuse a count; insert or reorder receipts inside a sequence without breaking the counts and hash links; change a receipt’s attested time by releasing it late; alter an hour already published on Base without contradicting that record. | Choose the order in which it submits digests; delay or refuse submissions; withhold released receipts (gaps then show to anyone holding the neighbors); restart the enclave to begin a new epoch. |
 | A client | Get a position without binding a digest; get its digest bound at a count of its choosing. | Bind any 32-byte digest, including one of content it does not own. Binding says nothing about authorship. |
-| Someone holding a proof | Edit any signed field, swap the digest, the counter, the previous-proof link or the measurement, without the check failing. | Withhold it, or show it out of context. A proof shows its own position, not what else was bound. |
+| Someone holding a receipt | Edit any signed field, swap the digest, the counter, the previous-receipt link or the measurement, without the check failing. | Withhold it, or show it out of context. A receipt shows its own position, not what else was bound. |
 | A stolen enclave key | Pass the attested check. Keys are per epoch and live only in enclave memory. | Sign bodies that pass a signature-only check. Always verify with attestation. |

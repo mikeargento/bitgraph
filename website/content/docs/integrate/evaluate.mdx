@@ -3,11 +3,11 @@ title: "Evaluate"
 description: "Check it yourself."
 ---
 
-A few commands against a sample proof, with Node 20 or later. The output shown is what they print.
+A few commands against a sample receipt, with Node 20 or later. The output shown is what they print.
 
-## Verify a real proof, offline.
+## Verify a real receipt, offline.
 
-Download a production proof and the file it covers: [chatgpt.png](/evaluate/chatgpt.png) and [chatgpt.png.bitgraph.json](/evaluate/chatgpt.png.bitgraph.json). It is BitGraph #304, the ChatGPT picture in the [Copies](/examples/copies) demo.
+Download a production receipt and the file it covers: [chatgpt.png](/evaluate/chatgpt.png) and [chatgpt.png.bitgraph.json](/evaluate/chatgpt.png.bitgraph.json). It is BitGraph #304, the ChatGPT picture in the [Copies](/examples/copies) demo.
 
 ```
 npx @mikeargento/bitgraph-sdk verify chatgpt.png --proof chatgpt.png.bitgraph.json --pcr0 adaad0bef62292d35197ae8db19e40685229f1a1e6070a7c77a148c4ada88ee66a1ca50819eebc2017c6716a49f2692f
@@ -25,7 +25,7 @@ Disconnect from the network after the first run, which installs the verifier; it
 
 ## Try to break it.
 
-Edit the proof or the file and verify again. Each change fails, for its own reason, with exit code 2.
+Edit the receipt or the file and verify again. Each change fails, for its own reason, with exit code 2.
 
 | Attack | How | Result |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ Edit the proof or the file and verify again. Each change fails, for its own reas
 | Unaccepted image | Pin a different --pcr0 | FALSE: PCR0 … is not an image this verifier accepts |
 | Forged with a new key | Re-sign a body with a key you generate (the verifier's test) | Passes a signature-only check; FALSE with attestation |
 
-For example, moving the proof to another position:
+For example, moving the receipt to another position:
 
 ```
 node -e 'const f="chatgpt.png.bitgraph.json",p=JSON.parse(require("fs").readFileSync(f));p.commit.counter="306";require("fs").writeFileSync("moved.json",JSON.stringify(p))'
@@ -46,18 +46,18 @@ npx @mikeargento/bitgraph-sdk verify chatgpt.png --proof moved.json
 
 ## Make your own BitGraph.
 
-Bind any file on the live service. It is hashed on your machine and only the digest is sent; the proof is saved beside it.
+Bind any file on the live service. It is hashed on your machine and only the digest is sent; the receipt is saved beside it.
 
 ```
 npx -p @mikeargento/bitgraph-sdk bitgraph record yourfile
 npx @mikeargento/bitgraph-sdk verify yourfile --proof yourfile.bitgraph.json
 ```
 
-BitGraphs are permanent, and anyone who holds the same file can find its proof by its digest. Bind a file you are content to have on record, or a fresh random one. Or drop files on [Drop a file](/demos) in a browser.
+BitGraphs are permanent, and anyone who holds the same file can find its receipt by its digest. Bind a file you are content to have on record, or a fresh random one. Or drop files on [Drop a file](/demos) in a browser.
 
 ## Rebuild the enclave’s measurement.
 
-The PCR0 every proof is checked against comes from public source. Build it twice from a clean state and compare; Nitro hardware is not needed to build (Docker on linux/amd64 is).
+The PCR0 every receipt is checked against comes from public source. Build it twice from a clean state and compare; Nitro hardware is not needed to build (Docker on linux/amd64 is).
 
 ```
 git clone https://github.com/mikeargento/bitgraph && cd bitgraph
@@ -73,8 +73,8 @@ npm install
 npm test --workspace=packages/verify
 ```
 
--   **Attestation.** A real production proof; wrong bytes; a forgery with an attacker’s key that passes the signature check and fails the attested one; no attestation; an unaccepted image; a changed counter.packages/verify/src/\_\_tests\_\_/attested.test.ts
--   **Sequence.** A missing proof shows as a gap; broken links, wrong counts, another epoch or key.packages/verify/src/\_\_tests\_\_/stretch.test.ts
+-   **Attestation.** A real production receipt; wrong bytes; a forgery with an attacker’s key that passes the signature check and fails the attested one; no attestation; an unaccepted image; a changed counter.packages/verify/src/\_\_tests\_\_/attested.test.ts
+-   **Sequence.** A missing receipt shows as a gap; broken links, wrong counts, another epoch or key.packages/verify/src/\_\_tests\_\_/stretch.test.ts
 -   **Collections.** Other files, outside bytes, an edited inclusion block.packages/verify/src/\_\_tests\_\_/tree-member.test.ts
 -   **Atomicity.** Faults injected into the RNG, signer and attestation of the unmodified enclave code release nothing and move nothing.server/commit-service/src/enclave/\_\_tests\_\_/bind-failure.test.ts
 

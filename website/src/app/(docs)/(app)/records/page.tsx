@@ -13,7 +13,7 @@ import { LEDGER_FIRST_DAY, ledgerPage, type LedgerPage } from "@/lib/running-led
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "BitGraphed records",
-  description: "Every BitGraph, in order, newest first. Open any one for its proof.",
+  description: "Every BitGraph, in order, newest first. Open any one for its receipt.",
 };
 
 function shiftDay(day: string, delta: number): string {

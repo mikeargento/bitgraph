@@ -303,7 +303,7 @@ function FileInPlace({ url, type, name }: { url: string; type: string | null; na
           <Fragment key={i}>{line.map((part, j) => <span key={j} style={{ color: part.markup ? "var(--dim)" : "var(--ink)" }}>{part.s}</span>)}{"\n"}</Fragment>
         ))}
       </pre>
-      <div className="pv-note" style={{ marginTop: 10 }}>Laid out for reading. The proof covers the file exactly as it is.</div>
+      <div className="pv-note" style={{ marginTop: 10 }}>Laid out for reading. The receipt covers the file exactly as it is.</div>
     </>
   );
   else if (isText) body = <pre className="pv-mono" style={pre}>{text ?? "Reading the file\u2026"}</pre>;
@@ -386,13 +386,13 @@ export function ProofView({ m }: { m: ProofViewModel }) {
 
   const checksBlock = (
         <div className="pv-sub">
-          {c.state === "running" && <div className="pv-note">Checking the proof in your browser<span className="pv-dots" aria-hidden /></div>}
-          {c.state === "failed" && <div className="pv-note">{c.note ?? "The proof could not be checked just now. That is not a finding about this BitGraph; try again in a moment."}</div>}
-          {c.state === "idle" && <div className="pv-note">The check runs once the proof is in hand.</div>}
+          {c.state === "running" && <div className="pv-note">Checking the receipt in your browser<span className="pv-dots" aria-hidden /></div>}
+          {c.state === "failed" && <div className="pv-note">{c.note ?? "The receipt could not be checked just now. That is not a finding about this BitGraph; try again in a moment."}</div>}
+          {c.state === "idle" && <div className="pv-note">The check runs once the receipt is in hand.</div>}
           {c.state === "done" && (
             <>
               <div className="pv-checks-summary">
-                <span className={`pv-verdict pv-verdict-${(c.verdict ?? "UNDETERMINED").toLowerCase()}`}>{c.verdict === "TRUE" ? "\u2713 Valid proof" : c.verdict === "FALSE" ? "\u2717 Not a valid proof" : "Undetermined"}</span>
+                <span className={`pv-verdict pv-verdict-${(c.verdict ?? "UNDETERMINED").toLowerCase()}`}>{c.verdict === "TRUE" ? "\u2713 Valid receipt" : c.verdict === "FALSE" ? "\u2717 Not a valid receipt" : "Undetermined"}</span>
                 <span className="pv-checks-count">{okCount} checks passed{badCount ? `, ${badCount} failed` : ""}</span>
               </div>
               {/* The verdict and the count are enough here (raw JSON has the rest). */}
@@ -431,7 +431,7 @@ export function ProofView({ m }: { m: ProofViewModel }) {
           ? <div key="verified" className="pv-verified is-running">Checking in your browser</div>
           : c.state === "done" && c.verdict === "TRUE"
             // Two parts, so a phone sets them as two whole lines instead of breaking the second one mid-phrase.
-            ? <div key="verified" className="pv-verified is-valid"><span className="pv-verified-a">Valid proof</span><span className="pv-verified-sep">{" \u00b7 "}</span><span className="pv-verified-b">{`${okCount} checks passed in your browser`}</span></div>
+            ? <div key="verified" className="pv-verified is-valid"><span className="pv-verified-a">Valid receipt</span><span className="pv-verified-sep">{" \u00b7 "}</span><span className="pv-verified-b">{`${okCount} checks passed in your browser`}</span></div>
             : null,
         fileOpen && m.openUrl ? <FileInPlace key="open" url={m.openUrl} type={m.openType ?? null} name={m.fileName ?? null} /> : null,
         m.fileName ? <Row key="file" f={{ label: "File", value: m.fileName }} /> : null,
@@ -450,7 +450,7 @@ export function ProofView({ m }: { m: ProofViewModel }) {
       <div className="pv-receipt-group">
         <div className="pv-section-title">Check it anywhere</div>
         <div className="pv-sub-note" style={{ display: "grid", gap: 6, marginTop: 0 }}>
-          <button type="button" className="pv-link pv-link-btn" onClick={download}>Download proof</button>
+          <button type="button" className="pv-link pv-link-btn" onClick={download}>Download receipt</button>
           {bitgraphed ? (
             <button type="button" className="pv-link pv-link-btn" disabled={bitgraphed.busy} onClick={bitgraphed.onClick}>{bitgraphed.busy ? "Assembling\u2026" : "Download BitGraphed file"}</button>
           ) : endFileHref ? (
@@ -517,7 +517,7 @@ export function ProofView({ m }: { m: ProofViewModel }) {
           the raw proof are folded below, under a label that names them. */}
       {group(tee ? "Signed by the hardware" : "Signed in software", m.enclaveRows.slice(0, 1).map((f) => <Row key={f.label} f={f} />))}
       <div className="pv-receipt-group pv-details-toggle">
-        <button type="button" className="pv-link pv-link-btn pv-details-btn" aria-expanded={details} onClick={() => setDetails((v) => !v)}><span className="pv-details-word">{tee ? "Hardware signature and raw proof" : "Signature and raw proof"}</span> <span className="pv-details-chev" aria-hidden="true">&rsaquo;</span></button>
+        <button type="button" className="pv-link pv-link-btn pv-details-btn" aria-expanded={details} onClick={() => setDetails((v) => !v)}><span className="pv-details-word">{tee ? "Hardware signature and raw receipt" : "Signature and raw receipt"}</span> <span className="pv-details-chev" aria-hidden="true">&rsaquo;</span></button>
       </div>
       {details && (
         <>
@@ -548,10 +548,10 @@ export function ProofView({ m }: { m: ProofViewModel }) {
   /* Every proof leads with its file (the photo, its BitGraphed file, any other file, or the drop box), one line
      saying what the BitGraph says, the downloads, and the proof itself in full. */
   {
-    const verdictWord = c.state === "done" ? (c.verdict === "TRUE" ? "\u2713 Valid proof" : c.verdict === "FALSE" ? "\u2717 Not a valid proof" : "Undetermined") : c.state === "failed" ? "Not checked" : "Checking\u2026";
+    const verdictWord = c.state === "done" ? (c.verdict === "TRUE" ? "\u2713 Valid receipt" : c.verdict === "FALSE" ? "\u2717 Not a valid receipt" : "Undetermined") : c.state === "failed" ? "Not checked" : "Checking\u2026";
     return (
       <div className="pv">
-        <h1 className="sr-only">BitGraph proof</h1>
+        <h1 className="sr-only">BitGraph receipt</h1>
         {/* The time card first (2026-10-29): the BitGraph's name and the instant it was made, then the content it covers. */}
         {/* The downloads first (2026-10-30), then one open receipt: every line of the record in one list. */}
         {receipt}

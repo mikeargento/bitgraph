@@ -44,7 +44,7 @@ function Cards({ cards, row }: { cards: Card[]; row: boolean }) {
             <h3>{d.title}</h3>
             <p>{d.body}</p>
           </div>
-          <div className="demo-card-foot"><span>{d.live ? "Run the demo" : "See the proofs"}</span><GoArrow /></div>
+          <div className="demo-card-foot"><span>{d.live ? "Run the demo" : "See the receipts"}</span><GoArrow /></div>
         </a>
       ))}
     </div>

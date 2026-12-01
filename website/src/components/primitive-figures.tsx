@@ -193,7 +193,7 @@ export function SequenceFigure() {
 /** The simple picture: content → [enclave: 1 nonce → 2 bind] → proof, the content entering at step 2 (2026-10-17: simplified to content alone). */
 export function FlowFigure() {
   return (
-    <figure className="pf-figure pf-flow" aria-label="The content's SHA-256 goes into the enclave, which runs one atomic action: count N makes a fresh Trusted Origin Token, count N+1 binds the digest right after it, both signed and attested. The result is a proof anyone can check offline.">
+    <figure className="pf-figure pf-flow" aria-label="The content's SHA-256 goes into the enclave, which runs one atomic action: count N makes a fresh Trusted Origin Token, count N+1 binds the digest right after it, both signed and attested. The result is a receipt anyone can check offline.">
       <div className="pf-box pf-grey pf-f-content"><div className="pf-title">SHA-256</div><div className="pf-sub">Of any data</div></div>
       <span className="pf-arrow pf-f-a1" aria-hidden="true" />
       <div className="pf-f-enclave" aria-hidden="true" />
@@ -204,7 +204,7 @@ export function FlowFigure() {
       {/* Inside the enclave, under its two steps (2026-10-17), since the text describes the TEE's action. */}
       <div className="pf-f-note">One atomic action. If any step fails, nothing is released and the counter does not move.</div>
       <span className="pf-arrow pf-f-a3" aria-hidden="true" />
-      <div className="pf-box pf-green pf-f-proof"><div className="pf-title">Attested proof</div><div className="pf-sub">Checks offline, by anyone</div></div>
+      <div className="pf-box pf-green pf-f-proof"><div className="pf-title">Attested receipt</div><div className="pf-sub">Checks offline, by anyone</div></div>
     </figure>
   );
 }

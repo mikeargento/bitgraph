@@ -1,7 +1,9 @@
 ---
-title: "The proof and checking it"
+title: "The receipt and checking it"
 description: "Small JSON. Checked offline."
 ---
+
+The receipt is what comes back when a BitGraph is made: the proof, in one small JSON file.
 
 ```
 {
@@ -18,7 +20,7 @@ description: "Small JSON. Checked offline."
     }
 ```
 
-The signature covers a canonical serialization of the body. A collection member also carries its inclusion path, as unsigned metadata that is checked, not trusted. [See a real proof](/proof/7roNTix7clHFjNuPKoI2pEOfXcCN5seMP2JgCgTWhrg?counter=58&epoch=2EnGlBWWcEPyBfn1N2oMZgtGgxh3nQ3MD69rqDIX0Xw), or [verify it](/integrate/evaluate).
+The signature covers a canonical serialization of the body. A collection member also carries its inclusion path, as unsigned metadata that is checked, not trusted. [See a real receipt](/proof/7roNTix7clHFjNuPKoI2pEOfXcCN5seMP2JgCgTWhrg?counter=58&epoch=2EnGlBWWcEPyBfn1N2oMZgtGgxh3nQ3MD69rqDIX0Xw), or [verify it](/integrate/evaluate).
 
 ## Every field
 
@@ -41,13 +43,13 @@ The signature covers the canonical form of the body: object keys sorted by Unico
 
 ## Checking it
 
-The verifier is MIT-licensed. It needs the data, the proof, and nothing of BitGraph’s running:
+The verifier is MIT-licensed. It needs the data, the receipt, and nothing of BitGraph’s running:
 
 ```
 npx @mikeargento/bitgraph-sdk verify <file> --proof <file>.bitgraph.json --pcr0 adaad0bef62292d35197ae8db19e40685229f1a1e6070a7c77a148c4ada88ee66a1ca50819eebc2017c6716a49f2692f
 ```
 
-1.  The attestation verifies: AWS signature, certificate chain to the pinned Nitro root, PCR0 equal to the proof’s measurement, user data equal to the hash of the proof’s signed body.
+1.  The attestation verifies: AWS signature, certificate chain to the pinned Nitro root, PCR0 equal to the receipt’s measurement, user data equal to the hash of the receipt’s signed body.
 2.  The PCR0 is a published image the verifier accepts.
 3.  For a collection member, the data’s hash walks up its path to the bound root.
 4.  The data’s SHA-256 matches the digest; the Ed25519 signature over the canonical body checks.

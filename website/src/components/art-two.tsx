@@ -34,7 +34,7 @@ interface Made { a: Proof; b: Proof | null; aDigest: string; bDigest: string; pn
 async function bind(name: string, bytes: Uint8Array, type: string): Promise<Proof> {
   const { proof } = await bindFile(name, bytes, type);
   const p = proof as Proof;
-  if (!p.commit?.nonceB64) throw new Error("No proof came back.");
+  if (!p.commit?.nonceB64) throw new Error("No receipt came back.");
   return p;
 }
 

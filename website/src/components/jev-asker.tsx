@@ -201,16 +201,16 @@ export function JevAsker() {
           </ol>
           {r.jevError && <p className="db-bad">Jev did not answer ({r.jevError}); the record says so.</p>}
           <p style={{ marginTop: 16 }}>
-            {derived === "checking" && "Making the questions again in your browser from A’s proof on bitgraph.ing…"}
-            {derived === "match" && "✓ Made again in your browser from A’s TOT, read from A’s proof on bitgraph.ing: the same code, the same two questions."}
+            {derived === "checking" && "Making the questions again in your browser from A’s receipt on bitgraph.ing…"}
+            {derived === "match" && "✓ Made again in your browser from A’s TOT, read from A’s receipt on bitgraph.ing: the same code, the same two questions."}
             {derived === "mismatch" && <span className="db-bad">The questions do not match A&rsquo;s TOT on bitgraph.ing.</span>}
-            {derived === "unavailable" && "A’s proof could not be read just now to remake the questions here; the links below still open both proofs."}
+            {derived === "unavailable" && "A’s receipt could not be read just now to remake the questions here; the links below still open both receipts."}
           </p>
           {/* The links are bars (2026-11-12): the home page's bar in ink, a label at the left and an arrow at the right. */}
           <div className="demo-bars" style={{ marginTop: 20 }}>
             <a className="bg-action-link is-bar" style={{ margin: 0 }} href={proofLink(r.a, r.id, kept)}>BitGraph A #{fmt(r.a.counter)}, the request<GoArrow /></a>
             <a className="bg-action-link is-bar" style={{ margin: 0 }} href={proofLink(r.b, r.id, kept)}>BitGraph B #{fmt(r.b.counter)}, the record<GoArrow /></a>
-            <a className="bg-action-link is-bar" style={{ margin: 0 }} href={`${LIVE}/api/result/${r.id}/download`}>Download both files and proofs<GoArrow /></a>
+            <a className="bg-action-link is-bar" style={{ margin: 0 }} href={`${LIVE}/api/result/${r.id}/download`}>Download both files and receipts<GoArrow /></a>
           </div>
         </section>
         </div></div>

@@ -4,7 +4,7 @@ import { DropBox } from "@/components/drop-box";
 /** Drop a file: the page's headline, then one plain drop box under it. A new file gets its BitGraph; a file that has one opens its proof. The demos have their own page, /examples. */
 export const metadata: Metadata = {
   title: "Make a BitGraph",
-  description: "A new file gets its BitGraph, a proof of its place in line. A file that has one opens its proof.",
+  description: "A new file gets its BitGraph, a proof of its place in line. A file that has one opens its receipt.",
 };
 
 

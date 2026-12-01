@@ -152,8 +152,8 @@ export function HostedFilesView({ state }: { state: HostedState }) {
         </div>
         <div className="dropbox-line"><span>
           {state.kind === "tree"
-            ? <>Fetched from {state.host}, then rebuilt here into the tree this proof signs: every one is in it, unchanged.</>
-            : <>Fetched from {state.host}; its SHA-256 is the digest this proof signs.</>}
+            ? <>Fetched from {state.host}, then rebuilt here into the tree this receipt signs: every one is in it, unchanged.</>
+            : <>Fetched from {state.host}; its SHA-256 is the digest this receipt signs.</>}
         </span></div>
       </div>
       {state.members.map((f, i) => <HostedFileCard key={`${i}:${f.name}`} file={f} />)}

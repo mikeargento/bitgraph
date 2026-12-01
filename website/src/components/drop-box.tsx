@@ -319,7 +319,7 @@ export function DropBox({ mode = "make", variant = "zone", canMake = false, hero
       const proofs = Array.isArray(raw) ? raw : raw.proofs ?? [];
       for (const r of todo) {
         const p = proofs.find((x) => x.artifact?.digestB64 === r.digestB64);
-        if (!p || !r.bytes) { end(r, { state: "error", note: "No proof came back for this file. Drop it again to check before trying again." }); continue; }
+        if (!p || !r.bytes) { end(r, { state: "error", note: "No receipt came back for this file. Drop it again to check before trying again." }); continue; }
         end(r, { state: "made", proof: p, valid: await check(p, r.bytes) });
       }
     } catch {
@@ -507,7 +507,7 @@ export function DropBox({ mode = "make", variant = "zone", canMake = false, hero
         const already = earliestOf((before?.proofs ?? []).filter((e) => !e.kind || e.kind === "recorded"));
         const fc = already?.commit as { counter?: string; epochId?: string } | undefined;
         if (fc?.counter && fc.epochId) {
-          setStatus("Already a BitGraph. Opening its proof…");
+          setStatus("Already a BitGraph. Opening its receipt…");
           // the file goes with the page: saved before the proof opens, so it opens with the file in hand
           try { await Promise.race([cachedLater, new Promise((r) => setTimeout(r, 3000))]); } catch { /* the page still opens */ }
           router.push(`/proof/${toUrlSafe(digest)}?counter=${encodeURIComponent(fc.counter)}&epoch=${encodeURIComponent(toUrlSafe(fc.epochId))}`);
@@ -526,7 +526,7 @@ export function DropBox({ mode = "make", variant = "zone", canMake = false, hero
           setStatus(null);
           return;
         }
-        setStatus("Opening the proof\u2026");
+        setStatus("Opening the receipt\u2026");
         // The file goes with the page (the proof opens with it in hand): its save started before the bind, so this is brief.
         try { await Promise.race([cachedLater, new Promise((r) => setTimeout(r, 1500))]); } catch { /* the page still opens; the reader can drop the file there */ }
         const epoch = commit?.epochId ? toUrlSafe(commit.epochId) : "";
@@ -585,7 +585,7 @@ export function DropBox({ mode = "make", variant = "zone", canMake = false, hero
       if (freshDistinct.size === 0) {
         setStatus(null);
         if (repeats.length === 1) {
-          setStatus("Already a BitGraph. Opening its proof\u2026");
+          setStatus("Already a BitGraph. Opening its receipt\u2026");
           try { await Promise.race([filesSaved, new Promise((r) => setTimeout(r, 3000))]); } catch { /* the page still opens */ }
           router.push(repeats[0]!.href);
           return;
@@ -671,7 +671,7 @@ export function DropBox({ mode = "make", variant = "zone", canMake = false, hero
     }
     files[`${plug.contentName}.bitgraph.json`] = j(plug.b);
     lines.push(`${plug.contentName}.bitgraph.json   The BitGraph (#${plug.b.commit?.counter}): ${plug.tree ? "the root" : "the content"}.`);
-    lines.push("", "Check a file: drop it on bitgraph.ing/make" + (plug.tree ? " with merkle-tree.json and merkle-root.txt." : ".") , "Check a proof: npx @mikeargento/bitgraph-sdk verify <file> --proof <file>.bitgraph.json");
+    lines.push("", "Check a file: drop it on bitgraph.ing/make" + (plug.tree ? " with merkle-tree.json and merkle-root.txt." : ".") , "Check a receipt: npx @mikeargento/bitgraph-sdk verify <file> --proof <file>.bitgraph.json");
     files["README.txt"] = strToU8(lines.join("\n") + "\n");
     const blob = new Blob([zipSync(files).slice()], { type: "application/zip" });
     const a = document.createElement("a");
@@ -774,7 +774,7 @@ export function DropBox({ mode = "make", variant = "zone", canMake = false, hero
     const final = ended2.map((r) => made.find((x) => x.key === r.key) ?? r);
     const one = single ? final[0]! : null;
     if (one && one.proof && one.digestB64) {
-      setStatus("Opening the proof…");
+      setStatus("Opening the receipt…");
       // Hand the file to the proof page (the browser-local cache it watches, keyed by the file's SHA-256), so the
       // page opens with the file already checked against the proof. Never for a dropped proof file: it has no file.
       if (!one.isProofFile) {
@@ -894,7 +894,7 @@ export function DropBox({ mode = "make", variant = "zone", canMake = false, hero
                 {plug.tree ? `${(plug.dropCount ?? plug.tree.files).toLocaleString("en-US")} files in one tree` : plug.contentName}
               </div>
             </div>
-            <a className="bg-action-link plug-open" style={{ margin: 0, flex: "none" }} href={`/proof/${toUrlSafe(plug.contentDigest)}?counter=${plug.b.commit?.counter}`} {...(plug.lookup && (plug.lookup.state === "saving" || plug.lookup.state === "sealing") ? { target: "_blank", rel: "noopener" } : {})}>View proof</a>
+            <a className="bg-action-link plug-open" style={{ margin: 0, flex: "none" }} href={`/proof/${toUrlSafe(plug.contentDigest)}?counter=${plug.b.commit?.counter}`} {...(plug.lookup && (plug.lookup.state === "saving" || plug.lookup.state === "sealing") ? { target: "_blank", rel: "noopener" } : {})}>View receipt</a>
           </div>
           {plug.already && (
             <div className="plug-row"><div className="plug-sub">This tree already has its BitGraph, so nothing new was bound. Its index is being finished.</div></div>
@@ -915,7 +915,7 @@ export function DropBox({ mode = "make", variant = "zone", canMake = false, hero
                 <li key={m.href} className="plug-member">
                   <span className="plug-member-name">{m.name}</span>
                   {plug.lookup?.state === "done"
-                    ? <a href={m.href} target="_blank" rel="noopener">View proof</a>
+                    ? <a href={m.href} target="_blank" rel="noopener">View receipt</a>
                     : <span className="plug-member-wait">{plug.lookup?.state === "failed" ? "In the tree" : "Indexing…"}</span>}
                 </li>
               ))}
@@ -954,15 +954,15 @@ export function DropBox({ mode = "make", variant = "zone", canMake = false, hero
       {pairing && (
         <div className="db-rows">
           <div className="db-row">
-            <div className="db-name"><span>{pairing.proofs.toLocaleString("en-US")} proofs</span>{pairing.files > 0 && <span className="db-size">{pairing.files.toLocaleString("en-US")} files</span>}</div>
+            <div className="db-name"><span>{pairing.proofs.toLocaleString("en-US")} receipts</span>{pairing.files > 0 && <span className="db-size">{pairing.files.toLocaleString("en-US")} files</span>}</div>
             <div className="db-state">
               {pairing.files === 0
-                ? <>Proofs only. Drop them with their files to check each one.</>
+                ? <>Receipts only. Drop them with their files to check each one.</>
                 : <>
                     <span className={pairing.invalid ? "db-bad" : "db-ok"}>{pairing.valid.toLocaleString("en-US")} paired and checked in this browser</span>
                     {pairing.invalid ? <span className="db-bad">, {pairing.invalid.toLocaleString("en-US")} did not check</span> : null}
                     {pairing.noProof ? `, ${pairing.noProof.toLocaleString("en-US")} ${pairing.noProof === 1 ? "file" : "files"} with no proof here` : ""}
-                    {pairing.done && pairing.unusedProofs ? `, ${pairing.unusedProofs.toLocaleString("en-US")} ${pairing.unusedProofs === 1 ? "proof" : "proofs"} with no file` : ""}
+                    {pairing.done && pairing.unusedProofs ? `, ${pairing.unusedProofs.toLocaleString("en-US")} ${pairing.unusedProofs === 1 ? "receipt" : "receipts"} with no file` : ""}
                     {pairing.done ? "" : "…"}
                   </>}
             </div>
@@ -1014,7 +1014,7 @@ export function DropBox({ mode = "make", variant = "zone", canMake = false, hero
           {bulk.done && bulk.proofs.length > 0 && (
             <div className="db-row">
               <div className="db-state">
-                <button type="button" className="db-link" onClick={downloadAll}>Download all {bulk.proofs.length.toLocaleString("en-US")} proofs</button>
+                <button type="button" className="db-link" onClick={downloadAll}>Download all {bulk.proofs.length.toLocaleString("en-US")} receipts</button>
               </div>
             </div>
           )}
@@ -1058,11 +1058,11 @@ export function DropBox({ mode = "make", variant = "zone", canMake = false, hero
                   <>
                     <span className={r.valid || r.isProofFile ? "db-ok" : "db-bad"}>
                       {r.state === "made" ? "Made" : "A BitGraph"}
-                      {r.isProofFile ? ": this is its proof file" : r.valid ? ", checked in this browser" : ", but the proof did not check against this file"}
+                      {r.isProofFile ? ": this is its receipt file" : r.valid ? ", checked in this browser" : ", but the receipt did not check against this file"}
                     </span>
                     {teeTime(r.proof) && <span className="db-size">{teeTime(r.proof)}, hardware attestation time</span>}
                     <a href={`/proof/${toUrlSafe(r.digestB64 ?? "")}`}>Proof</a>
-                    <button type="button" className="db-link" onClick={() => download(r)}>Download proof</button>
+                    <button type="button" className="db-link" onClick={() => download(r)}>Download receipt</button>
                   </>
                 )}
               </div>
