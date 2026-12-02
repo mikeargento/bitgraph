@@ -173,3 +173,5 @@ export type {
   GenesisNote, GenesisWrite, GenesisCheck, GenesisEvidence, EpochPublicationBlock, EpochPublicationCheck,
   EpochPublicationOptions, EpochPublicationVerifyOptions, GenesisRecord, GenesisChainCheck,
 } from "./genesis.js";
+export { TOT_FORMAT, TOT_V1_MEASUREMENTS, totFormProblem, verifyTotReceipt, checkSpentOnce } from "./tot.js";
+export type { TotVerdict, SpentTwice, SpentTwiceCode } from "./tot.js";
