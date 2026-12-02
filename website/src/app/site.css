@@ -233,6 +233,9 @@
 .pv-row-value { min-width: 0; overflow-wrap: anywhere; }
 .pv-row-head { grid-template-columns: minmax(0, 1fr); border-bottom: 0; padding: 0; }
 .pv-name { font-size: 28px; font-weight: 600; line-height: 1.25; }
+/* The name on the left, Open file in the card's top-right corner, on the name's baseline. */
+.pv-row-head .pv-name { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.pv-row-head .pv-open-link { font-weight: 400; white-space: nowrap; }
 .pv-mono { font-family: var(--font-code); font-size: 13px; }
 .pv-strong { font-weight: 600; }
 .pv-nowrap { white-space: nowrap; }
