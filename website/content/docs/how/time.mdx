@@ -1,5 +1,5 @@
 ---
-title: "Time and publication"
+title: "Time"
 description: "Order first. Time on top."
 ---
 
@@ -13,7 +13,7 @@ Inside an epoch the order needs nothing outside the enclave. Each BitGraph comes
 -   **Every file in between.** Each file is one atomic step on the next two counts: a fresh Trusted Origin Token (TOT) at count N, the file’s SHA-256 at count N+1, attested by AWS Nitro with AWS’s signed time and linked to the receipt before it. Nothing leaves the enclave but the receipt.
 -   **When an epoch closes.** At the end of the UTC day the enclave makes a closing BitGraph in its own line, binding a short note naming the epoch. Nothing is bound after it, and its receipt names the hash of the one before, so the whole sequence ends there.
 
-One public layer is built in: at the start of each epoch the line is published on Base, as the next section describes. Anyone who wants another outside anchor can add their own: an RFC 3161 timestamp authority, a transparency log, or another chain.
+Anyone who wants an outside anchor can add their own: an RFC 3161 timestamp authority or a transparency log.
 
 ### Your file stays with you.
 
@@ -23,30 +23,10 @@ Only the file’s 32-byte SHA-256 reaches the enclave, and only the receipt leav
 
 The time on a receipt is the attestation’s timestamp, signed by AWS for that exact receipt.
 
-### Independently verifiable.
+### Independently checkable.
 
 Check the hardware attestation, signatures and counted sequence offline, with no service and no network.
 
-## Publication on Base
+## Across epochs
 
-The enclave gives every BitGraph its place in line. At the start of each epoch, BitGraph publishes one record on Base, a public blockchain that settles on Ethereum, so the line is also held on a record BitGraph does not run and cannot edit. That record is itself a BitGraph: its receipt is written to Base whole.
-
-1.  **Close.** When a new epoch opens, a short note is written about the one that just ended: its id, its first and last counts, how many BitGraphs it holds, and the root of one tree over all of them (RFC 6962, SHA-256), each leaf the hash of a whole receipt. The note also names the write before this one and a recent Base block.
-2.  **Bind.** The new enclave makes an ordinary BitGraph of that note, normally its first. The receipt carries the new epoch’s id and key, attested by AWS like any other. The enclave binds the note’s hash, as it does any file’s; what the note says is checked against the receipts of the epoch it closes.
-3.  **Write.** The receipt, with the note beside it, is the data of one transaction on Base, as plain JSON text. Anyone can copy it from a block explorer and check it offline with nothing else in hand.
-4.  **Confirm.** The write is kept once ten more blocks have been built on top of it and its block is still part of the chain. On the [Receipts](/records) page that BitGraph’s row reads “Published on Base”.
-
-### What it gives
-
--   **The running enclave, on public record.** Each write is a receipt signed by the new epoch’s key and attested by AWS, and it names the write before it. A second enclave claiming to follow the same epoch would need a write of its own, where anyone could see it.
--   **The days in one line.** Each write closes the epoch before its own and names the write before it, and that holds across the daily change of key, so the epochs follow one another on public record.
--   **Two public marks around every BitGraph.** It was made after the Base block named in the write that opened its epoch, and it existed by the block of the write that closed it. The two are about a day apart. A BitGraph made before its epoch’s own published one has the second mark only. Both are places on a public chain; neither is the age of the file.
--   **A past that cannot be changed quietly.** An epoch that was altered, forked or replaced would contradict what is already on Base, and a receipt made later cannot be placed in an epoch already closed there.
-
-### What it does not change
-
-Making a BitGraph reads nothing from a chain and waits on none. A receipt still checks offline against the enclave’s measurement and AWS’s signature, and that check does not use Base. The publication answers a different question: where an epoch sits among the others, and what it held. BitGraphs of the epoch now running rest on the enclave alone until the next one opens, at most about a day.
-
-### Checking it
-
-Once its epoch is closed on Base, a receipt’s page shows the block it was published in and the block it was made after, each linked to a block explorer. The receipt itself carries none of this. The page offers a second download, the receipt with its Base evidence: its path to the epoch’s root, and the block header and transaction of the write. With those, anyone can check offline that the receipt is in the epoch’s tree, that the root is in the note, that the published BitGraph binds that note, and that the transaction is in the block (`verifyEpochPublication` in the open [audit package](https://github.com/mikeargento/bitgraph/blob/main/packages/audit/src/genesis.ts)). Whether that block is part of Base is a question for any Base node or explorer. Every write BitGraph has made is listed at [the publisher’s address](https://basescan.org/address/0xf3972408D853c975F86351C311f4310220bbF2a3).
+Each epoch has its own key and starts its count from zero. Epochs are told apart by their keys, so they need no link to each other, and they can run side by side. Counts put BitGraphs in order within one epoch. Across epochs, the time in each receipt, signed by AWS, is the evidence.

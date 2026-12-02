@@ -64,7 +64,7 @@ git clone https://github.com/mikeargento/bitgraph && cd bitgraph
 ./server/commit-service/reproducible-build/verify-pcr0.sh enclave-v13 adaad0bef62292d35197ae8db19e40685229f1a1e6070a7c77a148c4ada88ee66a1ca50819eebc2017c6716a49f2692f
 ```
 
-The measurement reproduces; the image file does not byte-for-byte, because its header embeds a build time. Pins and notes: `server/commit-service/reproducible-build/PINS.md`.
+In BitGraph's own builds the measurement came out the same each time; no outside rebuild has been reported yet. The image file does not match byte for byte, because its header embeds a build time. Pins and notes: `server/commit-service/reproducible-build/PINS.md`.
 
 ## Run the tests.
 

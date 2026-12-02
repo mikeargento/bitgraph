@@ -188,8 +188,7 @@ const EXAMPLE_FILES: Record<string, { path: string; name: string; mime: string }
    shown only through the same hash guard as EXAMPLE_FILES: the host is trusted for
    nothing. */
 const ORIGINAL_HOSTS: Record<string, string> = {
-  // BitGraph Postseason (2026-09-28): every call Jev made and its outcome, as sealed.
-  postseason: "https://live.bitgraph.ing/by-digest/",
+  // None at present: the one host listed before (live.bitgraph.ing) no longer answers.
 };
 
 export default function ProofPage() {

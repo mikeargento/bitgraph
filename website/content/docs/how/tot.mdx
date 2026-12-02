@@ -56,7 +56,7 @@ A TOT has no balance, no wallet and no transaction of its own. The enclave makes
 - **It can’t be moved to another file.** The record that spends a TOT holds the TOT’s hash and is signed by the same key. Change the file’s hash and the signature no longer checks.
 - **The file can’t steer it.** A TOT has no place to put the file’s hash, and the hardware’s random number takes nothing from the request.
 
-Each epoch has its own key and starts its count from zero, so there is no single counter across epochs. What links one epoch to the next is the [publication on Base](/how/time). More on counts and epochs: [The sequence](/how/sequence).
+Each epoch has its own key and starts its count from zero. Epochs are told apart by their keys, so they need no link to each other. More on counts and epochs: [The sequence](/how/sequence).
 
 ## What “origin” means.
 

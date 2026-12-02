@@ -34,7 +34,7 @@ export interface LedgerRow {
   /** The bound content's SHA-256, URL-safe base64: the proof page's address. Public since 2026-10-17 (every
    *  row links to its proof; a hash cannot be turned back into the file). */
   digest: string | null;
-  /** True when the BitGraph is an hourly publication floor: the note that binds that hour's write on Base. */
+  /** True when the BitGraph bound a note for the Base publication of the earlier design (until 2026-12-02). */
   floor?: boolean;
 }
 

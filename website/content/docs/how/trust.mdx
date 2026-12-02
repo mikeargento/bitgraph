@@ -11,23 +11,23 @@ The current image, v13, measures:
 
 adaad0bef62292d35197ae8db19e40685229f1a1e6070a7c77a148c4ada88ee66a1ca50819eebc2017c6716a49f2692f
 
-It is reproducible: two independent builds from the `enclave-v13` branch produced this PCR0. (The image file itself differs build to build because its header holds a build time; the measurement does not.) By default the verifier accepts only published images.
+It is a published build with pinned build steps: every build input is fixed in `server/commit-service/reproducible-build/`, and two builds by BitGraph from the `enclave-v13` branch produced this PCR0. No outside rebuild has been reported yet. (The image file itself differs build to build because its header holds a build time; the measurement does not.) By default the verifier accepts only published images.
 
 ## What you trust
 
 -   **AWS Nitro.** The Secure Module’s RNG, clock and attestation key, and the Nitro root certificate. A flaw in Nitro is a flaw in every receipt.
--   **The enclave image.** Its source is public on the `enclave-v13` branch and its measurement reproduces, so what it does can be read and rebuilt rather than taken on trust.
+-   **The enclave image.** Its source is public on the `enclave-v13` branch with pinned build steps, so what it does can be read, rebuilt and compared rather than taken on trust.
 -   **SHA-256, Ed25519, ES384.**
 
 Not trusted: BitGraph’s website, its servers, its storage, or its word. A receipt that checks offline against the published measurement checks whether or not BitGraph is still running.
 
-The publication on Base adds one thing to rely on, for one question only. Where a BitGraph sits among other epochs, and that its epoch has not been rewritten, rests on Base’s history. Whether a receipt is valid does not.
+Epochs are independent. Each has its own key, and nothing outside links one to the next. A receipt shows which epoch made it, not that its epoch was the only one running; order across epochs rests on the time AWS signs into each receipt.
 
 ## Threat model
 
 | Party | Cannot | Can |
 | --- | --- | --- |
-| The host operator (BitGraph included) | Forge a receipt that passes the attested check; see or choose the random number in a Trusted Origin Token (TOT); reuse a count; insert or reorder receipts inside a sequence without breaking the counts and hash links; change a receipt’s attested time by releasing it late; alter an epoch already published on Base without contradicting that record. | Choose the order in which it submits digests; delay or refuse submissions; withhold released receipts (gaps then show to anyone holding the neighbors); restart the enclave to begin a new epoch. |
+| The host operator (BitGraph included) | Forge a receipt that passes the attested check; see or choose the random number in a Trusted Origin Token (TOT); reuse a count; insert or reorder receipts inside a sequence without breaking the counts and hash links; change a receipt’s attested time by releasing it late. | Choose the order in which it submits digests; delay or refuse submissions; withhold released receipts (gaps then show to anyone holding the neighbors); restart the enclave to begin a new epoch. |
 | A client | Get a position without binding a digest; get its digest bound at a count of its choosing. | Bind any 32-byte digest, including one of content it does not own. Binding says nothing about authorship. |
 | Someone holding a receipt | Edit any signed field, swap the digest, the counter, the previous-receipt link or the measurement, without the check failing. | Withhold it, or show it out of context. A receipt shows its own position, not what else was bound. |
 | A stolen enclave key | Pass the attested check. Keys are per epoch and live only in enclave memory. | Sign bodies that pass a signature-only check. Always verify with attestation. |

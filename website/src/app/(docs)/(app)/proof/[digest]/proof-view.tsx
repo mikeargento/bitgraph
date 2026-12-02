@@ -19,7 +19,7 @@ import { decodeNitroAttestation, treeMemberOf } from "@mikeargento/bitgraph-veri
 import { CopyIcon, useCopied } from "@/components/copy-icon";
 import { toUrlSafeB64, truncateHash } from "@/lib/explorer";
 import type { C2PAReadResult } from "@/lib/c2pa-reader";
-import { epochGenesis, explorerBlock, explorerTx, floorWrite, summarize } from "@/lib/publication";
+import { epochGenesis, explorerTx, floorWrite, summarize } from "@/lib/publication";
 
 const mono = "var(--font-mono), 'SF Mono', SFMono-Regular, monospace";
 const safe = (s: string) => s.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -338,13 +338,14 @@ export function ProofView({ m }: { m: ProofViewModel }) {
   // The technical half of the receipt (the bind, its place in line, the signature, the verifier and the JSON) opens on
   // request; the file, when it was made and the proof to download show first.
   const [details, setDetails] = useState(false);
+  const [earlier, setEarlier] = useState(false);
   const c = m.checks;
   const okCount = c.claims.filter((x) => x.result === "TRUE").length;
   const badCount = c.claims.filter((x) => x.result === "FALSE").length;
   const commit = m.proof.commit;
   const nonceCount = commit.slotCounter ?? null;
   const contentCount = commit.counter ?? null;
-  // The hour this BitGraph was published in on Base, once that hour's write has landed (lib/publication.ts).
+  // Earlier design (until 2026-12-02): where Base holds a record of this BitGraph's epoch (lib/publication.ts).
   const [pub, setPub] = useState<unknown>(null);
   useEffect(() => {
     const e = commit.epochId, c = commit.counter;
@@ -404,9 +405,7 @@ export function ProofView({ m }: { m: ProofViewModel }) {
     </>
   );
   const proofFile = `bitgraph-${contentCount ?? safe(m.proof.artifact.digestB64).slice(0, 12)}.json`;
-  // The receipt as a file is the signed receipt alone, the same text as the Raw JSON on the page, whenever it is
-  // downloaded. What Base holds about it is a separate file, offered once it is published: the receipt with the
-  // publication block in its unsigned metadata, which checks against Base offline (@mikeargento/bitgraph-audit).
+  // The receipt as a file is the signed receipt alone, the same text as the Raw JSON on the page.
   const fileJson = JSON.stringify(m.proof, null, 2);
   const save = (text: string, name: string) => {
     const blob = new Blob([text], { type: "application/json" });
@@ -415,12 +414,6 @@ export function ProofView({ m }: { m: ProofViewModel }) {
     a.download = name;
     a.click();
     URL.revokeObjectURL(a.href);
-  };
-  const downloadEvidence = () => {
-    const md = (m.proof as { metadata?: Record<string, unknown> }).metadata;
-    const key = (pub as { format?: unknown } | null)?.format;
-    if (typeof key !== "string") return;
-    save(JSON.stringify({ ...m.proof, metadata: { ...(md ?? {}), [key]: pub } }, null, 2), proofFile.replace(/\.json$/, "-base.json"));
   };
   const download = () => {
     save(fileJson, proofFile);
@@ -516,53 +509,24 @@ export function ProofView({ m }: { m: ProofViewModel }) {
         commit.epochId ? <Row key="epoch" f={{ label: "Epoch", value: commit.epochId, mono: true }} /> : null,
         prevB64 ? <Row key="prev" f={{ label: "Previous BitGraph", value: prevB64, mono: true }} /> : null,
       ])}
-      {/* Published on Base: the block of the write that covers it (it existed by then) and the block its floor names (it
-          was made after that), with the file that checks both offline. Shown once that write has landed. An epoch's
-          genesis BitGraph, like an hourly floor, also names the write it belongs to. */}
-      {binds && (
-        <div className="pv-receipt-group">
-          <div className="pv-section-title is-signal">{binds.genesis ? "Epoch genesis" : "Publication on Base"}</div>
-          <div className="pv-counter-grid">
-            {writeRows(binds.genesis ? "Written to Base" : "Binds the write", binds)}
+      {/* Earlier design: until 2026-12-02 each epoch was also published on Base. A receipt that has a record of that keeps
+          it, folded under one plain label, exactly as it was; the receipt checks without it. Receipts made since have none. */}
+      {(binds || published || opened) && (
+        <>
+          <div className="pv-receipt-group pv-details-toggle">
+            <button type="button" className="pv-link pv-link-btn pv-details-btn" aria-expanded={earlier} onClick={() => setEarlier((v) => !v)}><span className="pv-details-word">Earlier design: published on Base</span> <span className="pv-details-chev" aria-hidden="true">&rsaquo;</span></button>
           </div>
-        </div>
-      )}
-      {opened && !published && (
-        <div className="pv-receipt-group">
-          <div className="pv-section-title is-signal">Its epoch on Base</div>
-          <div className="pv-counter-grid">
-            {writeRows("Opened by", opened)}
-            {opened.after && (
-              <div className="pv-row">
-                <div className="pv-row-label">Made after</div>
-                <div className="pv-row-value">
-                  <a className="pv-link pv-pub-link" href={explorerBlock(opened.chainId, opened.after.blockNumber)} target="_blank" rel="noopener">{`Block ${fmtNum(opened.after.blockNumber)}`}</a>
-                  {`, ${stampTz(new Date(opened.after.blockTimestamp * 1000))}`}
-                </div>
+          {earlier && (
+            <div className="pv-receipt-group">
+              <div className="pv-sub-note" style={{ marginTop: 0, marginBottom: 10 }}>Until December 2, 2026, BitGraph also published each epoch on Base. This record of it is kept as it was. The receipt checks without it.</div>
+              <div className="pv-counter-grid">
+                {binds && writeRows(binds.genesis ? "Written to Base" : "Binds the write", binds)}
+                {!binds && opened && !published && writeRows("Epoch opened by", opened)}
+                {!binds && published && writeRows("Published in", { chainId: published.chainId, ...published.publishedIn })}
               </div>
-            )}
-          </div>
-        </div>
-      )}
-      {published && (
-        <div className="pv-receipt-group">
-          <div className="pv-section-title is-signal">Published on Base</div>
-          <div className="pv-counter-grid">
-            {writeRows("Published in", { chainId: published.chainId, ...published.publishedIn })}
-            {published.madeAfter && (
-              <div className="pv-row">
-                <div className="pv-row-label">Made after</div>
-                <div className="pv-row-value">
-                  <a className="pv-link pv-pub-link" href={published.madeAfter.txHash ? explorerTx(published.chainId, published.madeAfter.txHash) : explorerBlock(published.chainId, published.madeAfter.blockNumber)} target="_blank" rel="noopener">{`Block ${fmtNum(published.madeAfter.blockNumber)}`}</a>
-                  {`, ${stampTz(new Date(published.madeAfter.blockTimestamp * 1000))}`}
-                </div>
-              </div>
-            )}
-          </div>
-          <div className="pv-sub-note" style={{ marginTop: 10 }}>
-            <button type="button" className="pv-link pv-link-btn" onClick={downloadEvidence}>Download receipt with Base evidence</button>
-          </div>
-        </div>
+            </div>
+          )}
+        </>
       )}
       {/* The hardware, open in one line: the enclave image (PCR0) that made it. The rest of the hardware's signature and
           the raw proof are folded below, under a label that names them. */}
