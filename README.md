@@ -6,8 +6,7 @@
 
 ## Trusted Origin Tokens
 
-Verifiable randomness on demand, consumed exactly once.
-For one-of-a-kind records and provable computing. No blockchain required.
+For one-of-a-kind proof of anything. No blockchain required.
 
 Each BitGraph is a place in line, so anyone can see which record came first. The file is never uploaded:
 only its SHA-256 is sent, and only that hash is ever public. Inside a measured AWS Nitro enclave, one atomic action

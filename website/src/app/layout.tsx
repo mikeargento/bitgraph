@@ -21,7 +21,7 @@ export const viewport: Viewport = {
 };
 
 const SITE_DESCRIPTION =
-  "Trusted Origin Tokens: verifiable randomness on demand, consumed exactly once. For one-of-a-kind records and provable computing. No blockchain required.";
+  "Trusted Origin Tokens, for one-of-a-kind proof of anything. No blockchain required.";
 
 export const metadata: Metadata = {
   title: {
