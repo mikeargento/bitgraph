@@ -474,8 +474,6 @@ code, pre, kbd, samp { font-family: var(--font-code); }
 
 /* The page's head: the section name small and gray, the title, the one line under it, then a rule. */
 #nd-page > div:first-child > a { color: var(--color-fd-muted-foreground); font-size: 13px; font-weight: 400; }
-/* A section with no page of its own (Records) names no link over its pages' titles, like a page that stands alone. */
-#nd-page > div:first-child:has(> span:only-child) { display: none; }
 #nd-page > h1, .app-page h1 { font-size: 32px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; }
 @media (max-width: 480px) { #nd-page > h1, .app-page h1 { font-size: 27px; } }
 @media (max-width: 360px) { #nd-page > h1, .app-page h1 { font-size: 23px; } }
@@ -526,13 +524,6 @@ code, pre, kbd, samp { font-family: var(--font-code); }
 :is(#nd-sidebar, #nd-sidebar-mobile) div[data-state] > div[data-state]::before { content: ""; position: absolute; inset: auto; left: 2px; top: 4px; bottom: 2px; width: 1px; background: var(--color-fd-border); }
 :is(#nd-sidebar, #nd-sidebar-mobile) [data-radix-scroll-area-viewport] a[data-active]::before { display: none; }
 :is(#nd-sidebar, #nd-sidebar-mobile) [data-radix-scroll-area-viewport] div[data-state] > div > div > a[data-active="true"]::before { content: ""; display: block; position: absolute; inset: auto; left: 2px; top: 0; bottom: 0; width: 1px; height: auto; background: var(--color-fd-foreground); }
-/* A section with no page of its own (Records) is a button in the framework; it is set exactly like a section name that
-   is a link, and since every section stays open it does nothing when pressed. */
-:is(#nd-sidebar, #nd-sidebar-mobile) [data-radix-scroll-area-viewport] div[data-state] > button[aria-expanded] {
-  font-size: 13px; line-height: 1.5; padding: 4px 8px 4px 0 !important; gap: 0; color: var(--side-dim); background: transparent; font-weight: 400; pointer-events: none;
-}
-#nd-sidebar-mobile [data-radix-scroll-area-viewport] div[data-state] > button[aria-expanded] { padding-block: 7px !important; font-size: 15px; }
-:is(#nd-sidebar, #nd-sidebar-mobile) [data-radix-scroll-area-viewport] div[data-state] > button[aria-expanded] > svg { display: none; }
 /* Every section is always open, so there is no arrow to fold one. */
 :is(#nd-sidebar, #nd-sidebar-mobile) [data-radix-scroll-area-viewport] a[data-active] > svg { display: none; }
 /* The sidebar's collapse button is not shown. On a phone the menu button is three plain lines, and the menu closes

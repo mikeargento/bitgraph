@@ -1,0 +1,12 @@
+---
+title: "Record a file"
+description: "A token for a file you already have."
+---
+
+A Trusted Origin Token (TOT) can also be used on a file that already exists. Drop the file and only its SHA-256 is sent: the enclave makes a fresh TOT and binds the file’s hash at the very next count. The file gets its own place in line, right after a value nobody could have predicted, and copies, edits and new versions each get their own.
+
+The receipt shows where the file stands in line, with the time AWS signed. It does not show how old the file is: an old file recorded today gets a new place.
+
+- [Make a BitGraph](/demos): drop a file. Only its SHA-256 is sent.
+- [Copies](/examples/copies): three files that look alike, three places in line.
+- [Collections](/how/collections): a million files, one BitGraph.
