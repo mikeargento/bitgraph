@@ -5,7 +5,7 @@ description: "One atomic action in measured hardware."
 
 Each BitGraph is one of one: a place in line never used before and never used again.
 
-A BitGraph is an attested record made inside an AWS Nitro enclave running a published, reproducible build.
+A BitGraph is an attested record made inside an AWS Nitro enclave running a published build with pinned build steps.
 
 In one atomic operation, the enclave makes a fresh Trusted Origin Token (TOT) at count N, around a random number from the hardware, and binds your data’s SHA-256 digest at count N+1. The two records are signed into one receipt, attested by the hardware and linked to the previous receipt.
 
