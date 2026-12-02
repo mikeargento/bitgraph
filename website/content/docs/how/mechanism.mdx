@@ -3,14 +3,14 @@ title: "The mechanism"
 description: "Step by step, with the figure."
 ---
 
-First a TOT is made: a number nobody could predict, at its own count. Then it is spent on your record, bound right after it in the same atomic action. That order is the difference: a label goes on something already made, but a TOT exists before anything is bound to it, and it can be spent only once.
+First a TOT is made: a number nobody could predict, at its own count. Then it is consumed by your record, bound right after it in the same atomic action. That order is the difference: a label goes on something already made, but a TOT exists before anything is bound to it, and it can be consumed only once.
 
 <MechanismFigure />
 
 1.  **Gate.** The enclave refuses to bind until the host has initialized it, and accepts only a canonical 32-byte SHA-256.
 2.  **Random number.** 32 bytes are drawn from the Nitro Secure Module’s hardware RNG, after the digest arrives and inside the enclave. Nobody, the host included, sees it before the receipt is released.
 3.  **The TOT is made, at count N.** The TOT (the random number, count N, epoch, key, and no digest) is signed with the enclave’s Ed25519 key and hashed.
-4.  **The TOT is spent, at count N+1.** The commit names the digest, the same random number, count N+1, the TOT’s count and hash, the epoch, and the hash of the previous receipt.
+4.  **The TOT is consumed, at count N+1.** The commit names the digest, the same random number, count N+1, the TOT’s count and hash, the epoch, and the hash of the previous receipt.
 5.  **Attest, then sign.** The hardware is asked for an attestation whose user data is the SHA-256 of the canonical signed body; the body is then signed.
 6.  **Advance.** Only now does the counter move, by exactly two, and the chain hash update. The receipt is released.
 

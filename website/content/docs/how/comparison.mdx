@@ -1,12 +1,12 @@
 ---
 title: "How it’s different"
-description: "A token spent once, not a stamp."
+description: "A token consumed once, not a stamp."
 ---
 
-Most tokens live on a ledger: they are created, held, moved and spent, and the ledger keeps track of every one. Most shared random values are announced to everyone at once. A Trusted Origin Token (TOT) is neither. It is made the moment it is needed, spent on one thing in the same step, and its receipt checks on its own.
+Most tokens live on a ledger: they are created, held, moved and used up, and the ledger keeps track of every one. Most shared random values are announced to everyone at once. A Trusted Origin Token (TOT) is neither. It is made the moment it is needed, consumed by one thing in the same step, and its receipt checks on its own.
 
 -   **One of one.** Each TOT has its own random number from the hardware, its own count and its own epoch key. No two are alike.
--   **Spent once, in the same step it is made.** Nobody holds an unspent TOT, so there is nothing to track, move or spend twice.
+-   **Consumed once, in the same step it is made.** Nobody holds an unused TOT, so there is nothing to track, move or consume twice.
 -   **Nothing to reserve.** Its random number is drawn when it is taken, so it cannot be held back and filled in afterward.
 -   **A receipt that checks on its own.** One file, checked offline, with no server, no account and without BitGraph.
 -   **No chain to wait on, and no fee per token.** Nothing is read from or written to a blockchain.
@@ -15,8 +15,8 @@ Most tokens live on a ledger: they are created, held, moved and spent, and the l
 
 | The alternative | What it gives you | Where it leaves you short | With a TOT |
 | --- | --- | --- | --- |
-| A token on a blockchain | A token anyone can check on a shared ledger. | It sits in a wallet until it is used, so the ledger has to track it. Each move costs a fee and waits for a block. | **Made and spent in one step.** Nothing to hold or track, and no fee. |
-| A public random beacon | A random value published on a schedule, the same for everyone. | It is not yours: everyone gets the same value at the same time, and nothing shows what was built from it. | **A random value of your own,** drawn when you ask and spent on one result. |
+| A token on a blockchain | A token anyone can check on a shared ledger. | It sits in a wallet until it is used, so the ledger has to track it. Each move costs a fee and waits for a block. | **Made and consumed in one step.** Nothing to hold or track, and no fee. |
+| A public random beacon | A random value published on a schedule, the same for everyone. | It is not yours: everyone gets the same value at the same time, and nothing shows what was built from it. | **A random value of your own,** drawn when you ask and consumed by one result. |
 | A timestamp service | A signed statement that a hash existed at a stated time. | It gives a time, not an order. You trust the service’s key and its clock. | **A place right after a value nobody could predict,** with AWS’s signed time on top. |
 | A transparency log | Numbered entries in a log that outside parties watch, so a rewrite gets caught. | Entries are added after the fact, and a full check means consulting the log. | **The token exists before anything is bound to it,** and its receipt checks on its own. |
 
@@ -24,7 +24,7 @@ Most tokens live on a ledger: they are created, held, moved and spent, and the l
 
 -   **It does not remove the operator.** A blockchain has no single one. BitGraph rests on measured hardware from one provider, AWS.
 -   **It is not the best tool for catching an operator who shows two histories.** A transparency log is, and a BitGraph receipt can be published in one.
--   **It does not say who made a file, whether it is true, or how old it is.** A receipt says what its token was spent on, and where.
+-   **It does not say who made a file, whether it is true, or how old it is.** A receipt says what consumed its token, and where.
 
 ### In technical terms: how each fits.
 

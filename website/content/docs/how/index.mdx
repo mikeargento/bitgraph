@@ -1,11 +1,11 @@
 ---
 title: "How it works"
-description: "One token, made and spent in measured hardware."
+description: "One token, made and consumed in measured hardware."
 ---
 
-A Trusted Origin Token (TOT) is made on demand and spent exactly once, and the receipt that shows it is independently checkable, offline.
+A Trusted Origin Token (TOT) is made on demand and consumed exactly once, and the receipt that shows it is independently checkable, offline.
 
-Inside an AWS Nitro enclave running a published build with pinned build steps, one atomic operation makes a fresh TOT at count N, around a random number from the hardware, and spends it on your SHA-256 digest at count N+1. The two records are signed into one receipt, attested by the hardware and linked to the receipt before it.
+Inside an AWS Nitro enclave running a published build with pinned build steps, one atomic operation makes a fresh TOT at count N, around a random number from the hardware, and consumes it by binding your SHA-256 digest at count N+1. The two records are signed into one receipt, attested by the hardware and linked to the receipt before it.
 
 The receipt is one self-contained JSON file that anyone can check offline. Your content stays with you; only its 32-byte digest reaches BitGraph.
 
@@ -15,6 +15,6 @@ The receipt is one self-contained JSON file that anyone can check offline. Your 
   <li><strong>[What it establishes](/how/establishes)</strong><span className="sep"> - </span>Two statements, each checkable.</li>
   <li><strong>[Trust and threats](/how/trust)</strong><span className="sep"> - </span>What you rely on, and why.</li>
   <li><strong>[Sequence and time](/how/sequence)</strong><span className="sep"> - </span>Counted, chained, with the hardware’s time.</li>
-  <li><strong>[How it’s different](/how/comparison)</strong><span className="sep"> - </span>A token spent once, not a stamp.</li>
+  <li><strong>[How it’s different](/how/comparison)</strong><span className="sep"> - </span>A token consumed once, not a stamp.</li>
   <li><strong>[Questions](/how/questions)</strong><span className="sep"> - </span>Short answers.</li>
 </ul>

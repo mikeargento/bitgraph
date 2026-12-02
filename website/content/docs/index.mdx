@@ -4,17 +4,17 @@ description: "Verifiable randomness on demand, consumed\u00a0exactly\u00a0once.\
 ---
 
 <ul className="pillars-list">
-  <li><strong>[Trusted Origin Token](/how/tot)</strong><span className="sep"> - </span>Made on demand. Spent once.</li>
+  <li><strong>[Trusted Origin Token](/how/tot)</strong><span className="sep"> - </span>Made on demand. Consumed once.</li>
   <li><strong>[Build with a token](/examples)</strong><span className="sep"> - </span>Make a token. Build from it. Bind the result.</li>
-  <li><strong>[How it works](/how)</strong><span className="sep"> - </span>How a token is made, spent and checked.</li>
+  <li><strong>[How it works](/how)</strong><span className="sep"> - </span>How a token is made, consumed and checked.</li>
   <li><strong>[Developers](/integrate)</strong><span className="sep"> - </span>Send a SHA-256. Get a receipt.</li>
 </ul>
 
 ## Create a token on demand that needs no wallet or ledger.
 
-Imagine a token that can be spent on exactly one thing. One token, one use. Tokens like that normally need a ledger, or the same token gets used twice.
+Imagine a token that can be consumed by exactly one thing. One token, one use. Tokens like that normally need a ledger, or the same token gets used twice.
 
-BitGraph removes the ledger by never letting a token sit unused. A **Trusted Origin Token (TOT)** is made inside a trusted execution environment the moment a hash arrives, and it is spent on that hash in the same atomic operation. Nobody ever holds one, so there is nothing to track and nothing to spend twice.
+BitGraph removes the ledger by never letting a token sit unused. A **Trusted Origin Token (TOT)** is made inside a trusted execution environment the moment a hash arrives, and it is consumed by that hash in the same atomic operation. Nobody ever holds one, so there is nothing to track and nothing to consume twice.
 
 A BitGraph is the proof that one TOT was used, exactly once.
 
@@ -28,6 +28,6 @@ See it work: [Build with a token](/examples).
 
 ## Record a file.
 
-A TOT can also be spent on a file that already exists. The file gets its own place in line, right after a value nobody could have predicted, and copies, edits and new versions each get their own. Medical records, AI agent activity, court evidence, photographs, artwork.
+A TOT can also be consumed by a file that already exists. The file gets its own place in line, right after a value nobody could have predicted, and copies, edits and new versions each get their own. Medical records, AI agent activity, court evidence, photographs, artwork.
 
 More: [Record a file](/record). Or drop one on [Make a BitGraph](/demos).

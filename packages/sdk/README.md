@@ -28,7 +28,7 @@ console.log(r.files[0]?.proofPath);           // run-042.log.bitgraph.json: keep
 ```
 
 Each BitGraph is its own bucket. One call makes a fresh Trusted Origin Token (TOT), holding a random number that
-never existed before, at count N, and spends it by binding the file's SHA-256 at count N+1. The proof is attested by AWS Nitro and chained to the previous proof by `prevB64`.
+never existed before, at count N, and consumes it by binding the file's SHA-256 at count N+1. The proof is attested by AWS Nitro and chained to the previous proof by `prevB64`.
 
 `record` takes one path or many (a directory is every regular file under it, hidden entries and symbolic links left
 out):

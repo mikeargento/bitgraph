@@ -42,7 +42,7 @@ JSON file that checks offline, without BitGraph. No blockchain is read or writte
 ┆                            │                             ┆
 ┆                            ▼                             ┆
 ┆      ┌────────────────────────────────────────────┐      ┆
-┆      │        Trusted Origin Token: spent         │      ┆
+┆      │       Trusted Origin Token: consumed       │      ┆
 ┆      │                                            │      ┆
 ┆      │       The digest and the TOT's hash        │      ┆
 ┆      │       Count N+1, the very next count       │      ┆
@@ -55,7 +55,7 @@ JSON file that checks offline, without BitGraph. No blockchain is read or writte
 ┆      ┌────────────────────────────────────────────┐      ┆
 ┆      │             Nitro attestation              │      ┆
 ┆      │           Covers the SHA-256 of            │      ┆
-┆      │          the spend's signed body           │      ┆
+┆      │      the consuming record's signed body    │      ┆
 ┆      └────────────────────────────────────────────┘      ┆
 ┆                                                          ┆
 ┆        If any step fails, nothing is released and        ┆
@@ -74,8 +74,8 @@ JSON file that checks offline, without BitGraph. No blockchain is read or writte
 │        Math proves        │  │     Attestation proves    │
 │                           │  │                           │
 │  The TOT was made first:  │  │   The measured code made  │
-│    the spend holds its    │  │   the TOT, blind to the   │
-│            hash           │  │           digest          │
+│   the consuming record    │  │   the TOT, blind to the   │
+│       holds its hash      │  │           digest          │
 └───────────────────────────┘  └───────────────────────────┘
 ```
 

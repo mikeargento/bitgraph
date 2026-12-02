@@ -21,7 +21,7 @@ export function MechanismFigure() {
   return (
     <figure
       className="mf3 not-prose"
-      aria-label="The SHA-256 of any data goes into a measured AWS Nitro enclave, one request at a time. First a Trusted Origin Token (TOT) is made and signed: a fresh random number from the hardware, count N, the epoch and the key, and no digest. Then the TOT is spent at count N+1, the very next count: a second signed record holds the digest, the TOT's hash and the hash of the previous receipt. A Nitro attestation covers the SHA-256 of that second record's signed body. If any step fails, nothing is released and the counter does not move; otherwise it moves by exactly two. The result is an attested proof anyone can check offline. The math shows the TOT was made first, because the record that spends it holds its hash; the attestation shows the measured code made the TOT, blind to the digest."
+      aria-label="The SHA-256 of any data goes into a measured AWS Nitro enclave, one request at a time. First a Trusted Origin Token (TOT) is made and signed: a fresh random number from the hardware, count N, the epoch and the key, and no digest. Then the TOT is consumed at count N+1, the very next count: a second signed record holds the digest, the TOT's hash and the hash of the previous receipt. A Nitro attestation covers the SHA-256 of that second record's signed body. If any step fails, nothing is released and the counter does not move; otherwise it moves by exactly two. The result is an attested proof anyone can check offline. The math shows the TOT was made first, because the record that consumes it holds its hash; the attestation shows the measured code made the TOT, blind to the digest."
     >
       <div className="mf3-top">
         <Box tone="plain" title="SHA-256 of any data" lines={["The file stays with you"]} />
@@ -36,10 +36,10 @@ export function MechanismFigure() {
         <div className="mf3-drop" aria-hidden="true" />
         <Box tone="green" title="Trusted Origin Token: made" lines={["Random number from the hardware", "Count N, epoch, key", "No digest"]} sig="Signature 1" />
         <div className="mf3-across" aria-hidden="true" />
-        <Box tone="purple" title="Trusted Origin Token: spent" lines={["Digest and the TOT’s hash", "Count N+1, the very next count", "Hash of the previous receipt"]} sig="Signature 2" />
+        <Box tone="purple" title="Trusted Origin Token: consumed" lines={["Digest and the TOT’s hash", "Count N+1, the very next count", "Hash of the previous receipt"]} sig="Signature 2" />
         <div className="mf3-down-right" aria-hidden="true" />
         <div className="mf3-wide">
-          <Box tone="plain" title="Nitro attestation" lines={["Covers the SHA-256 of the spend’s signed body"]} />
+          <Box tone="plain" title="Nitro attestation" lines={["Covers the SHA-256 of the consuming record’s signed body"]} />
         </div>
         <div className="mf3-note">
           If any step fails, nothing is released and the counter does not move. Otherwise it moves by exactly&nbsp;two.
@@ -52,7 +52,7 @@ export function MechanismFigure() {
       </div>
 
       <div className="mf3-proves">
-        <Box tone="green" title="Math proves" lines={["The TOT was made first: the spend holds its hash"]} />
+        <Box tone="green" title="Math proves" lines={["The TOT was made first: the consuming record holds its hash"]} />
         <Box tone="purple" title="Attestation proves" lines={["The measured code made the TOT, blind to the digest"]} />
       </div>
     </figure>

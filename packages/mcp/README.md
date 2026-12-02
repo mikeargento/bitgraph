@@ -5,7 +5,7 @@ BitGraph, check whether bytes are on record, and fetch a proof. The same server 
 for clients that connect by URL; this package runs it locally, reading files on your machine.
 
 A BitGraph is one atomic action inside a hardware enclave (AWS Nitro). The file's SHA-256 arrives; the enclave makes a
-fresh Trusted Origin Token (TOT), holding a random number that never existed before, at one count, spends it by
+fresh Trusted Origin Token (TOT), holding a random number that never existed before, at one count, consumes it by
 binding the digest at the very next count, and signs both together, chained to the previous proof. Files are hashed on your machine and never uploaded or changed: only the
 SHA-256 leaves. The proof is saved beside the file and verifies offline, without BitGraph.
 

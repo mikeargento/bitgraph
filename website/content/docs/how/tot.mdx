@@ -1,9 +1,9 @@
 ---
 title: "Trusted Origin Token (TOT)"
-description: "Made on demand. Spent once."
+description: "Made on demand. Consumed once."
 ---
 
-A Trusted Origin Token (TOT) is a token that is spent on exactly one thing: a computation’s result, a file, anything with a SHA-256. It is made on demand, inside a trusted execution environment, the moment that hash arrives, and it is spent on it in the same atomic operation.
+A Trusted Origin Token (TOT) is a token consumed by exactly one thing: a computation’s result, a file, anything with a SHA-256. It is made on demand, inside a trusted execution environment, the moment that hash arrives, and it is consumed by it in the same atomic operation.
 
 A BitGraph is the proof that one TOT was used, exactly once.
 
@@ -17,43 +17,43 @@ The token itself is a small signed record that takes one count. The receipt is t
 | **A key** | The enclave’s public key for that epoch. The matching private key signs the TOT. |
 | **Never** | The file’s hash, or anything else from the request. |
 
-The random number is drawn with no input from the request, so a file cannot influence the TOT that will be spent on it.
+The random number is drawn with no input from the request, so a file cannot influence the TOT it will consume.
 
 In a receipt, the TOT is the one record named `slotAllocation`. It carries those four things together, along with a format version, the name of the line and the enclave’s signature over all of it.
 
-## Made, then spent.
+## Made, then consumed.
 
-Each BitGraph takes two counts, one right after the other. The first is the TOT. The second is the record that spends it on the hash that arrived. The same private key signs both.
+Each BitGraph takes two counts, one right after the other. The first is the TOT. The second is the record that consumes it, binding the hash that arrived. The same private key signs both.
 
 1.  **A hash arrives.** The enclave checks that it has the form of a SHA-256 digest: 32 bytes, nothing more.
 2.  **The TOT is made.** The hardware draws the random number, with no input from the request. The enclave gives it the next count and signs it.
-3.  **The TOT is spent.** A second record, at the very next count, holds the file’s hash and the hash of the TOT. The same key signs it.
-4.  **The receipt is released.** The hardware attests to the record that spends the TOT, and the counter moves by exactly two.
+3.  **The TOT is consumed.** A second record, at the very next count, holds the file’s hash and the hash of the TOT. The same key signs it.
+4.  **The receipt is released.** The hardware attests to the record that consumes the TOT, and the counter moves by exactly two.
 
 If any step fails, nothing is released, the counter does not move, and the random number never leaves the enclave. Step by step, with the figure: [The mechanism](/how/mechanism).
 
 ## Why it needs no wallet or ledger.
 
-A token that allows one thing to happen normally needs a ledger. Something has to track which tokens exist, who holds them and which are spent, or the same token gets used twice.
+A token that allows one thing to happen normally needs a ledger. Something has to track which tokens exist, who holds them and which are used up, or the same token gets used twice.
 
-A TOT is never held. There is no moment when one exists outside the enclave and has not been spent, so there are no unused tokens, holders or balances to track.
+A TOT is never held. There is no moment when one exists outside the enclave and has not been consumed, so there are no unused tokens, holders or balances to track.
 
 | A token, normally | A TOT |
 |---|---|
 | Made ahead of time | Made on demand, when a file’s hash arrives |
 | Held in a wallet | Held by nobody |
-| Tracked on a ledger, so it can’t be spent twice | Spent in the step that makes it |
+| Tracked on a ledger, so it can’t be used twice | Consumed in the step that makes it |
 | Can be passed to someone else | Bound to one hash. It can’t be passed on or pointed at another |
 
 Take a token on Ethereum. It is an entry in a contract’s records on a shared ledger. It can sit unused in a wallet, so the ledger has to track who holds it, and moving it takes a transaction that costs a fee.
 
-A TOT has no balance, no wallet and no transaction of its own. The enclave makes it and spends it on the arriving hash in one step, and the receipt is the only thing that leaves. Nothing is left to transfer or to spend twice, so nothing needs a ledger.
+A TOT has no balance, no wallet and no transaction of its own. The enclave makes it and consumes it by binding the arriving hash, in one step, and the receipt is the only thing that leaves. Nothing is left to transfer or to consume twice, so nothing needs a ledger.
 
 ## What keeps it single-use.
 
-- **It can’t be spent twice.** The enclave’s measured code makes and spends each TOT in one atomic operation, then moves the counter past both records. Within its epoch the counter can’t go back to those counts.
+- **It can’t be consumed twice.** The enclave’s measured code makes and consumes each TOT in one atomic operation, then moves the counter past both records. Within its epoch the counter can’t go back to those counts.
 - **It can’t be made ahead of time.** The random number is drawn after the hash arrives, and it can’t be predicted.
-- **It can’t be moved to another file.** The record that spends a TOT holds the TOT’s hash and is signed by the same key. Change the file’s hash and the signature no longer checks.
+- **It can’t be moved to another file.** The record that consumes a TOT holds the TOT’s hash and is signed by the same key. Change the file’s hash and the signature no longer checks.
 - **The file can’t steer it.** A TOT has no place to put the file’s hash, and the hardware’s random number takes nothing from the request.
 
 Each epoch has its own key and starts its count from zero. Epochs are told apart by their keys, so they need no link to each other. More on counts and epochs: [The sequence](/how/sequence).
@@ -64,13 +64,13 @@ The origin is the origin of the position: the place in line where a record begin
 
 The position is new even if the file is old. An old file can be bound today, and it gets a new position.
 
-Neither a TOT nor the BitGraph that spends it says who made a file, whether its contents are true, or how old it is. The BitGraph shows one thing: this hash was bound at the count right after this TOT, inside this enclave.
+Neither a TOT nor the BitGraph that consumes it says who made a file, whether its contents are true, or how old it is. The BitGraph shows one thing: this hash was bound at the count right after this TOT, inside this enclave.
 
-“Trusted” is about what made the token and how. An AWS Nitro enclave running a published build with pinned build steps makes and spends it, and the hardware’s attestation names that build. What that rests on: [Trust and threats](/how/trust).
+“Trusted” is about what made the token and how. An AWS Nitro enclave running a published build with pinned build steps makes and consumes it, and the hardware’s attestation names that build. What that rests on: [Trust and threats](/how/trust).
 
-## After it is spent.
+## After it is consumed.
 
-Once a TOT is spent, its random number is in the receipt for anyone to read. Nobody could have known that number before the enclave drew it, so a file that contains it was put together after that BitGraph.
+Once a TOT is consumed, its random number is in the receipt for anyone to read. Nobody could have known that number before the enclave drew it, so a file that contains it was put together after that BitGraph.
 
 This is how two BitGraphs bracket work between them. The first supplies the random number. The work is made from that number. The second binds the result. That sets an order for the result, not an age for everything inside it: old material can go into new work. The [demos](/examples) run this way. Three working examples: [Build with a token](/examples).
 
@@ -78,11 +78,11 @@ This is how two BitGraphs bracket work between them. The first supplies the rand
 
 Anyone who holds a receipt can check its TOT offline, without BitGraph:
 
-1.  Both signatures check: the TOT’s, and that of the record that spends it.
-2.  The record that spends it holds the TOT’s hash.
+1.  Both signatures check: the TOT’s, and that of the record that consumes it.
+2.  The record that consumes it holds the TOT’s hash.
 3.  Both records carry the same random number, key and epoch.
-4.  The spend’s count is the TOT’s count plus one.
+4.  The consuming record’s count is the TOT’s count plus one.
 5.  The hardware’s attestation is genuine: it chains to AWS’s published root.
-6.  The attestation names the published build, and it covers the record that spends the TOT. That record holds the TOT’s hash, so the TOT is covered too.
+6.  The attestation names the published build, and it covers the record that consumes the TOT. That record holds the TOT’s hash, so the TOT is covered too.
 
 Every field, and the full check: [The receipt and checking it](/how/proof).

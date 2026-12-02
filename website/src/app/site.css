@@ -93,7 +93,7 @@
 @media (hover: hover) { .app-page .code-copy:hover { color: var(--ink); } }
 
 /* ── The mechanism figure (components/mechanism-figure.tsx) ──
-   Square boxes, a dashed enclave, the TOT made in green and the TOT spent in the link blue. The digest's line comes down from
+   Square boxes, a dashed enclave, the TOT made in green and the TOT consumed in the link blue. The digest's line comes down from
    the top box and runs into the commit; it is drawn in a row that shares the enclave's columns, so its turn lands on
    the commit's center at any width. On phones everything stacks and the arrows run straight down. */
 .mf3 {
