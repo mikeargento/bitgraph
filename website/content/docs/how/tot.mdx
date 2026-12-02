@@ -3,7 +3,7 @@ title: "Trusted Origin Token (TOT)"
 description: "Made on demand. Spent once."
 ---
 
-A Trusted Origin Token (TOT) is a token that allows one record to be made. It is made on demand, inside a trusted execution environment, at the moment a file’s hash arrives, and it is spent on that hash in the same atomic operation.
+A Trusted Origin Token (TOT) is a token that is spent on exactly one thing: a computation’s result, a file, anything with a SHA-256. It is made on demand, inside a trusted execution environment, the moment that hash arrives, and it is spent on it in the same atomic operation.
 
 A BitGraph is the proof that one TOT was used, exactly once.
 
@@ -72,7 +72,7 @@ Neither a TOT nor the BitGraph that spends it says who made a file, whether its 
 
 Once a TOT is spent, its random number is in the receipt for anyone to read. Nobody could have known that number before the enclave drew it, so a file that contains it was put together after that BitGraph.
 
-This is how two BitGraphs bracket work between them. The first supplies the random number. The work is made from that number. The second binds the result. That sets an order for the result, not an age for everything inside it: old material can go into new work. The [demos](/examples) run this way.
+This is how two BitGraphs bracket work between them. The first supplies the random number. The work is made from that number. The second binds the result. That sets an order for the result, not an age for everything inside it: old material can go into new work. The [demos](/examples) run this way. Three working examples: [Build with a token](/examples).
 
 ## Checking one.
 

@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
  *  How it works; an old link opens it. */
 const OLD: Record<string, string> = {
   "t-intro": "/how", "t-mech": "/how/mechanism", "t-proves": "/how/establishes", "t-atomic": "/how/mechanism",
-  "t-seq": "/how/sequence", "t-attest": "/how/trust", "t-time": "/how/time", "t-publish": "/how/time",
+  "t-seq": "/how/sequence", "t-attest": "/how/trust", "t-time": "/how/sequence", "t-publish": "/how/sequence",
   "t-trees": "/how/collections", "t-redact": "/how/collections", "t-format": "/how/proof",
   "t-verify": "/how/proof", "t-threat": "/how/trust", "t-trust": "/how/trust", "t-compare": "/how/comparison",
 };

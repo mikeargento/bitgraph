@@ -3,9 +3,18 @@ title: "Developers"
 description: "Send a SHA-256. Get a receipt."
 ---
 
-Your system hashes a file or record locally, sends its SHA-256 digest, and stores the returned receipt alongside the original. Only the digest is sent to BitGraph. The receipt can be verified offline with the open-source verifier.
+Every BitGraph spends one Trusted Origin Token (TOT) on one SHA-256. Spend it on a result you built from an earlier token, or on a file or record you already have. Only the digest is sent to BitGraph, and the receipt is independently checkable, offline, with the open-source verifier. Everything below works through the HTTP API, the SDK or MCP.
 
-Record a single item or a collection through the HTTP API, SDK or MCP.
+## Build from a token.
+
+1.  **Make A.** Bind the SHA-256 of a short request: what you are about to build. Keep A’s receipt.
+2.  **Build from A’s random number.** Read `commit.nonceB64` from A’s receipt and use it as the seed or input of your computation, by a rule anyone can run again.
+3.  **Make B.** Bind the SHA-256 of the result, with A’s receipt hash written inside it.
+4.  **Check.** Anyone holding both receipts and the result can run the rule again from A’s random number, and see that B came after A.
+
+Nobody could have prepared the result before A existed. The [Sealed exam](/exam) is built exactly this way.
+
+## Record what you have.
 
 1.  **Hash** the asset, credential, log entry or release you already have.
 2.  **Record** the digest. Several digests return one receipt each; a collection returns one receipt that every item verifies against.
@@ -91,7 +100,7 @@ The local server hashes files where they are and saves each receipt beside its f
 
 Tools: `bitgraph_record`, `bitgraph_check`, `bitgraph_get_proof`. Clients that connect by URL use `https://bitgraph.ing/mcp`, which binds digests (`bitgraph_bind`) and looks them up.
 
-## Your users can verify receipts independently, offline.
+## Your users can check receipts independently, offline.
 
 The verifier is its own MIT package. In your code:
 

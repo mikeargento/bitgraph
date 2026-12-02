@@ -4,40 +4,30 @@ description: "BitGraph instantly makes any digital file a one-of-a-kind record."
 ---
 
 <ul className="pillars-list">
-  <li><strong>[Make a BitGraph](/demos)</strong><span className="sep"> - </span>Drop a file. Only its SHA-256 is sent.</li>
-  <li><strong>[See the demos](/examples)</strong><span className="sep"> - </span>Working examples, each using real BitGraphs.</li>
-  <li><strong>[How it works](/how)</strong><span className="sep"> - </span>How a BitGraph is made and checked.</li>
-  <li><strong>[Receipts](/records)</strong><span className="sep"> - </span>Every BitGraph, in order, newest first.</li>
+  <li><strong>[Trusted Origin Token](/how/tot)</strong><span className="sep"> - </span>Made on demand. Spent once.</li>
+  <li><strong>[Build with a token](/examples)</strong><span className="sep"> - </span>Make a token. Build from it. Bind the result.</li>
+  <li><strong>[How it works](/how)</strong><span className="sep"> - </span>How a token is made, spent and checked.</li>
+  <li><strong>[Developers](/integrate)</strong><span className="sep"> - </span>Send a SHA-256. Get a receipt.</li>
 </ul>
 
 ## Create a token on demand that needs no wallet or ledger.
 
-Imagine a token that allows one record to be made. One token, one record. Tokens like that normally need a ledger, or the same token gets used twice.
+Imagine a token that can be spent on exactly one thing. One token, one use. Tokens like that normally need a ledger, or the same token gets used twice.
 
-BitGraph removes the ledger by never letting a token sit unused. A **Trusted Origin Token (TOT)** is made inside a trusted execution environment at the moment a file’s hash arrives, and it is spent in the same atomic operation. Nobody ever holds one, so there is nothing to track and nothing to spend twice.
+BitGraph removes the ledger by never letting a token sit unused. A **Trusted Origin Token (TOT)** is made inside a trusted execution environment the moment a hash arrives, and it is spent on that hash in the same atomic operation. Nobody ever holds one, so there is nothing to track and nothing to spend twice.
 
 A BitGraph is the proof that one TOT was used, exactly once.
 
 More: [Trusted Origin Token (TOT)](/how/tot).
 
-## Automate records with confidence.
+## Build with a token.
 
-Software now writes notes, logs, and orders faster than anyone can review them, and every one can carry a valid signature. A signature doesn’t show that a record wasn’t written after the fact. BitGraph gives each record a unique, verifiable position that no one can backdate.
+A TOT’s random number did not exist until the enclave drew it. Build something from it, such as an exam paper, a picture or a question for an AI, then make a BitGraph of the result. Nobody could have prepared that result in advance, and the two receipts show the order: the token first, the result after.
 
-Medical records, clinical trials, AI agent activity, financial transactions, court evidence, chain of custody.
+See it work: [Build with a token](/examples).
 
-## For creative work.
+## Records.
 
-Each file gets its own place in line, after a value nobody could have predicted. Copies, edits and new versions each get their own.
+A TOT can also be spent on a file that already exists. The file gets its own place in line, right after a value nobody could have predicted, and copies, edits and new versions each get their own. Medical records, AI agent activity, court evidence, photographs, artwork.
 
-Photographs, music and audio, artwork, AI-generated images and video.
-
-Each in more detail: [Use cases](/use-cases).
-
-## Supports all three pillars of security.
-
-<ul className="pillars-list">
-  <li><strong>Confidentiality</strong><span className="sep"> - </span>The content is never sent. Only its hash is.</li>
-  <li><strong>Integrity</strong><span className="sep"> - </span>Every record gets a cryptographically unique proof that it is unchanged and in order.</li>
-  <li><strong>Availability</strong><span className="sep"> - </span>Anyone can check a receipt offline, whether or not BitGraph is still running.</li>
-</ul>
+Drop a file on [Make a BitGraph](/demos), or see the [use cases](/use-cases).

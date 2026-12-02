@@ -1,14 +1,11 @@
 {
   "title": "How it works",
   "pages": [
-    "tot",
     "mechanism",
-    "establishes",
-    "sequence",
-    "time",
-    "collections",
     "proof",
+    "establishes",
     "trust",
+    "sequence",
     "comparison",
     "questions"
   ]

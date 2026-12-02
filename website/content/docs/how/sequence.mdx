@@ -1,10 +1,36 @@
 ---
-title: "The sequence"
-description: "Counted, chained, gaps visible."
+title: "Sequence and time"
+description: "Counted, chained, with the hardware’s time."
 ---
 
 Every receipt after an epoch’s first carries `prevB64`, the SHA-256 of the whole previous receipt. Within an epoch the counts climb by two per BitGraph, Trusted Origin Token (TOT) then content. Given a run of receipts, the verifier checks that each is atomic, that counts are consecutive and that each links to the one before; a missing receipt shows as a gap (`verifyStretch`). Anything bound between BitGraph A and BitGraph B was bound after A and before B (`verifyBetween`).
 
 ### Epochs
 
-The enclave’s key and counter live only in its memory, so each start is a new epoch: a new key, a counter from zero, and an `epochId` signed into every receipt. No key carries over from one epoch to the next. Epochs are told apart by their keys, so they need no link to each other. On bitgraph.ing an epoch runs for one UTC day and ends with a closing BitGraph inside its own line.
+The enclave’s key and counter live only in its memory, so each start is a new epoch: a new key, a counter from zero, and an `epochId` signed into every receipt. No key carries over from one epoch to the next. Epochs are told apart by their keys, so they need no link to each other. On bitgraph.ing an epoch runs for one UTC day and ends with a closing BitGraph inside its own line. Across epochs, the time in each receipt, signed by AWS, is the evidence of order.
+
+## Time
+
+A BitGraph establishes a position in an enclave’s sequence. A trust layer is anything that says more about that position: when it happened, who stood behind it, that the public saw it. The rule for every layer is the same. It must be cryptographically bound to the position, in one direction or both: the layer’s own record bound inside the BitGraph (so the BitGraph came after it), or the BitGraph’s hash carried inside the layer (so the BitGraph existed by it). A layer placed beside a BitGraph, with neither bond, says nothing about it.
+
+The enclave adds no clock of its own. The time in a receipt is the attestation’s own time, set and signed by the AWS Nitro Secure Module: the first layer, from the hardware itself. A timestamp authority, a certificate, a transparency log or a Content Credential can be bound the same way, by whoever already issues it.
+
+Inside an epoch the order needs nothing outside the enclave. Each BitGraph comes after the one before it, by construction, and the time in each receipt is the hardware’s. An epoch is one run, from its first BitGraph to its last:
+
+-   **When an epoch opens.** The enclave starts with a new key and a counter at zero, and signs the new epoch’s id into every receipt it makes.
+-   **Every file in between.** Each file is one atomic step on the next two counts: a fresh Trusted Origin Token (TOT) at count N, the file’s SHA-256 at count N+1, attested by AWS Nitro with AWS’s signed time and linked to the receipt before it. Nothing leaves the enclave but the receipt.
+-   **When an epoch closes.** At the end of the UTC day the enclave makes a closing BitGraph in its own line, binding a short note naming the epoch. Nothing is bound after it, and its receipt names the hash of the one before, so the whole sequence ends there.
+
+Anyone who wants an outside anchor can add their own: an RFC 3161 timestamp authority or a transparency log.
+
+### Your file stays with you.
+
+Only the file’s 32-byte SHA-256 reaches the enclave, and only the receipt leaves it.
+
+### Time from the hardware.
+
+The time on a receipt is the attestation’s own time, signed by AWS for that exact receipt.
+
+### Independently checkable.
+
+Check the hardware attestation, signatures and counted sequence offline, with no service and no network.

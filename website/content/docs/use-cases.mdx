@@ -1,13 +1,19 @@
 ---
 title: "Use cases"
-description: "Different products. One order underneath."
+description: "Build with a token, or record what you have."
 ---
 
-BitGraph does not replace a provenance product; it sits under one. Whatever your system already produces, an asset, a credential, a log entry, a release, its SHA-256 is bound by the enclave and the receipt travels with it.
+Every BitGraph spends one Trusted Origin Token (TOT) on one SHA-256. The first cases below build something from a token; the rest spend a token on something that already exists, under the product that made it.
 
-Each case below is laid out the same way: what exists today, what BitGraph adds, what is bound, and what you get back. Two of them run on this site today.
+Each case is laid out the same way: what exists today, what BitGraph adds, what is bound, and what you get back. Three of them run on this site today.
 
 Patterns, not partnerships: no company named or implied here uses BitGraph.
+
+**Built with a token**
+
+- [AI answers](#ai-answers): questions nobody could have seen before the token.
+- [Generated media](#generated-media): a picture drawn from a token.
+- [Benchmarks and exams](#benchmarks-and-exams): questions a model could not have trained on.
 
 **Records and automation**
 
@@ -21,6 +27,47 @@ Patterns, not partnerships: no company named or implied here uses BitGraph.
 - [Content Credentials (C2PA)](#content-credentials-c2pa): a signed history, plus a recording.
 - [Capture devices](#capture-devices): where a capture stands in order.
 - [Watermarks and fingerprint search](#watermarks-and-fingerprint-search): a copy finds the original’s record.
+
+## Built with a token
+
+### AI answers
+
+<p className="uc-lead">Questions nobody could have seen before the token existed.</p>
+
+| | |
+|---|---|
+| **Today** | An AI answer is text that anyone could have written, prepared or edited at any time. |
+| **BitGraph adds** | BitGraph A’s TOT makes the questions, so they could not have existed before A. The answers are bound as BitGraph B, after A in the same sequence. |
+| **What is bound** | The request (A), then the questions and answers (B). |
+| **What you get back** | Two receipts and a record that checks offline: questions made from A, answers bound at B. |
+
+Running now: [Ask AI](/jev).
+
+### Generated media
+
+<p className="uc-lead">A picture that could not have been drawn before its token.</p>
+
+| | |
+|---|---|
+| **Today** | A generated image or video carries nothing that shows it was made fresh. Content Credentials can say who signed it. |
+| **BitGraph adds** | Code draws the picture from A’s TOT, by a rule anyone can run again, and B binds the picture. It could not have been drawn before A existed. |
+| **What is bound** | The request (A), then the finished file (B). |
+| **What you get back** | Two receipts, and a rule anyone can re-run to draw the same picture from A’s random number. |
+
+Running now: [Generate image](/generate).
+
+### Benchmarks and exams
+
+<p className="uc-lead">Questions a model could not have trained on.</p>
+
+| | |
+|---|---|
+| **Today** | A benchmark’s questions are fixed in advance, so they can leak into training data. |
+| **BitGraph adds** | The questions are made from A’s TOT, so no training set frozen before A can contain them. The model’s answers are bound as B. |
+| **What is bound** | A request naming a public question bank (A), then the answer sheet (B). |
+| **What you get back** | A sitting anyone can check offline: the questions, the answers, the score and both receipts. |
+
+Running now: [Sealed exam](/exam).
 
 ## Records and automation
 
@@ -103,7 +150,7 @@ Running now: [a ChatGPT image recorded as is, its OpenAI-signed credential read 
 | | |
 |---|---|
 | **Today** | A watermark, or a perceptual search, leads from a copy back to an identity or a database entry: whatever the database says today. |
-| **BitGraph adds** | The entry becomes a verifiable recording: the original's exact bytes and a perceptual fingerprint, bound together in the original's BitGraph. A match, by watermark or by looks, says a copy resembles the original; the original's bytes are what prove it. |
+| **BitGraph adds** | The entry becomes a checkable recording: the original's exact bytes and a perceptual fingerprint, bound together in the original's BitGraph. A match, by watermark or by looks, says a copy resembles the original; the original's bytes are what prove it. |
 | **What is bound** | The original's SHA-256 and a fingerprint record, in one tree. A watermark can carry a pointer to that BitGraph; the fingerprint lets a copy find it with no watermark at all. |
 | **What you get back** | The original's receipt, reached from any copy that still looks like it. |
 
