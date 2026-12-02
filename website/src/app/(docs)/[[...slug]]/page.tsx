@@ -29,15 +29,8 @@ export default async function Page({ params }: { params: Promise<{ slug?: string
           <span key={i}>{i > 0 && <> <br className="md:hidden" /></>}{part}</span>
         ))}
       </DocsTitle>
-      {/* Home's sentence breaks before "a one-of-a-kind record." on phones, and that phrase never splits. */}
-      <DocsDescription className="whitespace-pre-line">
-        {!slug?.length && page.data.description?.includes(" a one-of-a-kind record.")
-          ? <>
-              {page.data.description.split(" a one-of-a-kind record.")[0]} <br className="md:hidden" />
-              <span className="whitespace-nowrap">a one-of-a-kind record.</span>
-            </>
-          : page.data.description}
-      </DocsDescription>
+      {/* A line break in a description (Home's has one) starts a new line. */}
+      <DocsDescription className="whitespace-pre-line">{page.data.description}</DocsDescription>
       <DocsBody>
         <MDX components={getMDXComponents()} />
       </DocsBody>
@@ -54,6 +47,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug?: st
   const { slug } = await params;
   const page = source.getPage(slug);
   if (!page) return { title: "Not found", robots: { index: false } };
-  if (!slug?.length) return { title: { absolute: "BitGraph" }, description: `${page.data.title} ${page.data.description}` }; // search results show the headline too
+  if (!slug?.length) return { title: { absolute: "BitGraph" }, description: `${page.data.title}. ${(page.data.description ?? "").replace(/\n/g, " ")}` }; // search results show the headline too
   return { title: page.data.title, description: page.data.description };
 }

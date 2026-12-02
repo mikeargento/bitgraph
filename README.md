@@ -4,9 +4,10 @@
 [![npm @mikeargento/bitgraph-verify](https://img.shields.io/npm/v/@mikeargento/bitgraph-verify?label=%40mikeargento%2Fbitgraph-verify&color=cb3837)](https://www.npmjs.com/package/@mikeargento/bitgraph-verify)
 [![Website](https://img.shields.io/badge/bitgraph.ing-live-0065A4)](https://bitgraph.ing)
 
-## Non-Fungible Records. No blockchain required.
+## Trusted Origin Tokens
 
-BitGraph instantly makes any digital file a one-of-a-kind record.
+Verifiable randomness on demand, consumed exactly once.
+For one-of-a-kind records and provable computing. No blockchain required.
 
 Each BitGraph is a place in line, so anyone can see which record came first. The file is never uploaded:
 only its SHA-256 is sent, and only that hash is ever public. Inside a measured AWS Nitro enclave, one atomic action

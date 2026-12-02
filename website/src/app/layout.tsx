@@ -21,7 +21,7 @@ export const viewport: Viewport = {
 };
 
 const SITE_DESCRIPTION =
-  "BitGraph instantly makes any digital file a one-of-a-kind record. No blockchain required.";
+  "Trusted Origin Tokens: verifiable randomness on demand, consumed exactly once. For one-of-a-kind records and provable computing. No blockchain required.";
 
 export const metadata: Metadata = {
   title: {
