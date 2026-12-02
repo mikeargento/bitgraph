@@ -38,8 +38,8 @@ import { buildJsonReport, buildMarkdownReport, computeExitFlags, runAudit, FLOOR
 import type { AuditResult, TemporalSegment } from "@mikeargento/bitgraph-audit";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const FIX = join(here, "../../../../src/__tests__/fuse3-fixtures");
-const CLI = join(here, "../../dist/cli.js");
+const FIX = join(here, "../../../../../src/__tests__/fuse3-fixtures");
+const CLI = join(here, "../../../dist/cli.js");
 const HEADER = readFileSync(join(FIX, "floor-base-52271417.rlp.hex"), "utf8").trim();
 const BLOCK = 52271417;
 const BLOCK_HASH = "0x71d926aeae9847fcc15fad2d4de8871923f56862d42db7a7463e95a838f8f9b0";

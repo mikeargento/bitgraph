@@ -147,7 +147,7 @@ describe("the genesis note and write", () => {
   });
 
   test("the full check runs the verifier over the receipt: a real v13 receipt verifies, though it binds no note", async () => {
-    const real = JSON.parse(readFileSync(new URL("../../../verify/src/__tests__/fixtures/v13/proof-4.json", import.meta.url), "utf8")) as Record<string, unknown>;
+    const real = JSON.parse(readFileSync(new URL("../../../../verify/src/__tests__/fixtures/v13/proof-4.json", import.meta.url), "utf8")) as Record<string, unknown>;
     delete real["proofHash"];
     const note = genesisNoteText({ chainId: 8453, prevLinkHex: ZERO, closes: null, after: after(7) });
     const g = await verifyGenesis(encodeGenesisCalldata(real, note));

@@ -35,7 +35,8 @@
     "prepack": "rm -rf dist && tsc",
     "typecheck": "tsc --noEmit",
     "test": "tsc && node --test src/__tests__/*.test.ts",
-    "bench": "node scripts/bench-audit.mjs"
+    "bench": "node scripts/bench-audit.mjs",
+    "test:archive": "tsc && node --test src/__tests__/archive/*.test.ts"
   },
   "engines": {
     "node": ">=20"

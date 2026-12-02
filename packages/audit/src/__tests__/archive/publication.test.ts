@@ -13,7 +13,7 @@ import {
   encodeHourCalldata, decodeHourCalldata, hourLink, hourTree, floorNoteText, parseFloorNote, floorNoteDigestB64,
   publishedChainHash, checkPublication, checkHourChain, PUBLICATION_METADATA_KEY, HOUR_RECORD_FORMAT,
   type HourWrite, type PublicationBlock, type WriteEvidence, type HourRecord,
-} from "../publication.ts";
+} from "../../publication.ts";
 
 const EPOCH = bytesToB64(new Uint8Array(32).fill(7));
 const OTHER_EPOCH = bytesToB64(new Uint8Array(32).fill(9));

@@ -17,8 +17,8 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { identifyAnchors } from "../anchors.ts";
-import type { IngestResult, ObservedProof } from "../types.ts";
+import { identifyAnchors } from "../../anchors.ts";
+import type { IngestResult, ObservedProof } from "../../types.ts";
 
 const BLOCK = 25928913;
 const HASH = "0x0ce4f044093cdd272ce4d7f47903a2f77e9195c4a5267a3eb7200e3a7d9ba7fa";

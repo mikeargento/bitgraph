@@ -29,8 +29,8 @@ import {
 } from "@mikeargento/bitgraph-verify";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const FIX = join(here, "../../../../src/__tests__/fuse3-fixtures");
-const CLI = join(here, "../../dist/cli.js");
+const FIX = join(here, "../../../../../src/__tests__/fuse3-fixtures");
+const CLI = join(here, "../../../dist/cli.js");
 const HEADER = readFileSync(join(FIX, "floor-base-52271417.rlp.hex"), "utf8").trim();
 const b64 = (u: Uint8Array): string => Buffer.from(u).toString("base64");
 const utf8 = (s: string): Uint8Array => new TextEncoder().encode(s);
