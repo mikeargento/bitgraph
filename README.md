@@ -10,12 +10,12 @@ A Trusted Origin Token is a random number that cannot be predicted, made on dema
 once by exactly one thing: a file, an AI answer, an image, an instruction. Anyone can check the receipt. Whatever a
 program builds from a token could not have existed before it. No blockchain required.
 
-Each BitGraph is a place in line, so anyone can see which record came first. The file is never uploaded:
-only its SHA-256 is sent, and only that hash is ever public. Inside a measured AWS Nitro enclave, one atomic action
-binds the hash at a counted position, right after a fresh Trusted Origin Token (TOT), signed and attested. The receipt is a small
-JSON file that checks offline, without BitGraph. No blockchain is read or written.
+Single-use tokens normally need a ledger, or the same token gets used twice. A Trusted Origin Token (TOT) never sits
+unused: inside a measured AWS Nitro enclave it is made the moment a SHA-256 arrives and consumed in the same atomic
+operation, signed and attested. Nobody ever holds one, so there is nothing to track, trade or store. A BitGraph is the
+receipt: a small JSON file that checks offline, without BitGraph. The file is never uploaded; only its hash is sent.
 
-[Make a BitGraph](https://bitgraph.ing/demos) · [Receipts](https://bitgraph.ing/records) · [Demos](https://bitgraph.ing/examples) · [Technology](https://bitgraph.ing/technology) · [Developers](https://bitgraph.ing/integrate) · [Licensing](https://bitgraph.ing/licensing)
+[Trusted Origin Token](https://bitgraph.ing/how/tot) · [Build with a token](https://bitgraph.ing/examples) · [Make a BitGraph](https://bitgraph.ing/demos) · [How it works](https://bitgraph.ing/how) · [Use cases](https://bitgraph.ing/use-cases) · [Receipts](https://bitgraph.ing/records) · [Developers](https://bitgraph.ing/integrate) · [Licensing](https://bitgraph.ing/licensing)
 
 ## The mechanism
 
@@ -93,8 +93,8 @@ exactly two. If any step fails, nothing is released, the counter does not move, 
 1. **Position.** These exact bytes were bound at count N+1 of one enclave's sequence, immediately after a fresh TOT
    at count N. Nothing was counted between them, no count is given out twice, and each receipt carries the hash of the one
    before it, so gaps show.
-2. **The program.** The binding was done by a specific enclave build whose measurement (PCR0) is published and
-   reproducible, as AWS Nitro hardware attests in a document signed for that exact receipt.
+2. **The program.** The binding was done by a specific enclave build whose measurement (PCR0) is published, with its
+   build steps pinned, as AWS Nitro hardware attests in a document signed for that exact receipt.
 3. **Time, as evidence.** The attestation carries a time signed by AWS, the same root the receipt already rests on. The
    claim is the position; the time comes with it.
 
@@ -113,12 +113,12 @@ BitGraphs bracket everything bound between them, and content that contains the r
 BitGraph.
 
 Full mechanism, threat model and comparisons with signatures, RFC 3161, transparency logs, blockchain anchoring and C2PA:
-[bitgraph.ing/technology](https://bitgraph.ing/technology).
+[bitgraph.ing/how](https://bitgraph.ing/how).
 
 ## Evaluate it in fifteen minutes
 
-Verify a real v13 production receipt offline, pinned to the published measurement. It is BitGraph #304, the ChatGPT picture on
-the home page:
+Verify a real v13 production receipt offline, pinned to the published measurement. It is BitGraph #304, the ChatGPT picture in
+the [Copies](https://bitgraph.ing/examples/copies) demo:
 
 ```bash
 curl -O https://bitgraph.ing/evaluate/chatgpt.png -O https://bitgraph.ing/evaluate/chatgpt.png.bitgraph.json
@@ -148,11 +148,12 @@ Run the verifier's tests, including a forgery with an attacker's key that passes
 npm install && npm test --workspace=packages/verify
 ```
 
-The whole guide, with every tamper case and its expected result: [bitgraph.ing/evaluate](https://bitgraph.ing/evaluate).
+The whole guide, with every tamper case and its expected result: [Evaluate](https://bitgraph.ing/integrate/evaluate).
 
-## Integrate
+## Developers
 
-Send a SHA-256, get a receipt. Content never leaves your systems.
+Send a SHA-256, get a receipt. Content never leaves your systems. The digest can be a result you built from an earlier
+token's random number, or a file you already have.
 
 ```bash
 curl -X POST https://bitgraph.ing/api/commit \
@@ -178,13 +179,14 @@ const r = await verifyAttested({ proof, bytes });
 // r.valid, r.attestedAtMs, r.image ({ version: "v13", … }), r.treeMember ({ index, files })
 ```
 
-Where it fits, as integration patterns: medical and enterprise records, Content Credentials, watermark discovery, trusted
-capture, asset registries, AI agents, software supply chains and research ([bitgraph.ing/applications](https://bitgraph.ing/applications)).
+Where it fits: AI answers, generated media, benchmarks and exams built from a token, and records such as medical and
+enterprise files, Content Credentials, AI agent activity and software supply chains
+([bitgraph.ing/use-cases](https://bitgraph.ing/use-cases)).
 The public endpoint is rate-limited; production integrations use an API key.
 
 ## Licensing
 
-BitGraph is offered through Argento Computing Inc. as:
+BitGraph gives your product Trusted Origin Tokens. It is offered through Argento Computing Inc. as:
 
 - **Managed recording:** call the service; nothing to operate.
 - **Mechanism license:** run the recording mechanism under your own control, with scope and deployment set by agreement.
@@ -200,9 +202,9 @@ No terms are published here. Start at [bitgraph.ing/licensing](https://bitgraph.
 | [`packages/verify`](packages/verify) | `@mikeargento/bitgraph-verify`, MIT. Checks a receipt offline. |
 | [`packages/sdk`](packages/sdk) | `@mikeargento/bitgraph-sdk`. Make and check BitGraphs from code or the `bitgraph` CLI. |
 | [`packages/mcp`](packages/mcp) | `@mikeargento/bitgraph-mcp`. The same for AI agents. |
-| [`packages/audit`](packages/audit) | `@mikeargento/bitgraph-audit`, MIT. Checks a folder of receipts offline. |
-| [`spec`](spec), [`docs`](docs) | Format specifications. `spec/SPEC.md` and `spec/SPEC-v2.md` are frozen: their hashes are signed into the tree receipts made under them. |
-| [`website`](website) | [bitgraph.ing](https://bitgraph.ing): the technology and evaluation pages, Make, the list of every BitGraph and the receipt pages. |
+| [`packages/audit`](packages/audit) | `@mikeargento/bitgraph-audit`, MIT. Checks a folder of receipts offline. Holds the reference check for `bitgraph-tot-v1` ([`src/tot.ts`](packages/audit/src/tot.ts)). |
+| [`spec`](spec), [`docs`](docs) | Format specifications. [`spec/BITGRAPH-TOT-1.md`](spec/BITGRAPH-TOT-1.md) defines the current receipt (format `bitgraph-tot-v1`), how to check it and what a pass shows, with test vectors in [`spec/vectors`](spec/vectors); released as the tag [`bitgraph-tot-v1.0`](https://github.com/mikeargento/bitgraph/tree/bitgraph-tot-v1.0/spec). `spec/SPEC.md` and `spec/SPEC-v2.md` are frozen: their hashes are signed into the tree receipts made under them. |
+| [`website`](website) | [bitgraph.ing](https://bitgraph.ing): the pages on the token and how it works, the demos, Make a BitGraph, the list of every receipt and the receipt pages. |
 
 ## License
 
