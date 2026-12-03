@@ -34,7 +34,7 @@ export default async function Page({ params }: { params: Promise<{ slug?: string
       <DocsDescription className="whitespace-pre-line">
         {page.data.description}
         {/* Home's paragraph ends with the way to the token's own page, on its own line above the rule. */}
-        {!slug?.length && <Link className="home-more" href="/how/tot">More about the token</Link>}
+        {!slug?.length && <Link className="home-more" href="/how/tot">Learn more</Link>}
       </DocsDescription>
       <DocsBody>
         <MDX components={getMDXComponents()} />

@@ -403,8 +403,9 @@
    where the frame's own 24px and 32px sat too close to it. A wide page keeps the frame's 56px. */
 @media (max-width: 1279px) { #nd-page { padding-top: 40px; } }
 #nd-page h1 + p { margin-bottom: 8px; }
-#nd-page h1 + p .home-more { display: block; width: fit-content; margin-top: 12px; color: var(--link-color); text-decoration: none; }
-@media (hover: hover) { #nd-page h1 + p .home-more:hover { text-decoration: underline; } }
+/* Home's link under its paragraph looks like every link in the text: medium weight, a thin underline in the link color. */
+#nd-page h1 + p .home-more { display: block; width: fit-content; margin-top: 12px; color: var(--link-color); font-weight: 500;
+  text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3.5px; text-decoration-color: color-mix(in oklab, var(--link-color) 40%, transparent); }
 #nd-page .prose > :first-child { margin-top: 0; }
 #nd-page .prose > :is(ol, ul):first-child > li:first-child { margin-top: 0; }
 
