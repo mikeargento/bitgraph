@@ -4,13 +4,13 @@
 [![npm @mikeargento/bitgraph-verify](https://img.shields.io/npm/v/@mikeargento/bitgraph-verify?label=%40mikeargento%2Fbitgraph-verify&color=cb3837)](https://www.npmjs.com/package/@mikeargento/bitgraph-verify)
 [![Website](https://img.shields.io/badge/bitgraph.ing-live-0065A4)](https://bitgraph.ing)
 
-## Trusted Origin Tokens
+## Trusted Origin Token (TOT)
 
 A Trusted Origin Token is a random number that cannot be predicted. It is made on demand in secure hardware and
 consumed exactly once, by one thing: a file, an AI answer, an image, an instruction, anything digital. Anyone can check
 the receipt offline, now or years from now.
 
-Whatever a program builds from a token could not have existed before it. No blockchain required.
+Whatever a program builds from a TOT could not have existed before it. No blockchain required.
 
 Single-use tokens normally need a ledger, or the same token gets used twice. A Trusted Origin Token (TOT) never sits
 unused: inside a measured AWS Nitro enclave it is made the moment a SHA-256 arrives and consumed in the same atomic
