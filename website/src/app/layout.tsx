@@ -21,7 +21,7 @@ export const viewport: Viewport = {
 };
 
 const SITE_DESCRIPTION =
-  "Trusted Origin Tokens: unpredictable, single-use tokens that prove what came after them. No blockchain required.";
+  "A Trusted Origin Token is a random number nobody could predict, made on demand in secure hardware and consumed at once by exactly one thing. No blockchain required.";
 
 export const metadata: Metadata = {
   title: {

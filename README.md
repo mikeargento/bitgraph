@@ -6,7 +6,9 @@
 
 ## Trusted Origin Tokens
 
-Unpredictable, single-use tokens that prove what came after them. No blockchain required.
+A Trusted Origin Token is a random number nobody could predict, made on demand in secure hardware and consumed at once
+by exactly one thing: a file, an AI answer, an image, an instruction. Anyone can check the receipt. Whatever a program
+builds from a token could not have existed before it. No blockchain required.
 
 Each BitGraph is a place in line, so anyone can see which record came first. The file is never uploaded:
 only its SHA-256 is sent, and only that hash is ever public. Inside a measured AWS Nitro enclave, one atomic action
