@@ -21,7 +21,7 @@ export const viewport: Viewport = {
 };
 
 const SITE_DESCRIPTION =
-  "Trusted Origin Tokens, for one-of-a-kind proof of anything. No blockchain required.";
+  "Trusted Origin Tokens: unpredictable, single-use tokens that prove what came after them. No blockchain required.";
 
 export const metadata: Metadata = {
   title: {
