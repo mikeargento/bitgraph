@@ -47,6 +47,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug?: st
   const { slug } = await params;
   const page = source.getPage(slug);
   if (!page) return { title: "Not found", robots: { index: false } };
-  if (!slug?.length) return { title: { absolute: "BitGraph" }, description: `${page.data.title}. ${(page.data.description ?? "").replace(/\n/g, " ")}` }; // search results show the headline too
+  if (!slug?.length) return { title: { absolute: "BitGraph" }, description: `${page.data.title}. ${(page.data.description ?? "").replace(/\n+/g, " ")}` }; // search results show the headline too
   return { title: page.data.title, description: page.data.description };
 }
