@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { DropBox } from "@/components/drop-box";
 
 /** Drop a file: the page's headline, then one plain drop box under it. A new file gets its BitGraph; a file that has one opens its proof. The demos have their own page, /examples. */
@@ -17,6 +18,8 @@ export default function DemosPage() {
         <h2 id="try-h">Make or check a BitGraph.</h2>
         {/* The drop box: one plain target under the headline. */}
         <div className="page-box"><DropBox mode="make" hero /></div>
+        {/* One quiet line under the box: what can be dropped, and the way to the main use. */}
+        <p className="note drop-after">Any file works: a photo, a document, an instruction you just wrote. To make something from a token, see <Link href="/examples">Build with a token</Link>.</p>
       </section>
     </div>
   );
