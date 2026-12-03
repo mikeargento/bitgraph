@@ -399,6 +399,9 @@
 .pv-counter-grid:has(> .pv-row-head) { border-top: 0; }
 
 /* A page's one-line summary under its title sits 24px above the page, not 48px. */
+/* Room above a page's first line (its eyebrow or its headline): 40px under the header bar on phones and tablets,
+   where the frame's own 24px and 32px sat too close to it. A wide page keeps the frame's 56px. */
+@media (max-width: 1279px) { #nd-page { padding-top: 40px; } }
 #nd-page h1 + p { margin-bottom: 8px; }
 #nd-page .prose > :first-child { margin-top: 0; }
 #nd-page .prose > :is(ol, ul):first-child > li:first-child { margin-top: 0; }
