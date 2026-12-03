@@ -21,7 +21,7 @@ export const viewport: Viewport = {
 };
 
 const SITE_DESCRIPTION =
-  "A Trusted Origin Token is a random number nobody could predict, made on demand in secure hardware and consumed at once by exactly one thing. No blockchain required.";
+  "A Trusted Origin Token is a random number that cannot be predicted, made on demand in secure hardware and consumed at once by exactly one thing. No blockchain required.";
 
 export const metadata: Metadata = {
   title: {
