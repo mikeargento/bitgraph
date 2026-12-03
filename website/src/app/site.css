@@ -426,6 +426,10 @@
 #nd-page .prose:has(.uc-lead) tbody tr:nth-child(2) td { background: color-mix(in srgb, var(--link-color) 6%, transparent); }
 @media (max-width: 640px) { #nd-page .prose:has(.uc-lead) td:first-child { white-space: normal; } }
 
+/* Last lines: the browser keeps a paragraph's last line from being a scrap where it can (Chrome evens the last lines,
+   Safari the whole paragraph). NoOrphans is the floor under it: the last words are always joined. */
+#nd-page .prose p, #nd-page .prose li, #nd-page h1 + p { text-wrap: pretty; }
+
 /* Home's three pillars: on a wide page each is a label, a dash and a sentence on one line; on a narrow one the label
    stands on its own line with the sentence under it, and the dash is dropped. */
 .pillars-list .sep { white-space: pre; }

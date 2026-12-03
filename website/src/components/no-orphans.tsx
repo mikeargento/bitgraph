@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 /**
  * No one-word last lines. After a page mounts, the last two words of every
  * prose block are joined with a no-break space, so a paragraph can never end
- * with a lone word on its own line. Deterministic in every browser, unlike
+ * with a lone word on its own line; a short pair ("to track.") takes one or
+ * two more words with it. Deterministic in every browser, unlike
  * `text-wrap: pretty`, which Safari applies across whole paragraphs and
  * Chrome only to the last lines. Runs once per block (marked with data-tight)
  * and never touches code, pre or SVG text.
@@ -25,6 +26,8 @@ const SELECTOR = [
   "figcaption", ".mf3-lines > div", ".mf3-note", ".pf-caption", ".note",
 ].join(", ");
 const RETRY_MS = [0, 300, 1200, 3000, 6000];
+/** The joined tail is at least this many characters, when the block has the words for it. */
+const MIN_TAIL = 14;
 
 const hydrated = (el: Element) => Object.keys(el).some((k) => k.startsWith("__reactFiber$"));
 
@@ -66,7 +69,19 @@ function pass() {
       const idx = searchIn.lastIndexOf(" ");
       if (idx === -1) continue;
       if (!/\S/.test(searchIn.slice(idx + 1) + tail)) continue;
-      t.data = s.slice(0, idx) + " " + s.slice(idx + 1);
+      // Join the last two words; when that tail is still short ("to track."), join one or two more, so the last line
+      // is never a scrap of a few letters.
+      let text = s.slice(0, idx) + "\u00a0" + s.slice(idx + 1);
+      let at = idx;
+      let tailLen = (searchIn.slice(idx + 1) + tail).trim().length;
+      for (let joined = 1; tailLen < MIN_TAIL && joined < 3; joined++) {
+        const prev = text.lastIndexOf(" ", at - 1);
+        if (prev === -1) break;
+        tailLen += at - prev;
+        text = text.slice(0, prev) + "\u00a0" + text.slice(prev + 1);
+        at = prev;
+      }
+      t.data = text;
       break;
     }
     el.dataset.tight = "1";
