@@ -489,7 +489,9 @@ code, pre, kbd, samp { font-family: var(--font-code); }
 #nd-page > div:first-child > a { color: var(--color-fd-muted-foreground); font-size: 13px; font-weight: 400; }
 #nd-page > h1, .app-page h1 { font-size: 32px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; }
 @media (max-width: 480px) { #nd-page > h1, .app-page h1 { font-size: 27px; } }
+@media (max-width: 384px) { #nd-page > h1, .app-page h1 { font-size: 25px; } }
 @media (max-width: 360px) { #nd-page > h1, .app-page h1 { font-size: 23px; } }
+@media (max-width: 330px) { #nd-page > h1, .app-page h1 { font-size: 21px; } }
 #nd-page > h1 + p { font-size: 16px; line-height: 1.6; color: var(--color-fd-muted-foreground); margin-bottom: 40px; padding-bottom: 32px; border-bottom: 1px solid var(--color-fd-border); }
 
 /* The text. */
