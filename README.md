@@ -15,7 +15,7 @@ unused: inside a measured AWS Nitro enclave it is made the moment a SHA-256 arri
 operation, signed and attested. Nobody ever holds one, so there is nothing to track, trade or store. A BitGraph is the
 receipt: a small JSON file that checks offline, without BitGraph. The file is never uploaded; only its hash is sent.
 
-[Trusted Origin Token](https://bitgraph.ing/how/tot) · [Build with a token](https://bitgraph.ing/examples) · [Make a BitGraph](https://bitgraph.ing/demos) · [How it works](https://bitgraph.ing/how) · [Use cases](https://bitgraph.ing/use-cases) · [Receipts](https://bitgraph.ing/records) · [Developers](https://bitgraph.ing/integrate) · [Licensing](https://bitgraph.ing/licensing)
+[Trusted Origin Token](https://bitgraph.ing/how/tot) · [Build with a token](https://bitgraph.ing/examples) · [Make a BitGraph](https://bitgraph.ing/demos) · [How it works](https://bitgraph.ing/how) · [Use cases](https://bitgraph.ing/use-cases) · [Developers](https://bitgraph.ing/integrate) · [Licensing](https://bitgraph.ing/licensing)
 
 ## The mechanism
 
