@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/docs/page";
 import { source } from "@/lib/source";
@@ -31,11 +30,7 @@ export default async function Page({ params }: { params: Promise<{ slug?: string
         ))}
       </DocsTitle>
       {/* A line break in a description (Home's has one) starts a new line. */}
-      <DocsDescription className="whitespace-pre-line">
-        {page.data.description}
-        {/* Home's paragraph ends with the way to the token's own page, on its own line above the rule. */}
-        {!slug?.length && <Link className="home-more" href="/how/tot">Learn more</Link>}
-      </DocsDescription>
+      <DocsDescription className="whitespace-pre-line">{page.data.description}</DocsDescription>
       <DocsBody>
         <MDX components={getMDXComponents()} />
       </DocsBody>
