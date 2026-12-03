@@ -492,7 +492,7 @@ code, pre, kbd, samp { font-family: var(--font-code); }
 @media (max-width: 384px) { #nd-page > h1, .app-page h1 { font-size: 25px; } }
 @media (max-width: 360px) { #nd-page > h1, .app-page h1 { font-size: 23px; } }
 @media (max-width: 330px) { #nd-page > h1, .app-page h1 { font-size: 21px; } }
-#nd-page > h1 + p { font-size: 16px; line-height: 1.6; color: var(--color-fd-muted-foreground); margin-bottom: 40px; padding-bottom: 32px; border-bottom: 1px solid var(--color-fd-border); }
+#nd-page > h1 + p { font-size: 15px; line-height: 1.7; color: var(--color-fd-muted-foreground); margin-bottom: 40px; padding-bottom: 32px; border-bottom: 1px solid var(--color-fd-border); }
 
 /* The text. */
 #nd-page .prose { font-size: 15px; line-height: 1.7; color: var(--soft); }
@@ -511,7 +511,7 @@ code, pre, kbd, samp { font-family: var(--font-code); }
 #nd-page .app-page h1 ~ .home-section:first-of-type > h2:first-of-type, #nd-page .app-page h1 ~ section:first-of-type > h2:first-of-type,
 #nd-page .app-page .home-hero + section > h2:first-of-type, #nd-page .app-page .home-hero + div > section:first-of-type > h2:first-of-type {
   margin: 16px 0 40px; padding-bottom: 32px; border-bottom: 1px solid var(--color-fd-border);
-  font-size: 16px; line-height: 1.6; font-weight: 400; letter-spacing: 0; color: var(--color-fd-muted-foreground);
+  font-size: 15px; line-height: 1.7; font-weight: 400; letter-spacing: 0; color: var(--color-fd-muted-foreground);
 }
 .app-page h2 { font-size: 20px; font-weight: 500; line-height: 1.5; margin: 56px 0 16px; letter-spacing: -0.005em; }
 .app-page h3 { font-size: 16px; font-weight: 500; line-height: 1.5; margin: 32px 0 8px; }
