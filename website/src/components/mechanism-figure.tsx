@@ -47,7 +47,7 @@ export function MechanismFigure() {
       </div>
 
       <div className="mf3-down" aria-hidden="true" />
-      <div className="mf3-top">
+      <div className="mf3-top mf3-result">
         <Box tone="plain" title="Attested BitGraph receipt" lines={["Checks offline, by anyone"]} />
       </div>
 

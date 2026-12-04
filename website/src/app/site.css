@@ -93,7 +93,7 @@
 @media (hover: hover) { .app-page .code-copy:hover { color: var(--ink); } }
 
 /* ── The mechanism figure (components/mechanism-figure.tsx) ──
-   Square boxes, a dashed enclave, the TOT made in green and the TOT consumed in the link blue. The digest's line comes down from
+   Square boxes, the enclave a solid line in the link blue (as on Home's figure), the TOT made in green and the TOT consumed in the link blue. The digest's line comes down from
    the top box and runs into the commit; it is drawn in a row that shares the enclave's columns, so its turn lands on
    the commit's center at any width. On phones everything stacks and the arrows run straight down. */
 .mf3 {
@@ -109,18 +109,20 @@
 .mf3-sig { margin-top: 12px; font-size: 15px; font-weight: 600; }
 .mf3-top { display: flex; justify-content: center; }
 .mf3-top > .mf3-box { width: min(100%, 360px); }
+/* The receipt is the result, and has a brighter edge, as on Home's figure. */
+.mf3-result > .mf3-box { border-color: color-mix(in oklab, var(--color-fd-foreground) 60%, transparent); }
 
 /* The digest's line: down from the top box, across, and down into the commit. */
-.mf3-feed { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gap); height: 40px; padding: 0 calc(var(--pad) + 1px); }
+.mf3-feed { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gap); height: 45px; padding: 0 calc(var(--pad) + 1px); }
 .mf3-feed span { position: relative; }
-.mf3-feed span:first-child::after { content: ""; position: absolute; left: calc(100% + var(--gap) / 2); top: 0; height: 50%; border-left: 1.5px solid var(--wire); }
+.mf3-feed span:first-child::after { content: ""; position: absolute; left: calc(100% + var(--gap) / 2); top: 5px; height: calc(50% - 5px); border-left: 1.5px solid var(--wire); }
 .mf3-feed span:last-child::before { content: ""; position: absolute; top: 50%; left: calc(var(--gap) / -2); width: calc(50% + var(--gap) / 2); border-top: 1.5px solid var(--wire); }
 .mf3-feed span:last-child::after { content: ""; position: absolute; left: 50%; top: 50%; bottom: 0; border-left: 1.5px solid var(--wire); }
 
 .mf3-enclave {
   display: grid; grid-template-columns: minmax(0, 1fr) var(--gap) minmax(0, 1fr);
   grid-template-areas: "head . drop" "n across c" ". . downr" "wide wide wide" "note note note";
-  border: 1.5px dashed var(--wire); border-radius: 12px; padding: 0 var(--pad) var(--pad);
+  border: 1.5px solid var(--p-line); border-radius: 12px; padding: 0 var(--pad) var(--pad);
 }
 .mf3-head { grid-area: head; padding: 24px 0 20px; }
 .mf3-head-title { font-size: 17px; font-weight: 600; }
@@ -130,14 +132,15 @@
 .mf3-wide { grid-area: wide; }
 .mf3-note { grid-area: note; padding-top: 20px; text-align: center; font-size: 14px; color: var(--color-fd-muted-foreground); text-wrap: balance; }
 
-/* Arrows: a 1.5px line and a small open head. */
+/* Arrows: a 1.5px line and a small open head. A line starts 5 clear of the box it leaves and its head stops about
+   5 clear of the box it reaches, as on Home's figure; the line into the enclave carries on from the one above it. */
 .mf3-drop, .mf3-down-right, .mf3-down { position: relative; }
 .mf3-drop { grid-area: drop; }
-.mf3-down-right { grid-area: downr; height: 36px; }
-.mf3-down { height: 44px; }
+.mf3-down-right { grid-area: downr; height: 41px; }
+.mf3-down { height: 49px; }
 .mf3-drop::before, .mf3-down-right::before, .mf3-down::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 6px; border-left: 1.5px solid var(--wire); }
 .mf3-drop::after, .mf3-down-right::after, .mf3-down::after { content: ""; position: absolute; left: 50%; bottom: 7px; width: 8px; height: 8px; border-right: 1.5px solid var(--wire); border-bottom: 1.5px solid var(--wire); transform: translateX(-50%) translateX(0.75px) rotate(45deg); }
-.mf3-down-right::before { top: 0; }
+.mf3-down-right::before, .mf3-down::before { top: 5px; }
 .mf3-across { grid-area: across; position: relative; align-self: center; height: 12px; margin: 0 8px; }
 .mf3-across::before { content: ""; position: absolute; left: 0; right: 1px; top: 50%; border-top: 1.5px solid var(--wire); }
 .mf3-across::after { content: ""; position: absolute; right: 1px; top: 50%; width: 8px; height: 8px; border-right: 1.5px solid var(--wire); border-top: 1.5px solid var(--wire); transform: translateY(-50%) rotate(45deg); }
@@ -147,14 +150,14 @@
 
 @container (max-width: 620px) {
   .mf3 { --pad: 16px; }
-  .mf3-feed { display: block; position: relative; padding: 0; }
+  .mf3-feed { display: block; position: relative; padding: 0; height: 45px; }
   .mf3-feed span { display: none; }
-  .mf3-feed::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 6px; border-left: 1.5px solid var(--wire); }
+  .mf3-feed::before { content: ""; position: absolute; left: 50%; top: 5px; bottom: 6px; border-left: 1.5px solid var(--wire); }
   .mf3-feed::after { content: ""; position: absolute; left: 50%; bottom: 7px; width: 8px; height: 8px; border-right: 1.5px solid var(--wire); border-bottom: 1.5px solid var(--wire); transform: translateX(-50%) translateX(0.75px) rotate(45deg); }
   .mf3-enclave { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "n" "across" "c" "downr" "wide" "note"; }
   .mf3-drop { display: none; }
-  .mf3-across { height: 36px; margin: 0; align-self: stretch; }
-  .mf3-across::before { left: 50%; right: auto; top: 0; bottom: 6px; border-top: 0; border-left: 1.5px solid var(--wire); }
+  .mf3-across { height: 41px; margin: 0; align-self: stretch; }
+  .mf3-across::before { left: 50%; right: auto; top: 5px; bottom: 6px; border-top: 0; border-left: 1.5px solid var(--wire); }
   .mf3-across::after { right: auto; left: 50%; top: auto; bottom: 7px; border-top: 0; border-bottom: 1.5px solid var(--wire); transform: translateX(-50%) translateX(0.75px) rotate(45deg); }
   .mf3-proves { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }
@@ -559,10 +562,10 @@ code, pre, kbd, samp { font-family: var(--font-code); }
 #nd-sidebar-mobile button[aria-controls="nd-sidebar-mobile"]::before { content: "\00D7"; font-size: 26px; font-weight: 300; line-height: 1; color: var(--side-dim); }
 
 
-/* The enclave's dashed outline in the figures is drawn, not a dashed border: four runs of dashes, one along each edge.
+/* The enclave's dashed outline in the demos' figures is drawn, not a dashed border: four runs of dashes, one along each edge.
    Browsers draw a dashed border on a square box each in their own way, and Safari on a phone leaves the two sides
    out. Drawn dashes come out the same everywhere. The border stays, transparent, so nothing moves. */
-.mf3-enclave, .pf-enclave {
+.pf-enclave {
   border: 1.5px solid transparent;
   background:
     repeating-linear-gradient(90deg, var(--wire) 0 4px, transparent 4px 8px) left top / 100% 1.5px no-repeat border-box,
