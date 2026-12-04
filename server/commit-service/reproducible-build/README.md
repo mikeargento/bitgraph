@@ -41,13 +41,13 @@ required to build or verify the EIF — only to run the enclave.
 git clone https://github.com/mikeargento/bitgraph.git
 cd bitgraph
 
-# Build the deployed enclave's tag (enclave-v13 is live from 2026-10-19; PINS.md names the
+# Build the deployed enclave's tag (enclave-v14 is live from 2026-12-04; PINS.md names the
 # current one). HEAD has moved on since, so it gives a different PCR0.
-./server/commit-service/reproducible-build/build-eif.sh enclave-v13
+./server/commit-service/reproducible-build/build-eif.sh enclave-v14
 
 # Or prove determinism: build twice and assert identical PCR0, equal to the
 # published value:
-./server/commit-service/reproducible-build/verify-pcr0.sh enclave-v13 adaad0bef62292d35197ae8db19e40685229f1a1e6070a7c77a148c4ada88ee66a1ca50819eebc2017c6716a49f2692f
+./server/commit-service/reproducible-build/verify-pcr0.sh enclave-v14 10273c68951dd81156364b4b86d240208f37a1999dac27d54ebf3fc7a2fc723a1e2e852b91528d0a24aaf0544af6c52f
 ```
 
 If your PCR0 equals the value published at `/docs/self-host-tee` and embedded in

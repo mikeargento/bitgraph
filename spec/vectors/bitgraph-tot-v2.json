@@ -1,0 +1,668 @@
+{
+ "format": "bitgraph-tot-v2",
+ "spec": "spec/BITGRAPH-TOT-2.md",
+ "inputs": {
+  "awsNitroRootSha256": "641a0321a3e244efe456463195d606317ed7cdcc3c1756e09893f3c68f79bb5b",
+  "acceptedMeasurements": [
+   "10273c68951dd81156364b4b86d240208f37a1999dac27d54ebf3fc7a2fc723a1e2e852b91528d0a24aaf0544af6c52f"
+  ]
+ },
+ "note": "Every receipt here is made under the test trust inputs below and is checked with them passed in; with the real inputs (the AWS root and the published measurements) each is refused, which expectedWithRealInputs records. Expected verdicts come from the reference check (packages/audit/src/tot.ts). expectedFloor is the optional floor step, run against the recorded chain answers in `chain` with maxFloorGapMs 2000; it is present only for accepted receipts and never changes a verdict.",
+ "testTrustInputs": {
+  "note": "For these vectors only. A checker MUST NOT accept these by default; they are passed in explicitly.",
+  "rootDerB64": "MIIBcTCB+KADAgECAgEBMAoGCCqGSM49BAMDMCQxIjAgBgNVBAMMGWJpdGdyYXBoLXRvdC12MiBURVNUIHJvb3QwHhcNMjYwMTAxMDAwMDAwWhcNNDkxMjMxMjM1OTU5WjAkMSIwIAYDVQQDDBliaXRncmFwaC10b3QtdjIgVEVTVCByb290MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEDjs0yAnZTl/1t3II32tHY4XioAwOjT9cJd9I2r7JLrt6EPeXo27iScWMf7JtOeggIedYF8EMrFVJrRDmZzzb0Aeww6cot0g4eW1/B25yAAugXF1GWhYg5Bi5Dxn2suBzMAoGCCqGSM49BAMDA2gAMGUCMQD82U51nXL3MbS5j9NVOt0Q2W+hYoDIGMs+RpSGAHxVMXdrgWXPfGNA0ehKgA3XAgoCMCtcmcQFh/cN8Rm1xWPCsb97f/jR18L0Tr0+hBaIZPEUpQxft2mTXGCgpH/rNnc39A==",
+  "rootSha256": "9d5bbb44cfdcf64620ae2bb69440a61363887c39fdc1d8cc012f483174db84de",
+  "rootKeySeed": "SHA-384 of the UTF-8 text \"bitgraph-tot-v2 TEST root key (NOT AWS, NOT A BITGRAPH KEY)\", as a P-384 secret key",
+  "leafKeySeed": "SHA-384 of the UTF-8 text \"bitgraph-tot-v2 TEST leaf key (NOT AWS, NOT A BITGRAPH KEY)\", as a P-384 secret key",
+  "acceptedMeasurements": [
+   "fb83388880308076909a87f07c984bdb791998b573ecb84fb56e57dde9c9743cf4092969d95c6ac52bdb4d8f732e499f"
+  ],
+  "measurementSeed": "SHA-384 of the UTF-8 text \"bitgraph-tot-v2 TEST measurement (NOT A BITGRAPH IMAGE)\"",
+  "receiptKeySeed": "SHA-256 of the UTF-8 text \"bitgraph-tot-v2 vector key (TEST ONLY, NOT A BITGRAPH KEY)\", as an Ed25519 secret key",
+  "receiptPublicKeyB64": "RKNAvU6BGJtjuKyXoDB1DEr4vx4R0NoAJ1yKpuKWfso="
+ },
+ "chain": {
+  "note": "What Base (eip155:8453) says about each block number the floors name, as a node returns it from eth_getBlockByNumber (header fields only), or null where the chain has no block of that number. Recorded so the floor step can be run with no network; a checker with a network gets the same answers from the chain.",
+  "eip155:8453": {
+   "66088566": {
+    "hash": "0xbd6130b95b52264e50e2fb1e74f0168c89191c202ae0ce15a62414c15e4d01d6",
+    "parentHash": "0xac9581aa1851c9f1368cea45ec5451a15fd3348287cdf39f383bfaf9a756167d",
+    "sha3Uncles": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+    "miner": "0x4200000000000000000000000000000000000011",
+    "stateRoot": "0x55846798a21048527efd37d499ec491057e5a7d047e45c9ff6f5deff31c8abc3",
+    "transactionsRoot": "0x420b8c61001dd68559adec79ae5df4f76be3d1100bbd25225782d19f550249b2",
+    "receiptsRoot": "0x380c536b34ed35c580ebcc4c3266bb2755ee1ac5e4c6f5cfcec5dfe36901d7fb",
+    "logsBloom": "0x800204a80a02110800841000020800200568000c63041100420780090900340130400c000f09c048c106821020029087a040050c10003100021884020034242040000300040e810a1000041a010d808601101805308c108030500113a0041010049200002282000006254002820028000c0044284806a0008000021a000801401001000108040100808002035a000500212281c100208806544da000010002800202000090008080061000cc0011c000701c240200032408021210a0410041a30c2460060080107101100a20212940080284902010185910440200010a007024801098404704000a66040041c2400201000220180041804080220802620a0109",
+    "difficulty": "0x0",
+    "number": "0x3f06e76",
+    "gasLimit": "0x2625a00",
+    "gasUsed": "0x47aef9",
+    "timestamp": "0x6b130318",
+    "timestampMs": "0x1a2424418e0",
+    "extraData": "0x01000003e80000000500000000004c4b40",
+    "mixHash": "0xb782c05be76a203d41b7e3a6e6769f6e14d8395a823d75380b07a83f4bdcf059",
+    "nonce": "0x0000000000000000",
+    "baseFeePerGas": "0x93e206",
+    "withdrawalsRoot": "0x0628322cfb77711bb4d904ceaf62715a09971a80b87cc560436c0e729abb1b3c",
+    "blobGasUsed": "0x954d0",
+    "excessBlobGas": "0x0",
+    "parentBeaconBlockRoot": "0x2d530eab54966f8bcbd0a2f37d5f30fee307bc2942ecd8c09c8fe55e0f797aee",
+    "requestsHash": "0xe3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "9999999999": null
+  }
+ },
+ "maxFloorGapMs": 2000,
+ "receipts": [
+  {
+   "name": "with-floor",
+   "description": "A bitgraph/slot/2 TOT whose floor is a real Base block, attested 412 ms after that block's time.",
+   "receipt": {
+    "version": "bitgraph/1",
+    "artifact": {
+     "hashAlg": "sha256",
+     "digestB64": "0oNutCIpY9+L9r31kcY7tl/d0U3tZHc4dfdtR/rjeAY="
+    },
+    "commit": {
+     "nonceB64": "ERjoLJcoQbThX3jessEohY/7R7JuqGTBrO1MkiTQgIk=",
+     "counter": "51",
+     "slotCounter": "50",
+     "slotHashB64": "f2LaTFpzH89p+9ruDZxpZyJB+RdBtWZzbOTzh3WaW/Y=",
+     "epochId": "JcCgXDhFqjxEqBpE/5c8j+BeOElvISbpTQnguCDcnM4=",
+     "atomic": true,
+     "chainId": "bitgraph:main"
+    },
+    "signer": {
+     "publicKeyB64": "RKNAvU6BGJtjuKyXoDB1DEr4vx4R0NoAJ1yKpuKWfso=",
+     "signatureB64": "0oE78hNfW4dmdq5HJtsTvzKsx/glcYm8YoHeI4rIrKaEO/OCVltal95KP/9DsVSvJbPw7GWSUSQjmULIBSGGAQ=="
+    },
+    "environment": {
+     "enforcement": "measured-tee",
+     "measurement": "fb83388880308076909a87f07c984bdb791998b573ecb84fb56e57dde9c9743cf4092969d95c6ac52bdb4d8f732e499f",
+     "attestation": {
+      "format": "aws-nitro",
+      "reportB64": "hEShATgioFkD6KdpbW9kdWxlX2lkeBxiaXRncmFwaC10b3QtdjItdGVzdC1lbmNsYXZlZmRpZ2VzdGZTSEEzODRpdGltZXN0YW1wGwAAAaJCRBp8ZHBjcnOiAFgw+4M4iIAwgHaQmofwfJhL23kZmLVz7LhPtW5X3enJdDz0CSlp2VxqxSvbTY9zLkmfAVgwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAa2NlcnRpZmljYXRlWQF1MIIBcTCB+KADAgECAgECMAoGCCqGSM49BAMDMCQxIjAgBgNVBAMMGWJpdGdyYXBoLXRvdC12MiBURVNUIHJvb3QwHhcNMjYwMTAxMDAwMDAwWhcNNDkxMjMxMjM1OTU5WjAkMSIwIAYDVQQDDBliaXRncmFwaC10b3QtdjIgVEVTVCBsZWFmMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEVOE6djUp+YH13amxFxteeFu0edvL67spM5wrKQsQwfE3OaAA4VwWsH1QdkM+DAVucx5HrYKLPFFM9r1iBe8YqL06hafoB5sxWJ0W3SFtbQ1OYAY7wU2XzZvPfZdCQz2rMAoGCCqGSM49BAMDA2gAMGUCMQDQH7Z6HeEuOOz/oQde8uZeR7nYGGntuBnSpaGiRsm8DObl7nz+Nl/qhJR/TLlZ6W0CMDqPzBXQp14nS0ErSt1xadGauNNKIEDrSexWJTFiVV4v+lu3OV1VtjvjEGTs7k6O8WhjYWJ1bmRsZYFZAXUwggFxMIH4oAMCAQICAQEwCgYIKoZIzj0EAwMwJDEiMCAGA1UEAwwZYml0Z3JhcGgtdG90LXYyIFRFU1Qgcm9vdDAeFw0yNjAxMDEwMDAwMDBaFw00OTEyMzEyMzU5NTlaMCQxIjAgBgNVBAMMGWJpdGdyYXBoLXRvdC12MiBURVNUIHJvb3QwdjAQBgcqhkjOPQIBBgUrgQQAIgNiAAQOOzTICdlOX/W3cgjfa0djheKgDA6NP1wl30javskuu3oQ95ejbuJJxYx/sm056CAh51gXwQysVUmtEOZnPNvQB7DDpyi3SDh5bX8HbnIAC6BcXUZaFiDkGLkPGfay4HMwCgYIKoZIzj0EAwMDaAAwZQIxAPzZTnWdcvcxtLmP01U63RDZb6FigMgYyz5GlIYAfFUxd2uBZc98Y0DR6EqADdcCCgIwK1yZxAWH9w3xGbXFY8Kxv3t/+NHXwvROvT6EFohk8RSlDF+3aZNcYKCkf+s2dzf0aXVzZXJfZGF0YVgg/IvAKnZ7aNlQWXffxVodGeTYPHDZnswwAt2l8X8anW5YYPoL5lupASEqN8h+jlFNpY0xczi/2jVbyyBWjRnTVxmQsN3lfPdwqrFTkPamTDCpGAmNdXqf3xx2Qty8BIGOYL5cTUCXcCibOCCaYrXGQI6hLr2uIwrIZOLfJ/LVRH0mQg=="
+     }
+    },
+    "slotAllocation": {
+     "version": "bitgraph/slot/2",
+     "nonceB64": "ERjoLJcoQbThX3jessEohY/7R7JuqGTBrO1MkiTQgIk=",
+     "counter": "50",
+     "epochId": "JcCgXDhFqjxEqBpE/5c8j+BeOElvISbpTQnguCDcnM4=",
+     "publicKeyB64": "RKNAvU6BGJtjuKyXoDB1DEr4vx4R0NoAJ1yKpuKWfso=",
+     "chainId": "bitgraph:main",
+     "floor": {
+      "network": "eip155:8453",
+      "number": "66088566",
+      "hashB64": "vWEwuVtSJk5Q4vsedPAWjIkZHCAq4M4VpiQUwV5NAdY="
+     },
+     "signatureB64": "glKq42Khhx7QqvZVffgNkbkvD1D3G/9jrfVcPJbkFDxvfVVeEJ0cI5dpleMPElQ9S9OOCvJspVs9Aryj/u5xDw=="
+    }
+   },
+   "fileB64": "bWFkZSB3aXRoIGEgZmxvb3I=",
+   "expected": {
+    "verdict": "ACCEPT",
+    "attestedAt": "2026-12-04T18:14:49.212Z",
+    "floor": {
+     "network": "eip155:8453",
+     "number": "66088566",
+     "hashB64": "vWEwuVtSJk5Q4vsedPAWjIkZHCAq4M4VpiQUwV5NAdY="
+    }
+   },
+   "expectedFloor": {
+    "status": "confirmed",
+    "attestedAtMs": 1796408089212,
+    "blockTimeMs": 1796408088800,
+    "timeBoundByHash": true,
+    "gapMs": 412,
+    "stale": false
+   },
+   "expectedWithRealInputs": "REJECT",
+   "refusedBy": []
+  },
+  {
+   "name": "without-floor",
+   "description": "A bitgraph/slot/1 TOT, as the v14 enclave makes one when it holds no fresh block: v1's TOT, unchanged.",
+   "receipt": {
+    "version": "bitgraph/1",
+    "artifact": {
+     "hashAlg": "sha256",
+     "digestB64": "qkrGImKc07tnEjaLvE9JQHobm0BKeJkmuplGkCBL6pg="
+    },
+    "commit": {
+     "nonceB64": "2pfu87K9A9wvm7mtZB/zOCn/7RnISsioEuBwH2EdvVs=",
+     "counter": "53",
+     "slotCounter": "52",
+     "slotHashB64": "ZOBTczuY33vNaJ0QVgvofRnw8+sU0uXSt9lL5d9j0I4=",
+     "epochId": "JcCgXDhFqjxEqBpE/5c8j+BeOElvISbpTQnguCDcnM4=",
+     "atomic": true,
+     "chainId": "bitgraph:main"
+    },
+    "signer": {
+     "publicKeyB64": "RKNAvU6BGJtjuKyXoDB1DEr4vx4R0NoAJ1yKpuKWfso=",
+     "signatureB64": "7SkywrJtDlxRnnrz/xCPS0UUi9IIjufEFNVcoEWgEIEswr0zDigEwGUdPKi93o/g9tEwjJ6Cx9sC9EGWh/nVDg=="
+    },
+    "environment": {
+     "enforcement": "measured-tee",
+     "measurement": "fb83388880308076909a87f07c984bdb791998b573ecb84fb56e57dde9c9743cf4092969d95c6ac52bdb4d8f732e499f",
+     "attestation": {
+      "format": "aws-nitro",
+      "reportB64": "hEShATgioFkD6KdpbW9kdWxlX2lkeBxiaXRncmFwaC10b3QtdjItdGVzdC1lbmNsYXZlZmRpZ2VzdGZTSEEzODRpdGltZXN0YW1wGwAAAaJCRBp8ZHBjcnOiAFgw+4M4iIAwgHaQmofwfJhL23kZmLVz7LhPtW5X3enJdDz0CSlp2VxqxSvbTY9zLkmfAVgwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAa2NlcnRpZmljYXRlWQF1MIIBcTCB+KADAgECAgECMAoGCCqGSM49BAMDMCQxIjAgBgNVBAMMGWJpdGdyYXBoLXRvdC12MiBURVNUIHJvb3QwHhcNMjYwMTAxMDAwMDAwWhcNNDkxMjMxMjM1OTU5WjAkMSIwIAYDVQQDDBliaXRncmFwaC10b3QtdjIgVEVTVCBsZWFmMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEVOE6djUp+YH13amxFxteeFu0edvL67spM5wrKQsQwfE3OaAA4VwWsH1QdkM+DAVucx5HrYKLPFFM9r1iBe8YqL06hafoB5sxWJ0W3SFtbQ1OYAY7wU2XzZvPfZdCQz2rMAoGCCqGSM49BAMDA2gAMGUCMQDQH7Z6HeEuOOz/oQde8uZeR7nYGGntuBnSpaGiRsm8DObl7nz+Nl/qhJR/TLlZ6W0CMDqPzBXQp14nS0ErSt1xadGauNNKIEDrSexWJTFiVV4v+lu3OV1VtjvjEGTs7k6O8WhjYWJ1bmRsZYFZAXUwggFxMIH4oAMCAQICAQEwCgYIKoZIzj0EAwMwJDEiMCAGA1UEAwwZYml0Z3JhcGgtdG90LXYyIFRFU1Qgcm9vdDAeFw0yNjAxMDEwMDAwMDBaFw00OTEyMzEyMzU5NTlaMCQxIjAgBgNVBAMMGWJpdGdyYXBoLXRvdC12MiBURVNUIHJvb3QwdjAQBgcqhkjOPQIBBgUrgQQAIgNiAAQOOzTICdlOX/W3cgjfa0djheKgDA6NP1wl30javskuu3oQ95ejbuJJxYx/sm056CAh51gXwQysVUmtEOZnPNvQB7DDpyi3SDh5bX8HbnIAC6BcXUZaFiDkGLkPGfay4HMwCgYIKoZIzj0EAwMDaAAwZQIxAPzZTnWdcvcxtLmP01U63RDZb6FigMgYyz5GlIYAfFUxd2uBZc98Y0DR6EqADdcCCgIwK1yZxAWH9w3xGbXFY8Kxv3t/+NHXwvROvT6EFohk8RSlDF+3aZNcYKCkf+s2dzf0aXVzZXJfZGF0YVggDewTw+8XmXXWAHQScu0TgBKqtVSZjPBNkthdd36V7W5YYNEe261gqhdjQr1zVQLjeZfjq3f7LH1HP9750azvAmS3HqzXXHy/YBJ+L6TsVOSzHw5h3i0mR/74n2B9lg1DCsx8s+32vk/t/S5R1q1xkxWTAwikkexN6Eywcox8XAXh4A=="
+     }
+    },
+    "slotAllocation": {
+     "version": "bitgraph/slot/1",
+     "nonceB64": "2pfu87K9A9wvm7mtZB/zOCn/7RnISsioEuBwH2EdvVs=",
+     "counter": "52",
+     "epochId": "JcCgXDhFqjxEqBpE/5c8j+BeOElvISbpTQnguCDcnM4=",
+     "publicKeyB64": "RKNAvU6BGJtjuKyXoDB1DEr4vx4R0NoAJ1yKpuKWfso=",
+     "chainId": "bitgraph:main",
+     "signatureB64": "8sbQH1Hqbzd7gBrXJWKVorpGGVhbo4cHrq/31HuTNA08smrQLynFEiLvDrbnMNgIYdzGSvJWE5z+1SSSE999Bw=="
+    }
+   },
+   "fileB64": "bWFkZSB3aXRob3V0IGEgZmxvb3I=",
+   "expected": {
+    "verdict": "ACCEPT",
+    "attestedAt": "2026-12-04T18:14:49.212Z"
+   },
+   "expectedFloor": {
+    "status": "none"
+   },
+   "expectedWithRealInputs": "REJECT",
+   "refusedBy": []
+  },
+  {
+   "name": "tampered-floor",
+   "description": "The floor's number raised by one after signing.",
+   "receipt": {
+    "version": "bitgraph/1",
+    "artifact": {
+     "hashAlg": "sha256",
+     "digestB64": "725dalcYMni+GTF7Qk6/qq/50NrtzmzG+2RrBvCm/so="
+    },
+    "commit": {
+     "nonceB64": "tRtcoi43zms8cWNdN8ld7Mdhye29h+eFP34Mvdrp4wU=",
+     "counter": "55",
+     "slotCounter": "54",
+     "slotHashB64": "LjVb5nCEurA/vP6uzfqiGOqx6wIP7Ai4Qxs7nfh2HtQ=",
+     "epochId": "JcCgXDhFqjxEqBpE/5c8j+BeOElvISbpTQnguCDcnM4=",
+     "atomic": true,
+     "chainId": "bitgraph:main"
+    },
+    "signer": {
+     "publicKeyB64": "RKNAvU6BGJtjuKyXoDB1DEr4vx4R0NoAJ1yKpuKWfso=",
+     "signatureB64": "pX5H4ZO7jlWgsp5Bpdw5grOVBTWL093dq3X9xmTFY+9FEOnG/zQYqN08soUNNYMbewlVhlkAS0giaWRYLhcwBA=="
+    },
+    "environment": {
+     "enforcement": "measured-tee",
+     "measurement": "fb83388880308076909a87f07c984bdb791998b573ecb84fb56e57dde9c9743cf4092969d95c6ac52bdb4d8f732e499f",
+     "attestation": {
+      "format": "aws-nitro",
+      "reportB64": "hEShATgioFkD6KdpbW9kdWxlX2lkeBxiaXRncmFwaC10b3QtdjItdGVzdC1lbmNsYXZlZmRpZ2VzdGZTSEEzODRpdGltZXN0YW1wGwAAAaJCRBp8ZHBjcnOiAFgw+4M4iIAwgHaQmofwfJhL23kZmLVz7LhPtW5X3enJdDz0CSlp2VxqxSvbTY9zLkmfAVgwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAa2NlcnRpZmljYXRlWQF1MIIBcTCB+KADAgECAgECMAoGCCqGSM49BAMDMCQxIjAgBgNVBAMMGWJpdGdyYXBoLXRvdC12MiBURVNUIHJvb3QwHhcNMjYwMTAxMDAwMDAwWhcNNDkxMjMxMjM1OTU5WjAkMSIwIAYDVQQDDBliaXRncmFwaC10b3QtdjIgVEVTVCBsZWFmMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEVOE6djUp+YH13amxFxteeFu0edvL67spM5wrKQsQwfE3OaAA4VwWsH1QdkM+DAVucx5HrYKLPFFM9r1iBe8YqL06hafoB5sxWJ0W3SFtbQ1OYAY7wU2XzZvPfZdCQz2rMAoGCCqGSM49BAMDA2gAMGUCMQDQH7Z6HeEuOOz/oQde8uZeR7nYGGntuBnSpaGiRsm8DObl7nz+Nl/qhJR/TLlZ6W0CMDqPzBXQp14nS0ErSt1xadGauNNKIEDrSexWJTFiVV4v+lu3OV1VtjvjEGTs7k6O8WhjYWJ1bmRsZYFZAXUwggFxMIH4oAMCAQICAQEwCgYIKoZIzj0EAwMwJDEiMCAGA1UEAwwZYml0Z3JhcGgtdG90LXYyIFRFU1Qgcm9vdDAeFw0yNjAxMDEwMDAwMDBaFw00OTEyMzEyMzU5NTlaMCQxIjAgBgNVBAMMGWJpdGdyYXBoLXRvdC12MiBURVNUIHJvb3QwdjAQBgcqhkjOPQIBBgUrgQQAIgNiAAQOOzTICdlOX/W3cgjfa0djheKgDA6NP1wl30javskuu3oQ95ejbuJJxYx/sm056CAh51gXwQysVUmtEOZnPNvQB7DDpyi3SDh5bX8HbnIAC6BcXUZaFiDkGLkPGfay4HMwCgYIKoZIzj0EAwMDaAAwZQIxAPzZTnWdcvcxtLmP01U63RDZb6FigMgYyz5GlIYAfFUxd2uBZc98Y0DR6EqADdcCCgIwK1yZxAWH9w3xGbXFY8Kxv3t/+NHXwvROvT6EFohk8RSlDF+3aZNcYKCkf+s2dzf0aXVzZXJfZGF0YVggMf1tS55hvKxCGmlfM1uL0RSkdP6WyjWoVtZC7fF3xOBYYCLIEtxpnyVfy8yTPEfZ8eK8syArQKPuXTQKhcB1vg0TemMTFLNh+FGu7a7LH8ahalg5UkoUVRZDsVPSEyzH+a88WCzJxgsByH108doqWnjdhWEqluQl9esBtc70d3S8aA=="
+     }
+    },
+    "slotAllocation": {
+     "version": "bitgraph/slot/2",
+     "nonceB64": "tRtcoi43zms8cWNdN8ld7Mdhye29h+eFP34Mvdrp4wU=",
+     "counter": "54",
+     "epochId": "JcCgXDhFqjxEqBpE/5c8j+BeOElvISbpTQnguCDcnM4=",
+     "publicKeyB64": "RKNAvU6BGJtjuKyXoDB1DEr4vx4R0NoAJ1yKpuKWfso=",
+     "chainId": "bitgraph:main",
+     "floor": {
+      "network": "eip155:8453",
+      "number": "66088567",
+      "hashB64": "vWEwuVtSJk5Q4vsedPAWjIkZHCAq4M4VpiQUwV5NAdY="
+     },
+     "signatureB64": "lf0LJ4+n2nIkmGkZeZCK8MAmf6Wn0llYP8qFBal1MLxe9rWQyHwmfAUk+t4ezTt8u+oDlnhZRxzmd3fdgLAbAQ=="
+    }
+   },
+   "fileB64": "aXRzIGZsb29yIHdhcyBjaGFuZ2VkIGFmdGVyIHNpZ25pbmc=",
+   "expected": {
+    "verdict": "REJECT",
+    "reason": "slotAllocation signature verification failed"
+   },
+   "expectedWithRealInputs": "REJECT",
+   "refusedBy": [
+    "R3 TOT signature",
+    "R4 TOT bound to the spend"
+   ]
+  },
+  {
+   "name": "malformed-floor",
+   "description": "A floor holding a fourth field, signed over exactly that: the signature holds and the form does not.",
+   "receipt": {
+    "version": "bitgraph/1",
+    "artifact": {
+     "hashAlg": "sha256",
+     "digestB64": "5ZgUJDQMIahdklePt21zN56xJQMbO4NQJBbYn43cKJg="
+    },
+    "commit": {
+     "nonceB64": "j1+QRVZx5uodRigfyVDchZ1jGsLZPCz1GIHDRqMgMEo=",
+     "counter": "57",
+     "slotCounter": "56",
+     "slotHashB64": "DqQN9ELnntBE5gtcIZdgN/LUA2FLaIBTE7iLyF8oJTk=",
+     "epochId": "JcCgXDhFqjxEqBpE/5c8j+BeOElvISbpTQnguCDcnM4=",
+     "atomic": true,
+     "chainId": "bitgraph:main"
+    },
+    "signer": {
+     "publicKeyB64": "RKNAvU6BGJtjuKyXoDB1DEr4vx4R0NoAJ1yKpuKWfso=",
+     "signatureB64": "ygVAs2MrgcKsUutTXlje5Zi3IO9ADFODB6APb6Hp6Y3kquqzkBdo3cARLAnKeSmRYG4FaiIW5xBbbSj7v4T0Dw=="
+    },
+    "environment": {
+     "enforcement": "measured-tee",
+     "measurement": "fb83388880308076909a87f07c984bdb791998b573ecb84fb56e57dde9c9743cf4092969d95c6ac52bdb4d8f732e499f",
+     "attestation": {
+      "format": "aws-nitro",
+      "reportB64": "hEShATgioFkD6KdpbW9kdWxlX2lkeBxiaXRncmFwaC10b3QtdjItdGVzdC1lbmNsYXZlZmRpZ2VzdGZTSEEzODRpdGltZXN0YW1wGwAAAaJCRBp8ZHBjcnOiAFgw+4M4iIAwgHaQmofwfJhL23kZmLVz7LhPtW5X3enJdDz0CSlp2VxqxSvbTY9zLkmfAVgwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAa2NlcnRpZmljYXRlWQF1MIIBcTCB+KADAgECAgECMAoGCCqGSM49BAMDMCQxIjAgBgNVBAMMGWJpdGdyYXBoLXRvdC12MiBURVNUIHJvb3QwHhcNMjYwMTAxMDAwMDAwWhcNNDkxMjMxMjM1OTU5WjAkMSIwIAYDVQQDDBliaXRncmFwaC10b3QtdjIgVEVTVCBsZWFmMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEVOE6djUp+YH13amxFxteeFu0edvL67spM5wrKQsQwfE3OaAA4VwWsH1QdkM+DAVucx5HrYKLPFFM9r1iBe8YqL06hafoB5sxWJ0W3SFtbQ1OYAY7wU2XzZvPfZdCQz2rMAoGCCqGSM49BAMDA2gAMGUCMQDQH7Z6HeEuOOz/oQde8uZeR7nYGGntuBnSpaGiRsm8DObl7nz+Nl/qhJR/TLlZ6W0CMDqPzBXQp14nS0ErSt1xadGauNNKIEDrSexWJTFiVV4v+lu3OV1VtjvjEGTs7k6O8WhjYWJ1bmRsZYFZAXUwggFxMIH4oAMCAQICAQEwCgYIKoZIzj0EAwMwJDEiMCAGA1UEAwwZYml0Z3JhcGgtdG90LXYyIFRFU1Qgcm9vdDAeFw0yNjAxMDEwMDAwMDBaFw00OTEyMzEyMzU5NTlaMCQxIjAgBgNVBAMMGWJpdGdyYXBoLXRvdC12MiBURVNUIHJvb3QwdjAQBgcqhkjOPQIBBgUrgQQAIgNiAAQOOzTICdlOX/W3cgjfa0djheKgDA6NP1wl30javskuu3oQ95ejbuJJxYx/sm056CAh51gXwQysVUmtEOZnPNvQB7DDpyi3SDh5bX8HbnIAC6BcXUZaFiDkGLkPGfay4HMwCgYIKoZIzj0EAwMDaAAwZQIxAPzZTnWdcvcxtLmP01U63RDZb6FigMgYyz5GlIYAfFUxd2uBZc98Y0DR6EqADdcCCgIwK1yZxAWH9w3xGbXFY8Kxv3t/+NHXwvROvT6EFohk8RSlDF+3aZNcYKCkf+s2dzf0aXVzZXJfZGF0YVggkXrYNvkG3pOGUsKhN0cOYVuH6pmzDieGFINJLv4BA5tYYFK1AyiXmFAbFPkBrKeghv6tnd+K3AVJIpZNoB3fifK2fkaWIZjVXfOcMYlmEw2zCguA6qgiM5Kq/5I/8/8FZn+XIRsQjW9n4Ulf1EApARyizrMGDu6qAJHHKbV8gidC6Q=="
+     }
+    },
+    "slotAllocation": {
+     "version": "bitgraph/slot/2",
+     "nonceB64": "j1+QRVZx5uodRigfyVDchZ1jGsLZPCz1GIHDRqMgMEo=",
+     "counter": "56",
+     "epochId": "JcCgXDhFqjxEqBpE/5c8j+BeOElvISbpTQnguCDcnM4=",
+     "publicKeyB64": "RKNAvU6BGJtjuKyXoDB1DEr4vx4R0NoAJ1yKpuKWfso=",
+     "chainId": "bitgraph:main",
+     "floor": {
+      "network": "eip155:8453",
+      "number": "66088566",
+      "hashB64": "vWEwuVtSJk5Q4vsedPAWjIkZHCAq4M4VpiQUwV5NAdY=",
+      "digestB64": "5ZgUJDQMIahdklePt21zN56xJQMbO4NQJBbYn43cKJg="
+     },
+     "signatureB64": "OMQUQ8Fs+b6VUFO9VlYt4pGfUOtB0HC6vWAX1WJ+08h4GTWGi8rjZoMSh4DFtZK/7ga3ZBKzlccb/7vk7NgkCA=="
+    }
+   },
+   "fileB64": "aXRzIGZsb29yIGhvbGRzIGEgZmllbGQgaXQgbXVzdCBub3Q=",
+   "expected": {
+    "verdict": "REJECT",
+    "reason": "R1 form: slotAllocation.floor must hold exactly network, number and hashB64"
+   },
+   "expectedWithRealInputs": "REJECT",
+   "refusedBy": [
+    "R1 form"
+   ]
+  },
+  {
+   "name": "floor-on-slot-1",
+   "description": "A floor added to a bitgraph/slot/1 TOT. It is not under the signature, so it is refused, never read.",
+   "receipt": {
+    "version": "bitgraph/1",
+    "artifact": {
+     "hashAlg": "sha256",
+     "digestB64": "dLeBy+/BQydVqR7+ugw7iQdXlCJ74hOwrN2P7Ydwqj0="
+    },
+    "commit": {
+     "nonceB64": "EPLfiKRjbgj78KdYi8YlxOw3rPy3Zsn0AyzTFpVazU0=",
+     "counter": "59",
+     "slotCounter": "58",
+     "slotHashB64": "MqMBJVdgIigi+4VcCQxHidG4+9J5qjFHgd6OKXmWjjA=",
+     "epochId": "JcCgXDhFqjxEqBpE/5c8j+BeOElvISbpTQnguCDcnM4=",
+     "atomic": true,
+     "chainId": "bitgraph:main"
+    },
+    "signer": {
+     "publicKeyB64": "RKNAvU6BGJtjuKyXoDB1DEr4vx4R0NoAJ1yKpuKWfso=",
+     "signatureB64": "KS+VkVefVCRWyZ2kPVrpy5zUQRL0i7rYkhOi8JAORBmyPsCdWn6syw9fdb76ISLezKLMyiH1zHcxNr80LOjCBQ=="
+    },
+    "environment": {
+     "enforcement": "measured-tee",
+     "measurement": "fb83388880308076909a87f07c984bdb791998b573ecb84fb56e57dde9c9743cf4092969d95c6ac52bdb4d8f732e499f",
+     "attestation": {
+      "format": "aws-nitro",
+      "reportB64": "hEShATgioFkD6KdpbW9kdWxlX2lkeBxiaXRncmFwaC10b3QtdjItdGVzdC1lbmNsYXZlZmRpZ2VzdGZTSEEzODRpdGltZXN0YW1wGwAAAaJCRBp8ZHBjcnOiAFgw+4M4iIAwgHaQmofwfJhL23kZmLVz7LhPtW5X3enJdDz0CSlp2VxqxSvbTY9zLkmfAVgwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAa2NlcnRpZmljYXRlWQF1MIIBcTCB+KADAgECAgECMAoGCCqGSM49BAMDMCQxIjAgBgNVBAMMGWJpdGdyYXBoLXRvdC12MiBURVNUIHJvb3QwHhcNMjYwMTAxMDAwMDAwWhcNNDkxMjMxMjM1OTU5WjAkMSIwIAYDVQQDDBliaXRncmFwaC10b3QtdjIgVEVTVCBsZWFmMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEVOE6djUp+YH13amxFxteeFu0edvL67spM5wrKQsQwfE3OaAA4VwWsH1QdkM+DAVucx5HrYKLPFFM9r1iBe8YqL06hafoB5sxWJ0W3SFtbQ1OYAY7wU2XzZvPfZdCQz2rMAoGCCqGSM49BAMDA2gAMGUCMQDQH7Z6HeEuOOz/oQde8uZeR7nYGGntuBnSpaGiRsm8DObl7nz+Nl/qhJR/TLlZ6W0CMDqPzBXQp14nS0ErSt1xadGauNNKIEDrSexWJTFiVV4v+lu3OV1VtjvjEGTs7k6O8WhjYWJ1bmRsZYFZAXUwggFxMIH4oAMCAQICAQEwCgYIKoZIzj0EAwMwJDEiMCAGA1UEAwwZYml0Z3JhcGgtdG90LXYyIFRFU1Qgcm9vdDAeFw0yNjAxMDEwMDAwMDBaFw00OTEyMzEyMzU5NTlaMCQxIjAgBgNVBAMMGWJpdGdyYXBoLXRvdC12MiBURVNUIHJvb3QwdjAQBgcqhkjOPQIBBgUrgQQAIgNiAAQOOzTICdlOX/W3cgjfa0djheKgDA6NP1wl30javskuu3oQ95ejbuJJxYx/sm056CAh51gXwQysVUmtEOZnPNvQB7DDpyi3SDh5bX8HbnIAC6BcXUZaFiDkGLkPGfay4HMwCgYIKoZIzj0EAwMDaAAwZQIxAPzZTnWdcvcxtLmP01U63RDZb6FigMgYyz5GlIYAfFUxd2uBZc98Y0DR6EqADdcCCgIwK1yZxAWH9w3xGbXFY8Kxv3t/+NHXwvROvT6EFohk8RSlDF+3aZNcYKCkf+s2dzf0aXVzZXJfZGF0YVggxvAJ2WbxVjLLrEIAG8f84qyUo0rEEngyrWo1thbnl4hYYIJZqJmUtYMfem8suwdObS+bht2qejUbq7YvVVER4LN4h6NXPbB8QDezM/7pPnTxbCk3dFNBv+rkdK7v0c5jeB35SNaPYlfjjqb1e5iNTInM3Qnnoag1x8oxIBSh3KGzCw=="
+     }
+    },
+    "slotAllocation": {
+     "version": "bitgraph/slot/1",
+     "nonceB64": "EPLfiKRjbgj78KdYi8YlxOw3rPy3Zsn0AyzTFpVazU0=",
+     "counter": "58",
+     "epochId": "JcCgXDhFqjxEqBpE/5c8j+BeOElvISbpTQnguCDcnM4=",
+     "publicKeyB64": "RKNAvU6BGJtjuKyXoDB1DEr4vx4R0NoAJ1yKpuKWfso=",
+     "chainId": "bitgraph:main",
+     "signatureB64": "MHKnD1Lw5IEVIulvnGuXDli+xfURpesqmVe3hkKUG48JZnTYelcf/Vw1f8CE/MyPE4KNw43X8B5M/j7tFAqnCw==",
+     "floor": {
+      "network": "eip155:8453",
+      "number": "66088566",
+      "hashB64": "vWEwuVtSJk5Q4vsedPAWjIkZHCAq4M4VpiQUwV5NAdY="
+     }
+    }
+   },
+   "fileB64": "YSBmbG9vciBhZGRlZCB0byBhIHNsb3QvMSBUT1Q=",
+   "expected": {
+    "verdict": "REJECT",
+    "reason": "R1 form: slotAllocation.floor is only signed in a bitgraph/slot/2 record; this record is not one"
+   },
+   "expectedWithRealInputs": "REJECT",
+   "refusedBy": [
+    "R1 form"
+   ]
+  },
+  {
+   "name": "extra-field",
+   "description": "A bitgraph/slot/2 TOT with an unsigned field beside its own.",
+   "receipt": {
+    "version": "bitgraph/1",
+    "artifact": {
+     "hashAlg": "sha256",
+     "digestB64": "XAv0NH2cMdHQ4Yrc+VTQvX78EZevmLoxFoNEQ2D2PRQ="
+    },
+    "commit": {
+     "nonceB64": "QyD2P6qvaJKGSO12Lt9W1PMYpuuhpc9+SQPNSStPRqI=",
+     "counter": "61",
+     "slotCounter": "60",
+     "slotHashB64": "FOKIFmiTNR2rHI4QQnrMjF5vFTqgG26tYRbfXFEoWZs=",
+     "epochId": "JcCgXDhFqjxEqBpE/5c8j+BeOElvISbpTQnguCDcnM4=",
+     "atomic": true,
+     "chainId": "bitgraph:main"
+    },
+    "signer": {
+     "publicKeyB64": "RKNAvU6BGJtjuKyXoDB1DEr4vx4R0NoAJ1yKpuKWfso=",
+     "signatureB64": "617EQxaYvLp/ESZyZxjbtcZhfLnp3g9suUDAGICI4bQ9N7BRdKeZA1FRxt4q4UlAwyG/zGYdFdYAvuyjcZIOAA=="
+    },
+    "environment": {
+     "enforcement": "measured-tee",
+     "measurement": "fb83388880308076909a87f07c984bdb791998b573ecb84fb56e57dde9c9743cf4092969d95c6ac52bdb4d8f732e499f",
+     "attestation": {
+      "format": "aws-nitro",
+      "reportB64": "hEShATgioFkD6KdpbW9kdWxlX2lkeBxiaXRncmFwaC10b3QtdjItdGVzdC1lbmNsYXZlZmRpZ2VzdGZTSEEzODRpdGltZXN0YW1wGwAAAaJCRBp8ZHBjcnOiAFgw+4M4iIAwgHaQmofwfJhL23kZmLVz7LhPtW5X3enJdDz0CSlp2VxqxSvbTY9zLkmfAVgwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAa2NlcnRpZmljYXRlWQF1MIIBcTCB+KADAgECAgECMAoGCCqGSM49BAMDMCQxIjAgBgNVBAMMGWJpdGdyYXBoLXRvdC12MiBURVNUIHJvb3QwHhcNMjYwMTAxMDAwMDAwWhcNNDkxMjMxMjM1OTU5WjAkMSIwIAYDVQQDDBliaXRncmFwaC10b3QtdjIgVEVTVCBsZWFmMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEVOE6djUp+YH13amxFxteeFu0edvL67spM5wrKQsQwfE3OaAA4VwWsH1QdkM+DAVucx5HrYKLPFFM9r1iBe8YqL06hafoB5sxWJ0W3SFtbQ1OYAY7wU2XzZvPfZdCQz2rMAoGCCqGSM49BAMDA2gAMGUCMQDQH7Z6HeEuOOz/oQde8uZeR7nYGGntuBnSpaGiRsm8DObl7nz+Nl/qhJR/TLlZ6W0CMDqPzBXQp14nS0ErSt1xadGauNNKIEDrSexWJTFiVV4v+lu3OV1VtjvjEGTs7k6O8WhjYWJ1bmRsZYFZAXUwggFxMIH4oAMCAQICAQEwCgYIKoZIzj0EAwMwJDEiMCAGA1UEAwwZYml0Z3JhcGgtdG90LXYyIFRFU1Qgcm9vdDAeFw0yNjAxMDEwMDAwMDBaFw00OTEyMzEyMzU5NTlaMCQxIjAgBgNVBAMMGWJpdGdyYXBoLXRvdC12MiBURVNUIHJvb3QwdjAQBgcqhkjOPQIBBgUrgQQAIgNiAAQOOzTICdlOX/W3cgjfa0djheKgDA6NP1wl30javskuu3oQ95ejbuJJxYx/sm056CAh51gXwQysVUmtEOZnPNvQB7DDpyi3SDh5bX8HbnIAC6BcXUZaFiDkGLkPGfay4HMwCgYIKoZIzj0EAwMDaAAwZQIxAPzZTnWdcvcxtLmP01U63RDZb6FigMgYyz5GlIYAfFUxd2uBZc98Y0DR6EqADdcCCgIwK1yZxAWH9w3xGbXFY8Kxv3t/+NHXwvROvT6EFohk8RSlDF+3aZNcYKCkf+s2dzf0aXVzZXJfZGF0YVggD2rZfP1LlzMjFQ2KQ+ASiDwq7TS1wxghND4WmF85BxdYYMxnz1ssuO1utoADOyj0f22QTcnpV5gWb5Zl7GvEX98yaXaKDxeb34JNzhVpPe8yNXb7u+IU12Qgbywj7KD2s2f5yePc1SosHnp9plnWtNNIlAj5LeIFqDP7pkdLZAMVQQ=="
+     }
+    },
+    "slotAllocation": {
+     "version": "bitgraph/slot/2",
+     "nonceB64": "QyD2P6qvaJKGSO12Lt9W1PMYpuuhpc9+SQPNSStPRqI=",
+     "counter": "60",
+     "epochId": "JcCgXDhFqjxEqBpE/5c8j+BeOElvISbpTQnguCDcnM4=",
+     "publicKeyB64": "RKNAvU6BGJtjuKyXoDB1DEr4vx4R0NoAJ1yKpuKWfso=",
+     "chainId": "bitgraph:main",
+     "floor": {
+      "network": "eip155:8453",
+      "number": "66088566",
+      "hashB64": "vWEwuVtSJk5Q4vsedPAWjIkZHCAq4M4VpiQUwV5NAdY="
+     },
+     "signatureB64": "Ihx1AuZZCPLINtwqWgPUFWkJFpT6Sy1y4NJJf05wzm3dNj50LNJ5BACX92vaEOXMWAm4tILmsKGYnglAXSE8BA==",
+     "note": "unsigned"
+    }
+   },
+   "fileB64": "YSBzbG90LzIgVE9UIHdpdGggYSBmaWVsZCBiZXNpZGUgaXRzIG93bg==",
+   "expected": {
+    "verdict": "REJECT",
+    "reason": "R1 form: a bitgraph/slot/2 slotAllocation must hold exactly its listed fields"
+   },
+   "expectedWithRealInputs": "REJECT",
+   "refusedBy": [
+    "R1 form"
+   ]
+  },
+  {
+   "name": "stale-floor",
+   "description": "A real block as the floor, attested ninety seconds after that block's time: accepted, its floor confirmed and flagged stale.",
+   "receipt": {
+    "version": "bitgraph/1",
+    "artifact": {
+     "hashAlg": "sha256",
+     "digestB64": "mvwr0JIQ22JhQFeQH7DPv96r5zRr4iEQMTWrQTrynlg="
+    },
+    "commit": {
+     "nonceB64": "/NilgVOdjeLTlt6RxTryC6ZyAd9dkRN9q+zDOls3jdE=",
+     "counter": "63",
+     "slotCounter": "62",
+     "slotHashB64": "G775geRXqxrQpzdoW4rdnOKj7VrQP77XGiDi3bsaALE=",
+     "epochId": "JcCgXDhFqjxEqBpE/5c8j+BeOElvISbpTQnguCDcnM4=",
+     "atomic": true,
+     "chainId": "bitgraph:main"
+    },
+    "signer": {
+     "publicKeyB64": "RKNAvU6BGJtjuKyXoDB1DEr4vx4R0NoAJ1yKpuKWfso=",
+     "signatureB64": "FtPDtQbAyOEE+EwWrrJX/IPe/Bms35byPnEKZ4bZyxrUN+qSp8becmgGMvV+mBgqt0W77B2FVkCe+JmbUBrBBw=="
+    },
+    "environment": {
+     "enforcement": "measured-tee",
+     "measurement": "fb83388880308076909a87f07c984bdb791998b573ecb84fb56e57dde9c9743cf4092969d95c6ac52bdb4d8f732e499f",
+     "attestation": {
+      "format": "aws-nitro",
+      "reportB64": "hEShATgioFkD6KdpbW9kdWxlX2lkeBxiaXRncmFwaC10b3QtdjItdGVzdC1lbmNsYXZlZmRpZ2VzdGZTSEEzODRpdGltZXN0YW1wGwAAAaJCRXhwZHBjcnOiAFgw+4M4iIAwgHaQmofwfJhL23kZmLVz7LhPtW5X3enJdDz0CSlp2VxqxSvbTY9zLkmfAVgwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAa2NlcnRpZmljYXRlWQF1MIIBcTCB+KADAgECAgECMAoGCCqGSM49BAMDMCQxIjAgBgNVBAMMGWJpdGdyYXBoLXRvdC12MiBURVNUIHJvb3QwHhcNMjYwMTAxMDAwMDAwWhcNNDkxMjMxMjM1OTU5WjAkMSIwIAYDVQQDDBliaXRncmFwaC10b3QtdjIgVEVTVCBsZWFmMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEVOE6djUp+YH13amxFxteeFu0edvL67spM5wrKQsQwfE3OaAA4VwWsH1QdkM+DAVucx5HrYKLPFFM9r1iBe8YqL06hafoB5sxWJ0W3SFtbQ1OYAY7wU2XzZvPfZdCQz2rMAoGCCqGSM49BAMDA2gAMGUCMQDQH7Z6HeEuOOz/oQde8uZeR7nYGGntuBnSpaGiRsm8DObl7nz+Nl/qhJR/TLlZ6W0CMDqPzBXQp14nS0ErSt1xadGauNNKIEDrSexWJTFiVV4v+lu3OV1VtjvjEGTs7k6O8WhjYWJ1bmRsZYFZAXUwggFxMIH4oAMCAQICAQEwCgYIKoZIzj0EAwMwJDEiMCAGA1UEAwwZYml0Z3JhcGgtdG90LXYyIFRFU1Qgcm9vdDAeFw0yNjAxMDEwMDAwMDBaFw00OTEyMzEyMzU5NTlaMCQxIjAgBgNVBAMMGWJpdGdyYXBoLXRvdC12MiBURVNUIHJvb3QwdjAQBgcqhkjOPQIBBgUrgQQAIgNiAAQOOzTICdlOX/W3cgjfa0djheKgDA6NP1wl30javskuu3oQ95ejbuJJxYx/sm056CAh51gXwQysVUmtEOZnPNvQB7DDpyi3SDh5bX8HbnIAC6BcXUZaFiDkGLkPGfay4HMwCgYIKoZIzj0EAwMDaAAwZQIxAPzZTnWdcvcxtLmP01U63RDZb6FigMgYyz5GlIYAfFUxd2uBZc98Y0DR6EqADdcCCgIwK1yZxAWH9w3xGbXFY8Kxv3t/+NHXwvROvT6EFohk8RSlDF+3aZNcYKCkf+s2dzf0aXVzZXJfZGF0YVggIGlBwpUw7dygAKFogQdaZ4WisQR1NFwWtTMfU1DTmO9YYOXQdLA394cPJfb3GMUjCbNUn3ws+ThVNsyckvtJ4oTLd4xkG7MykVU4LBA6VOc+vwbTuknOslir+R+/mg+iOJXCRyfGwmfjQrl0pJV+AH/G3XtcG9JyHwmMwvRl2Wnptw=="
+     }
+    },
+    "slotAllocation": {
+     "version": "bitgraph/slot/2",
+     "nonceB64": "/NilgVOdjeLTlt6RxTryC6ZyAd9dkRN9q+zDOls3jdE=",
+     "counter": "62",
+     "epochId": "JcCgXDhFqjxEqBpE/5c8j+BeOElvISbpTQnguCDcnM4=",
+     "publicKeyB64": "RKNAvU6BGJtjuKyXoDB1DEr4vx4R0NoAJ1yKpuKWfso=",
+     "chainId": "bitgraph:main",
+     "floor": {
+      "network": "eip155:8453",
+      "number": "66088566",
+      "hashB64": "vWEwuVtSJk5Q4vsedPAWjIkZHCAq4M4VpiQUwV5NAdY="
+     },
+     "signatureB64": "P0tzqDLTnBKmAf9INIQGc4H0W3JMN0wdJ4saBR9v0OKF6ASqbZZKoeYcarSYh/niyHIe/wltMVE90IoV1JL2Aw=="
+    }
+   },
+   "fileB64": "aXRzIGZsb29yIGlzIGEgcmVhbCBibG9jaywgbmluZXR5IHNlY29uZHMgb2xk",
+   "expected": {
+    "verdict": "ACCEPT",
+    "attestedAt": "2026-12-04T18:16:18.800Z",
+    "floor": {
+     "network": "eip155:8453",
+     "number": "66088566",
+     "hashB64": "vWEwuVtSJk5Q4vsedPAWjIkZHCAq4M4VpiQUwV5NAdY="
+    }
+   },
+   "expectedFloor": {
+    "status": "confirmed",
+    "attestedAtMs": 1796408178800,
+    "blockTimeMs": 1796408088800,
+    "timeBoundByHash": true,
+    "gapMs": 90000,
+    "stale": true
+   },
+   "expectedWithRealInputs": "REJECT",
+   "refusedBy": []
+  },
+  {
+   "name": "clock-ahead",
+   "description": "Attested 300 ms before its floor block's own time: two clocks. Accepted, confirmed, a negative gap, not stale.",
+   "receipt": {
+    "version": "bitgraph/1",
+    "artifact": {
+     "hashAlg": "sha256",
+     "digestB64": "AZFe4vjpP8/EbTcWQKACoO0H9tSVzKZq8ayVSki5YZk="
+    },
+    "commit": {
+     "nonceB64": "76U5x9OUjWRD7Er9+MAQMtJJRspLWi2AMV1uW37TbPw=",
+     "counter": "65",
+     "slotCounter": "64",
+     "slotHashB64": "5kmpgRuogJVDV5r9WSf5a6dNiTXR7+iGV+9SL1B5Y3Q=",
+     "epochId": "JcCgXDhFqjxEqBpE/5c8j+BeOElvISbpTQnguCDcnM4=",
+     "atomic": true,
+     "chainId": "bitgraph:main"
+    },
+    "signer": {
+     "publicKeyB64": "RKNAvU6BGJtjuKyXoDB1DEr4vx4R0NoAJ1yKpuKWfso=",
+     "signatureB64": "qJDhkTCIs9oKm77m7k9NVNj1kNyzo7IKHuXWCX83XrDQ2L7gFsCeGmGC0+LApVdSQ5wtBMsg77HEoWHdTVHfBA=="
+    },
+    "environment": {
+     "enforcement": "measured-tee",
+     "measurement": "fb83388880308076909a87f07c984bdb791998b573ecb84fb56e57dde9c9743cf4092969d95c6ac52bdb4d8f732e499f",
+     "attestation": {
+      "format": "aws-nitro",
+      "reportB64": "hEShATgioFkD6KdpbW9kdWxlX2lkeBxiaXRncmFwaC10b3QtdjItdGVzdC1lbmNsYXZlZmRpZ2VzdGZTSEEzODRpdGltZXN0YW1wGwAAAaJCRBe0ZHBjcnOiAFgw+4M4iIAwgHaQmofwfJhL23kZmLVz7LhPtW5X3enJdDz0CSlp2VxqxSvbTY9zLkmfAVgwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAa2NlcnRpZmljYXRlWQF1MIIBcTCB+KADAgECAgECMAoGCCqGSM49BAMDMCQxIjAgBgNVBAMMGWJpdGdyYXBoLXRvdC12MiBURVNUIHJvb3QwHhcNMjYwMTAxMDAwMDAwWhcNNDkxMjMxMjM1OTU5WjAkMSIwIAYDVQQDDBliaXRncmFwaC10b3QtdjIgVEVTVCBsZWFmMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEVOE6djUp+YH13amxFxteeFu0edvL67spM5wrKQsQwfE3OaAA4VwWsH1QdkM+DAVucx5HrYKLPFFM9r1iBe8YqL06hafoB5sxWJ0W3SFtbQ1OYAY7wU2XzZvPfZdCQz2rMAoGCCqGSM49BAMDA2gAMGUCMQDQH7Z6HeEuOOz/oQde8uZeR7nYGGntuBnSpaGiRsm8DObl7nz+Nl/qhJR/TLlZ6W0CMDqPzBXQp14nS0ErSt1xadGauNNKIEDrSexWJTFiVV4v+lu3OV1VtjvjEGTs7k6O8WhjYWJ1bmRsZYFZAXUwggFxMIH4oAMCAQICAQEwCgYIKoZIzj0EAwMwJDEiMCAGA1UEAwwZYml0Z3JhcGgtdG90LXYyIFRFU1Qgcm9vdDAeFw0yNjAxMDEwMDAwMDBaFw00OTEyMzEyMzU5NTlaMCQxIjAgBgNVBAMMGWJpdGdyYXBoLXRvdC12MiBURVNUIHJvb3QwdjAQBgcqhkjOPQIBBgUrgQQAIgNiAAQOOzTICdlOX/W3cgjfa0djheKgDA6NP1wl30javskuu3oQ95ejbuJJxYx/sm056CAh51gXwQysVUmtEOZnPNvQB7DDpyi3SDh5bX8HbnIAC6BcXUZaFiDkGLkPGfay4HMwCgYIKoZIzj0EAwMDaAAwZQIxAPzZTnWdcvcxtLmP01U63RDZb6FigMgYyz5GlIYAfFUxd2uBZc98Y0DR6EqADdcCCgIwK1yZxAWH9w3xGbXFY8Kxv3t/+NHXwvROvT6EFohk8RSlDF+3aZNcYKCkf+s2dzf0aXVzZXJfZGF0YVggjavyOQyC6w6OEYZHhxpkzLHDKyn9LcKkMlDYfmfAt1xYYFI9z0RjNbbM/Dpel/DmIBqechILPwzyWx4iSZV9ugFTtFfL5/JPpaOBazDygTlWSUrafAbEEcdtmqb+ukWHYTSoQlx/jaPSN0x/29d3D6E+sOf1bK9UcFUwEVgeDz76Rg=="
+     }
+    },
+    "slotAllocation": {
+     "version": "bitgraph/slot/2",
+     "nonceB64": "76U5x9OUjWRD7Er9+MAQMtJJRspLWi2AMV1uW37TbPw=",
+     "counter": "64",
+     "epochId": "JcCgXDhFqjxEqBpE/5c8j+BeOElvISbpTQnguCDcnM4=",
+     "publicKeyB64": "RKNAvU6BGJtjuKyXoDB1DEr4vx4R0NoAJ1yKpuKWfso=",
+     "chainId": "bitgraph:main",
+     "floor": {
+      "network": "eip155:8453",
+      "number": "66088566",
+      "hashB64": "vWEwuVtSJk5Q4vsedPAWjIkZHCAq4M4VpiQUwV5NAdY="
+     },
+     "signatureB64": "dWKOdmZdjGffyjSwqnF92PrPaA0tie8o6QLz9kXB+Cp3cQpUmNvgHCPq+OHulcSxwc8Hz0ACLQaUYUEKS6i9CQ=="
+    }
+   },
+   "fileB64": "YXR0ZXN0ZWQgYmVmb3JlIGl0cyBmbG9vciBibG9jaydzIG93biB0aW1l",
+   "expected": {
+    "verdict": "ACCEPT",
+    "attestedAt": "2026-12-04T18:14:48.500Z",
+    "floor": {
+     "network": "eip155:8453",
+     "number": "66088566",
+     "hashB64": "vWEwuVtSJk5Q4vsedPAWjIkZHCAq4M4VpiQUwV5NAdY="
+    }
+   },
+   "expectedFloor": {
+    "status": "confirmed",
+    "attestedAtMs": 1796408088500,
+    "blockTimeMs": 1796408088800,
+    "timeBoundByHash": true,
+    "gapMs": -300,
+    "stale": false
+   },
+   "expectedWithRealInputs": "REJECT",
+   "refusedBy": []
+  },
+  {
+   "name": "unknown-hash",
+   "description": "A floor naming a hash the chain does not hold at that number: accepted, the floor not confirmed.",
+   "receipt": {
+    "version": "bitgraph/1",
+    "artifact": {
+     "hashAlg": "sha256",
+     "digestB64": "kAjydinScTdcJKqj8D8V1xFmukWDT+CLmpSG0+WG+I4="
+    },
+    "commit": {
+     "nonceB64": "JkxqKFrG16rHOtXpzX0aacfQTpq3i+wsAlzguKR3J6c=",
+     "counter": "67",
+     "slotCounter": "66",
+     "slotHashB64": "vHfhVTZDEzO4VkKgaZoply5KI9Bkki2WHo9t0FKkESY=",
+     "epochId": "JcCgXDhFqjxEqBpE/5c8j+BeOElvISbpTQnguCDcnM4=",
+     "atomic": true,
+     "chainId": "bitgraph:main"
+    },
+    "signer": {
+     "publicKeyB64": "RKNAvU6BGJtjuKyXoDB1DEr4vx4R0NoAJ1yKpuKWfso=",
+     "signatureB64": "t7V6qnm9WOzs19f5+ppg+hnY84pydkWjJlFebFe6qHIleJwtqUg/ov3t7+o1vDWwAIBCnecbwdNjkwMI4838DQ=="
+    },
+    "environment": {
+     "enforcement": "measured-tee",
+     "measurement": "fb83388880308076909a87f07c984bdb791998b573ecb84fb56e57dde9c9743cf4092969d95c6ac52bdb4d8f732e499f",
+     "attestation": {
+      "format": "aws-nitro",
+      "reportB64": "hEShATgioFkD6KdpbW9kdWxlX2lkeBxiaXRncmFwaC10b3QtdjItdGVzdC1lbmNsYXZlZmRpZ2VzdGZTSEEzODRpdGltZXN0YW1wGwAAAaJCRBp8ZHBjcnOiAFgw+4M4iIAwgHaQmofwfJhL23kZmLVz7LhPtW5X3enJdDz0CSlp2VxqxSvbTY9zLkmfAVgwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAa2NlcnRpZmljYXRlWQF1MIIBcTCB+KADAgECAgECMAoGCCqGSM49BAMDMCQxIjAgBgNVBAMMGWJpdGdyYXBoLXRvdC12MiBURVNUIHJvb3QwHhcNMjYwMTAxMDAwMDAwWhcNNDkxMjMxMjM1OTU5WjAkMSIwIAYDVQQDDBliaXRncmFwaC10b3QtdjIgVEVTVCBsZWFmMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEVOE6djUp+YH13amxFxteeFu0edvL67spM5wrKQsQwfE3OaAA4VwWsH1QdkM+DAVucx5HrYKLPFFM9r1iBe8YqL06hafoB5sxWJ0W3SFtbQ1OYAY7wU2XzZvPfZdCQz2rMAoGCCqGSM49BAMDA2gAMGUCMQDQH7Z6HeEuOOz/oQde8uZeR7nYGGntuBnSpaGiRsm8DObl7nz+Nl/qhJR/TLlZ6W0CMDqPzBXQp14nS0ErSt1xadGauNNKIEDrSexWJTFiVV4v+lu3OV1VtjvjEGTs7k6O8WhjYWJ1bmRsZYFZAXUwggFxMIH4oAMCAQICAQEwCgYIKoZIzj0EAwMwJDEiMCAGA1UEAwwZYml0Z3JhcGgtdG90LXYyIFRFU1Qgcm9vdDAeFw0yNjAxMDEwMDAwMDBaFw00OTEyMzEyMzU5NTlaMCQxIjAgBgNVBAMMGWJpdGdyYXBoLXRvdC12MiBURVNUIHJvb3QwdjAQBgcqhkjOPQIBBgUrgQQAIgNiAAQOOzTICdlOX/W3cgjfa0djheKgDA6NP1wl30javskuu3oQ95ejbuJJxYx/sm056CAh51gXwQysVUmtEOZnPNvQB7DDpyi3SDh5bX8HbnIAC6BcXUZaFiDkGLkPGfay4HMwCgYIKoZIzj0EAwMDaAAwZQIxAPzZTnWdcvcxtLmP01U63RDZb6FigMgYyz5GlIYAfFUxd2uBZc98Y0DR6EqADdcCCgIwK1yZxAWH9w3xGbXFY8Kxv3t/+NHXwvROvT6EFohk8RSlDF+3aZNcYKCkf+s2dzf0aXVzZXJfZGF0YVgg+bFvTK9G10ajOtRr2txHvCoMFBT5/JaWaouA9ycObs5YYENeAsKWxER5nfPRwTKvQJ4/fXNd+A7GuJFvlOgoz/0g/SjiX6Yyp0EZAkfqb49RXQL2hY+fAyxmWWx2gahWyj3so2LIaH2Tn0nzEvupwbtmSRXQ1z9/VAQAUfufem2Wjg=="
+     }
+    },
+    "slotAllocation": {
+     "version": "bitgraph/slot/2",
+     "nonceB64": "JkxqKFrG16rHOtXpzX0aacfQTpq3i+wsAlzguKR3J6c=",
+     "counter": "66",
+     "epochId": "JcCgXDhFqjxEqBpE/5c8j+BeOElvISbpTQnguCDcnM4=",
+     "publicKeyB64": "RKNAvU6BGJtjuKyXoDB1DEr4vx4R0NoAJ1yKpuKWfso=",
+     "chainId": "bitgraph:main",
+     "floor": {
+      "network": "eip155:8453",
+      "number": "66088566",
+      "hashB64": "qpieHmSYSkX4YFLRURWLNlM+2Yj3n7xVu+zPXDvMs+0="
+     },
+     "signatureB64": "/UKAJU4Cym/+6Jo8qQ+clp4Y/u1sp8QG/dap2TMKZTB2/Wo2HnzMyScUJyQleorjH+JQybRl0IFUngXu42JQDA=="
+    }
+   },
+   "fileB64": "aXRzIGZsb29yIG5hbWVzIGEgaGFzaCB0aGUgY2hhaW4gZG9lcyBub3QgaG9sZA==",
+   "expected": {
+    "verdict": "ACCEPT",
+    "attestedAt": "2026-12-04T18:14:49.212Z",
+    "floor": {
+     "network": "eip155:8453",
+     "number": "66088566",
+     "hashB64": "qpieHmSYSkX4YFLRURWLNlM+2Yj3n7xVu+zPXDvMs+0="
+    }
+   },
+   "expectedFloor": {
+    "status": "not-confirmed",
+    "attestedAtMs": 1796408089212,
+    "detail": "block 66088566 on Base has another hash"
+   },
+   "expectedWithRealInputs": "REJECT",
+   "refusedBy": []
+  },
+  {
+   "name": "unknown-block",
+   "description": "A floor naming a block number the chain has no block at: accepted, the floor not confirmed.",
+   "receipt": {
+    "version": "bitgraph/1",
+    "artifact": {
+     "hashAlg": "sha256",
+     "digestB64": "1PxsMpBw3BGVpwgqVLsLZFTOMGH+YOMycF6c6NNtBY8="
+    },
+    "commit": {
+     "nonceB64": "6irrf0PdsEvhj7f5857Z0yOzIVbZx0gcvkd8sr6esb0=",
+     "counter": "69",
+     "slotCounter": "68",
+     "slotHashB64": "+PeSn6oR1L1wtmhiu3KWVDzElW3D7UaHI6GKG8nMfSg=",
+     "epochId": "JcCgXDhFqjxEqBpE/5c8j+BeOElvISbpTQnguCDcnM4=",
+     "atomic": true,
+     "chainId": "bitgraph:main"
+    },
+    "signer": {
+     "publicKeyB64": "RKNAvU6BGJtjuKyXoDB1DEr4vx4R0NoAJ1yKpuKWfso=",
+     "signatureB64": "+VssbKwI2w9NvYmqyhfBmyfiuYaGHtV5hY5pQDv3yPTuX9byPlSK5275ZrSt4QITkLucEW0VVnAVHFGIXjtBAA=="
+    },
+    "environment": {
+     "enforcement": "measured-tee",
+     "measurement": "fb83388880308076909a87f07c984bdb791998b573ecb84fb56e57dde9c9743cf4092969d95c6ac52bdb4d8f732e499f",
+     "attestation": {
+      "format": "aws-nitro",
+      "reportB64": "hEShATgioFkD6KdpbW9kdWxlX2lkeBxiaXRncmFwaC10b3QtdjItdGVzdC1lbmNsYXZlZmRpZ2VzdGZTSEEzODRpdGltZXN0YW1wGwAAAaJCRBp8ZHBjcnOiAFgw+4M4iIAwgHaQmofwfJhL23kZmLVz7LhPtW5X3enJdDz0CSlp2VxqxSvbTY9zLkmfAVgwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAa2NlcnRpZmljYXRlWQF1MIIBcTCB+KADAgECAgECMAoGCCqGSM49BAMDMCQxIjAgBgNVBAMMGWJpdGdyYXBoLXRvdC12MiBURVNUIHJvb3QwHhcNMjYwMTAxMDAwMDAwWhcNNDkxMjMxMjM1OTU5WjAkMSIwIAYDVQQDDBliaXRncmFwaC10b3QtdjIgVEVTVCBsZWFmMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEVOE6djUp+YH13amxFxteeFu0edvL67spM5wrKQsQwfE3OaAA4VwWsH1QdkM+DAVucx5HrYKLPFFM9r1iBe8YqL06hafoB5sxWJ0W3SFtbQ1OYAY7wU2XzZvPfZdCQz2rMAoGCCqGSM49BAMDA2gAMGUCMQDQH7Z6HeEuOOz/oQde8uZeR7nYGGntuBnSpaGiRsm8DObl7nz+Nl/qhJR/TLlZ6W0CMDqPzBXQp14nS0ErSt1xadGauNNKIEDrSexWJTFiVV4v+lu3OV1VtjvjEGTs7k6O8WhjYWJ1bmRsZYFZAXUwggFxMIH4oAMCAQICAQEwCgYIKoZIzj0EAwMwJDEiMCAGA1UEAwwZYml0Z3JhcGgtdG90LXYyIFRFU1Qgcm9vdDAeFw0yNjAxMDEwMDAwMDBaFw00OTEyMzEyMzU5NTlaMCQxIjAgBgNVBAMMGWJpdGdyYXBoLXRvdC12MiBURVNUIHJvb3QwdjAQBgcqhkjOPQIBBgUrgQQAIgNiAAQOOzTICdlOX/W3cgjfa0djheKgDA6NP1wl30javskuu3oQ95ejbuJJxYx/sm056CAh51gXwQysVUmtEOZnPNvQB7DDpyi3SDh5bX8HbnIAC6BcXUZaFiDkGLkPGfay4HMwCgYIKoZIzj0EAwMDaAAwZQIxAPzZTnWdcvcxtLmP01U63RDZb6FigMgYyz5GlIYAfFUxd2uBZc98Y0DR6EqADdcCCgIwK1yZxAWH9w3xGbXFY8Kxv3t/+NHXwvROvT6EFohk8RSlDF+3aZNcYKCkf+s2dzf0aXVzZXJfZGF0YVgg4NKIQtgA+A/YXX+d9LDGWdwD7oUD4SAMutakFlDrCU1YYIM1EpHr8X1AeIUigRulJMl8V9WkvTPz5NNsQizrFXyqyJ7zgAV4k6oTuXRriUgSgz5Hw/Ux0PSKH7QKoX4KTQLsr6y5Xtl38683+wq7Dpv/P49VI8JVvUuDfNr45eNuYA=="
+     }
+    },
+    "slotAllocation": {
+     "version": "bitgraph/slot/2",
+     "nonceB64": "6irrf0PdsEvhj7f5857Z0yOzIVbZx0gcvkd8sr6esb0=",
+     "counter": "68",
+     "epochId": "JcCgXDhFqjxEqBpE/5c8j+BeOElvISbpTQnguCDcnM4=",
+     "publicKeyB64": "RKNAvU6BGJtjuKyXoDB1DEr4vx4R0NoAJ1yKpuKWfso=",
+     "chainId": "bitgraph:main",
+     "floor": {
+      "network": "eip155:8453",
+      "number": "9999999999",
+      "hashB64": "TbdMJNgQ4aCsivgjkuTuXOugx9Y13x6yYwFqSsB2zC0="
+     },
+     "signatureB64": "/J9rCVqp/iSSMgtigLgrkIuIFr6Ixc2g7KTi6+XH5Rq5gwOdP3SvGXUQeSYUr/S16nCOL6C6heRIOqc55/KhBA=="
+    }
+   },
+   "fileB64": "aXRzIGZsb29yIG5hbWVzIGEgYmxvY2sgdGhlIGNoYWluIGhhcyBub3QgbWFkZQ==",
+   "expected": {
+    "verdict": "ACCEPT",
+    "attestedAt": "2026-12-04T18:14:49.212Z",
+    "floor": {
+     "network": "eip155:8453",
+     "number": "9999999999",
+     "hashB64": "TbdMJNgQ4aCsivgjkuTuXOugx9Y13x6yYwFqSsB2zC0="
+    }
+   },
+   "expectedFloor": {
+    "status": "not-confirmed",
+    "attestedAtMs": 1796408089212,
+    "detail": "Base has no block 9999999999"
+   },
+   "expectedWithRealInputs": "REJECT",
+   "refusedBy": []
+  }
+ ],
+ "setExpected": {
+  "verdict": "ACCEPT",
+  "counted": [
+   "with-floor",
+   "without-floor",
+   "extra-field",
+   "stale-floor",
+   "clock-ahead",
+   "unknown-hash",
+   "unknown-block"
+  ]
+ }
+}

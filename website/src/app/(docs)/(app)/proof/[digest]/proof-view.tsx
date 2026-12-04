@@ -15,7 +15,7 @@ import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { TimeChip, longDateTz, stampTz, timeTz, sameDayTz } from "@/lib/format-time";
 import type { BitGraphProof } from "@/lib/bitgraph";
 import type { CarrierClaim } from "@mikeargento/bitgraph-verify";
-import { decodeNitroAttestation, treeMemberOf } from "@mikeargento/bitgraph-verify";
+import { decodeNitroAttestation, treeMemberOf, totFloorOf, checkFloorOnline, FLOOR_NETWORKS, type FloorCheck, type BitGraphProof as CheckedProof } from "@mikeargento/bitgraph-verify";
 import { CopyIcon, useCopied } from "@/components/copy-icon";
 import { toUrlSafeB64, truncateHash } from "@/lib/explorer";
 import type { C2PAReadResult } from "@/lib/c2pa-reader";
@@ -121,6 +121,51 @@ export interface ProofViewModel {
 
 /* ── Small pieces ─────────────────────────────────────────────────────────── */
 
+
+/**
+ * The TOT's public floor, when it carries one (bitgraph/slot/2): the block the host named, signed into the TOT, as a
+ * link to that block on a public explorer. The block is then looked up on its chain from this browser, with no
+ * BitGraph service in between: found with that hash, the TOT was made after it; not found, the floor shows nothing.
+ * Either way the receipt's own verdict is untouched.
+ */
+function FloorRow({ proof, attestedMs }: { proof: BitGraphProof; attestedMs: number | null }) {
+  const floor = totFloorOf(proof as unknown as CheckedProof);
+  const [check, setCheck] = useState<FloorCheck | null>(null);
+  const key = floor ? `${floor.network}|${floor.number}|${floor.hashB64}` : "";
+  useEffect(() => {
+    if (!key) return;
+    let live = true;
+    setCheck(null);
+    void checkFloorOnline({ proof: proof as unknown as CheckedProof, ...(attestedMs !== null ? { attestedAtMs: attestedMs } : {}) })
+      .then((c) => { if (live) setCheck(c); });
+    return () => { live = false; };
+    // The floor is fixed by its three signed fields; a new proof object for the same receipt is the same floor.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, attestedMs]);
+  if (!floor) return null;
+  const known = FLOOR_NETWORKS[floor.network];
+  const name = known?.name ?? floor.network;
+  const block = `Block ${fmtNum(floor.number)}`;
+  const state = check === null ? `Checking on ${name}`
+    : check.status === "confirmed" ? `Confirmed on ${name}`
+    : check.status === "not-confirmed" ? `Not found on ${name}`
+    : `Not checked: ${name} could not be reached`;
+  const note = check === null ? null
+    : check.status === "confirmed"
+      ? <>The TOT was made after this block.{check.blockTimeMs !== undefined ? <> Block time: {stampTz(new Date(check.blockTimeMs))}.</> : null}</>
+      : check.status === "not-confirmed" ? <>This floor shows nothing. The receipt is unaffected.</>
+      : null;
+  return (
+    <div className="pv-row">
+      <div className="pv-row-label">{name} floor</div>
+      <div className="pv-row-value">
+        {known ? <a className="pv-link" href={known.blockUrl(floor.number)} target="_blank" rel="noopener">{block}</a> : block}
+        <span className={`pv-floor-state${check?.status === "confirmed" ? " is-confirmed" : ""}`} role="status">{" \u00b7 "}{state}</span>
+        {note ? <div className="pv-floor-note">{note}</div> : null}
+      </div>
+    </div>
+  );
+}
 
 /** A label and a value. The value's copy button copies it; a link opens in a new tab. */
 function Row({ f }: { f: FieldView }) {
@@ -501,6 +546,9 @@ export function ProofView({ m }: { m: ProofViewModel }) {
           in line. They are short, and they are the claim. */}
       {group("The bind", [
         nonceCount !== null ? <Row key="nonce" f={{ label: `#${fmtNum(nonceCount)}: TOT`, value: commit.nonceB64, mono: true }} /> : null,
+        // The TOT's public floor sits with the TOT: it is part of that record, signed with the random value.
+        // Read only from a receipt that did not fail its check: a floor on a refused receipt is nobody's.
+        c.verdict !== "FALSE" && totFloorOf(m.proof as unknown as CheckedProof) ? <FloorRow key="floor" proof={m.proof} attestedMs={attested} /> : null,
         contentCount !== null ? <Row key="hash" f={{ label: `#${fmtNum(contentCount)}: Content hash`, value: m.proof.artifact.digestB64, mono: true }} /> : null,
       ])}
       {/* Shown by its hash: proofs are not looked up by position, so the page cannot open the BitGraph before this one;

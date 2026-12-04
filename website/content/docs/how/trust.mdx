@@ -7,16 +7,16 @@ description: "What you rely on, and why."
 
 Each receipt carries an AWS Nitro attestation document, signed by AWS’s hardware (ES384, certificate chain to the AWS Nitro root). It states the enclave image’s measurement, PCR0, and carries as its user data the SHA-256 of the exact signed body of that receipt. The signing key is generated inside the enclave at start and never exported; it is tied to the hardware through that per-receipt attestation.
 
-The current image, v13, measures:
+The current image, v14, measures:
 
-adaad0bef62292d35197ae8db19e40685229f1a1e6070a7c77a148c4ada88ee66a1ca50819eebc2017c6716a49f2692f
+10273c68951dd81156364b4b86d240208f37a1999dac27d54ebf3fc7a2fc723a1e2e852b91528d0a24aaf0544af6c52f
 
-It is a published build with pinned build steps: every build input is fixed in `server/commit-service/reproducible-build/`, and two builds by BitGraph from the `enclave-v13` branch produced this PCR0. No outside rebuild has been reported yet. (The image file itself differs build to build because its header holds a build time; the measurement does not.) By default the verifier accepts only published images.
+It is a published build with pinned build steps: every build input is fixed in `server/commit-service/reproducible-build/`, and two builds by BitGraph from the `enclave-v14` branch produced this PCR0. No outside rebuild has been reported yet. (The image file itself differs build to build because its header holds a build time; the measurement does not.) By default the verifier accepts only published images.
 
 ## What you trust
 
 -   **AWS Nitro.** The Secure Module’s RNG, clock and attestation key, and the Nitro root certificate. A flaw in Nitro is a flaw in every receipt.
--   **The enclave image.** Its source is public on the `enclave-v13` branch with pinned build steps, so what it does can be read, rebuilt and compared rather than taken on trust.
+-   **The enclave image.** Its source is public on the `enclave-v14` branch with pinned build steps, so what it does can be read, rebuilt and compared rather than taken on trust.
 -   **SHA-256, Ed25519, ES384.**
 
 Not trusted: BitGraph’s website, its servers, its storage, or its word. A receipt that checks offline against the published measurement checks whether or not BitGraph is still running.

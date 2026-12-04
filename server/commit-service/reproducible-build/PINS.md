@@ -5,36 +5,40 @@ re-derive the **identical PCR0**. Change any one of these and the PCR0 changes.
 This file is the authoritative record; the `Dockerfile.enclave`, `build-eif.sh`,
 and `eif-builder.Dockerfile` all reference these exact pins.
 
-Last resolved: 2026-10-19 (resolved on the production Nitro host, linux/amd64).
-Source: ref `enclave-v13`, a branch in this repository holding exactly one standalone commit: the exact tree that built v13 (the same tree as commit `fd281844` in the project's private history). Build it with `GIT_REF=enclave-v13`.
+Last resolved: 2026-12-04 (resolved on the production Nitro host, linux/amd64).
+Source: ref `enclave-v14`, a branch in this repository holding the exact tree that built v14. Build it with `GIT_REF=enclave-v14`.
 
 ## Published measurement
 
 ```
-PCR0 = adaad0bef62292d35197ae8db19e40685229f1a1e6070a7c77a148c4ada88ee66a1ca50819eebc2017c6716a49f2692f
+PCR0 = 10273c68951dd81156364b4b86d240208f37a1999dac27d54ebf3fc7a2fc723a1e2e852b91528d0a24aaf0544af6c52f
 ```
 
-Built **2026-10-19**, and **verified by two independent builds on that date**
-(the deliverable build agreed as well). The change since `enclave-v12`, from
-the 2026-10-18 audit: epochs are independent (no lineage is read in or
-signed; the host binds a read of the latest Base block as each epoch's first
-BitGraph), `bind` is refused until the host has called `init`, and the
-Ed25519 key's seed is SHA-256 of NSM randomness and Node's CSPRNG together.
-`bind(digest)` is unchanged: a fresh nonce at count N and the payload digest
-at N+1, signed and released together. `/key` reports `"only": "bind"`.
+Built **2026-12-04**, and **verified by two independent builds on that date**.
+The change since `enclave-v13`: a bind may carry a public floor, a block of a
+public chain named by the host (network, number, hash). The enclave checks the
+floor's form and signs it into the TOT with the random value, as record version
+`bitgraph/slot/2`; it has no network and does not check the block. A bind with
+no floor makes the `bitgraph/slot/1` record v13 made, field for field. The bind
+record, the two counts and the attestation are unchanged. `/key` reports
+`"floor": "eip155:8453"`, the one network a floor may name. The receipt format
+is `bitgraph-tot-v2` (`spec/BITGRAPH-TOT-2.md`).
+
+One build pin moved: Alpine 3.23 no longer serves `musl-dev 1.2.5-r23`, so the
+build stage pins `musl` and `musl-dev` at `1.2.5-r24`. They compile the static
+NSM helper and nothing else.
 
 Note on what "reproducible" means precisely: **PCR0 reproduces, the `.eif` file
-does not.** The two verification builds produced different file hashes
-(`8c3d55d2…` and `bf5943ab…`) because the EIF header embeds a `BuildTime`.
-PCR0 measures the enclave *contents*, not that header, which is why it is
-stable. Any claim of a byte-identical EIF is wrong; the claim is a byte-identical
-measurement.
+does not.** Two builds give different file hashes because the EIF header embeds
+a `BuildTime`. PCR0 measures the enclave *contents*, not that header, which is
+why it is stable. Any claim of a byte-identical EIF is wrong; the claim is a
+byte-identical measurement.
 
 Companion measurements of this build:
 
 ```
 PCR1 = 4b4d5b3661b3efc12920900c80e126e4ce783c522de6c02a2a5bf7af3a2b9327b86776f188e4be1c1c404a129dbda493
-PCR2 = cac82b1c2eefa3f10ad8ae1dc64cf1330f1bf25074daadea458af43b13d98025fce3b0946093334a911131b5a08622d0
+PCR2 = 7eb04c7f6b19ec1b94df73a919897c34c20a420462a359938745e1727bd60abda6a01a909bdef5d0c614247d55dfe148
 ```
 
 PCR1 measures AWS's signed kernel, which the nitro-cli 1.4.4 pin holds fixed.
@@ -48,6 +52,7 @@ old proofs to verify.
 
 | PCR0 | Period | Note |
 |------|--------|------|
+| `adaad0bef62292d35197ae8db19e40685229f1a1e6070a7c77a148c4ada88ee66a1ca50819eebc2017c6716a49f2692f` | 2026-10-19 → 2026-12-04 | v13-repro (`enclave-v13`). Verified by two independent builds 2026-10-19. PCR2 `cac82b1c…`. Bind only; epochs independent; no bind before init; the key's seed from NSM and the CSPRNG together. |
 | `cf1ca497e1c3f678cce99ec2215f3991c72fd1b54f083a1f58563e88f5fe742e5190c7ebaf27f3aa98622605687e27c9` | 2026-10-18 → 2026-10-19 | v12-repro (`enclave-v12`, `885aff66`). Verified by two clean builds 2026-10-17. PCR2 `a9813e39…`. Bind only; init could link a self-signed predecessor (never used in production). |
 | `d9128d67c406a30f988f74ece8b5cced5c9a96491289037f50bddb5f10aac2bc9d1d315dd7bf65428899ccde72b95b86` | 2026-10-17 → 2026-10-18 | v11-repro (`enclave-v11`, `477fb51b`). Verified by two clean builds 2026-10-17. PCR2 `db5cae39…`. Bind as one atomic action; held slots (Fuse) on `bitgraph:fuse`; a Base floor signed into every proof. |
 | `5a947cc66095adcceefa9e5ece5d1416dfe08c3470df1bcaa5b2bc5267b0480e6cdc172fe077cd06b0afb07614307973` | 2026-10-07 → 2026-10-17 | v10-repro (`enclave-v10`, `93f9504d`). Verified by two clean builds 2026-10-07. PCR2 `a41dd86d…`. The Base floor fixed at allocation (bitgraph-fuse/3). |
@@ -91,7 +96,7 @@ newest at build time — which is why that measurement cannot be re-derived.
 |------|---------|-------|
 | nitro-cli | **1.4.4-0.amzn2023** | Pinned in `eif-builder.Dockerfile`. This package ships the kernel/init blobs measured into PCR0 (see below), so its version is load-bearing. |
 | Alpine apk: gcc | `15.2.0-r2` | nsm_ioctl helper compiler |
-| Alpine apk: musl-dev | `1.2.5-r23` | |
+| Alpine apk: musl, musl-dev | `1.2.5-r24` | Build stage only: the static NSM helper |
 | Alpine apk: socat | `1.8.1.3-r0` | vsock bridge in the enclave image |
 
 **`sharp` was removed from the enclave on 2026-07-29** and is no longer a build

@@ -1,7 +1,10 @@
 // Copyright (c) 2024-2026 Argento Computing Inc. Licensed under the MIT License. See LICENSE.
 
 /**
- * The reference check for the bitgraph-tot-v1 receipt format (spec/BITGRAPH-TOT-1.md).
+ * The reference check for the TOT receipt formats: bitgraph-tot-v1 (spec/BITGRAPH-TOT-1.md) and bitgraph-tot-v2
+ * (spec/BITGRAPH-TOT-2.md), which is v1 with one addition: the TOT may carry a public floor, a block of a public
+ * chain signed into the TOT body (record version bitgraph/slot/2). Every offline check is v1's. Looking the floor's
+ * block up is a separate, optional step (checkTotFloor) that needs the network and never changes a verdict.
  *
  * Two checks, as the spec defines them:
  *
@@ -18,16 +21,33 @@
 
 import {
   verifyAttested, verifyProofIntegrity, createVerificationContext, computeSignedBodyHash, computeSlotRecordHash, buildSignedBody,
-  type BitGraphProof, type NitroCheck,
+  slotFloorProblem, totFloorOf, checkFloorOnline, checkFloorAgainstBlock,
+  type BitGraphProof, type NitroCheck, type SlotFloor, type FloorCheck, type RpcBlockHeader,
 } from "@mikeargento/bitgraph-verify";
 
-/** The format's name. */
+/** The first format's name. */
 export const TOT_FORMAT = "bitgraph-tot-v1";
+/** The second format's name: v1, and a TOT may carry a public floor. */
+export const TOT_FORMAT_V2 = "bitgraph-tot-v2";
 
-/** The enclave measurements (PCR0, lowercase hex) this format accepts by default: the v13 image. */
+/** The enclave measurements (PCR0, lowercase hex) bitgraph-tot-v1 accepts by default: the v13 image. */
 export const TOT_V1_MEASUREMENTS: readonly string[] = Object.freeze([
   "adaad0bef62292d35197ae8db19e40685229f1a1e6070a7c77a148c4ada88ee66a1ca50819eebc2017c6716a49f2692f",
 ]);
+
+/** The enclave measurements bitgraph-tot-v2 accepts by default: the v14 image, the first that signs a floor. */
+export const TOT_V2_MEASUREMENTS: readonly string[] = Object.freeze([
+  "10273c68951dd81156364b4b86d240208f37a1999dac27d54ebf3fc7a2fc723a1e2e852b91528d0a24aaf0544af6c52f",
+]);
+
+/** Every measurement the reference check accepts by default: both formats'. */
+export const TOT_MEASUREMENTS: readonly string[] = Object.freeze([...TOT_V1_MEASUREMENTS, ...TOT_V2_MEASUREMENTS]);
+
+/** The two TOT record versions. */
+const SLOT_1 = "bitgraph/slot/1";
+const SLOT_2 = "bitgraph/slot/2";
+/** Exactly what a bitgraph/slot/2 TOT holds, its signature included. Nothing else may sit in the record. */
+const SLOT_2_FIELDS = "chainId,counter,epochId,floor,nonceB64,publicKeyB64,signatureB64,version";
 
 export interface TotVerdict {
   verdict: "ACCEPT" | "REJECT";
@@ -39,6 +59,8 @@ export interface TotVerdict {
   attestedAt?: string;
   /** The attestation's checks, in order, when the document was read. */
   checks: NitroCheck[];
+  /** The public floor signed into the TOT, when the receipt was accepted and its TOT carries one. Not yet looked up. */
+  floor?: SlotFloor;
 }
 
 const B64_32 = (s: unknown): boolean => {
@@ -79,7 +101,11 @@ export function totFormProblem(receipt: unknown): string | null {
   if (!isObject(at) || at["format"] !== "aws-nitro" || typeof at["reportB64"] !== "string" || at["reportB64"].length === 0) return 'environment.attestation must be {format: "aws-nitro", reportB64}';
   const t = r["slotAllocation"];
   if (!isObject(t)) return "slotAllocation (the TOT) is missing";
-  if (t["version"] !== "bitgraph/slot/1") return 'slotAllocation.version must be "bitgraph/slot/1"';
+  if (t["version"] !== SLOT_1 && t["version"] !== SLOT_2) return 'slotAllocation.version must be "bitgraph/slot/1" or "bitgraph/slot/2"';
+  // A floor is signed in a slot/2 TOT and absent from a slot/1 TOT. A slot/2 TOT holds its listed fields and no others.
+  const floor = slotFloorProblem(t);
+  if (floor) return floor;
+  if (t["version"] === SLOT_2 && Object.keys(t).sort().join(",") !== SLOT_2_FIELDS) return "a bitgraph/slot/2 slotAllocation must hold exactly its listed fields";
   if (typeof t["counter"] !== "string" || !DEC.test(t["counter"])) return "slotAllocation.counter must be a decimal string";
   if (t["time"] !== undefined) return "slotAllocation.time must be absent";
   if (!B64_32(t["nonceB64"]) || !B64_32(t["epochId"]) || !B64_32(t["publicKeyB64"])) return "slotAllocation.nonceB64, epochId and publicKeyB64 must each be 32 bytes in canonical base64";
@@ -107,7 +133,7 @@ function recordProblem(value: unknown, path: string): string | null {
 export async function verifyTotReceipt(opts: {
   receipt: unknown;
   file?: Uint8Array;
-  /** The accepted measurements. Default: TOT_V1_MEASUREMENTS. */
+  /** The accepted measurements. Default: TOT_MEASUREMENTS, both formats'. */
   measurements?: readonly string[];
   /** A different root certificate (DER), for tests against a non-AWS chain. */
   rootDer?: Uint8Array;
@@ -122,7 +148,7 @@ export async function verifyTotReceipt(opts: {
   const r = await verifyAttested({
     proof: opts.receipt as BitGraphProof,
     ...(opts.file !== undefined ? { bytes: opts.file } : {}),
-    pcr0: opts.measurements ?? TOT_V1_MEASUREMENTS,
+    pcr0: opts.measurements ?? TOT_MEASUREMENTS,
     ...(opts.rootDer ? { rootDer: opts.rootDer } : {}),
   });
   if (!r.valid) return { verdict: "REJECT", reason: r.reason ?? "the receipt does not verify", file, checks: r.checks };
@@ -131,7 +157,43 @@ export async function verifyTotReceipt(opts: {
     file,
     ...(r.attestedAtMs !== null ? { attestedAt: new Date(r.attestedAtMs).toISOString() } : {}),
     checks: r.checks,
+    ...(totFloorOf(p) ? { floor: totFloorOf(p)! } : {}),
   };
+}
+
+/**
+ * The optional online step for a receipt whose TOT carries a floor (bitgraph-tot-v2, section 4): look the block up
+ * on its chain. It is run only on a receipt the offline check already accepted, and whatever it answers, that
+ * verdict stands.
+ *
+ *   confirmed       the chain holds that block: the TOT was made after it. The block's time and the gap from it to
+ *                   the attestation's time are reported; `stale` is set when maxFloorGapMs is given and exceeded.
+ *   not-confirmed   the chain has no such block, or another one at that number: the floor shows nothing.
+ *   not-checked     the lookup could not be made.
+ *   none            the TOT carries no floor.
+ *
+ * Pass `block` (what the chain says, or null for "no such block") to apply the rule with no network.
+ */
+export async function checkTotFloor(opts: {
+  receipt: unknown;
+  /** The accepted receipt's attestation time, from its verdict's attestedAt. */
+  attestedAt?: string;
+  /** Flag the floor as stale when the attestation is more than this long after the block. */
+  maxFloorGapMs?: number;
+  rpcUrl?: string;
+  fetcher?: typeof fetch;
+  block?: (Partial<RpcBlockHeader> & { timestampMs?: string }) | null;
+}): Promise<FloorCheck> {
+  if (totFormProblem(opts.receipt) !== null) return { status: "none" };
+  const proof = opts.receipt as BitGraphProof;
+  const at = opts.attestedAt !== undefined ? Date.parse(opts.attestedAt) : NaN;
+  const common = {
+    proof,
+    ...(Number.isFinite(at) ? { attestedAtMs: at } : {}),
+    ...(opts.maxFloorGapMs !== undefined ? { maxGapMs: opts.maxFloorGapMs } : {}),
+  };
+  if (opts.block !== undefined) return checkFloorAgainstBlock({ ...common, block: opts.block });
+  return checkFloorOnline({ ...common, ...(opts.rpcUrl ? { rpcUrl: opts.rpcUrl } : {}), ...(opts.fetcher ? { fetcher: opts.fetcher } : {}) });
 }
 
 /** The set rule's reasons: two receipts spend one TOT, or two TOTs claim one position. */
@@ -164,6 +226,11 @@ export async function checkSpentOnce(receipts: readonly unknown[]): Promise<{ ve
   for (const [i, r] of receipts.entries()) {
     if (!isObject(r) || !isObject(r["slotAllocation"]) || !isObject(r["commit"]) || r["commit"]["atomic"] !== true) continue;
     const p = r as unknown as BitGraphProof;
+    // R2: both signed records hold only what the format allows.
+    const { signatureB64: _sig, ...totBody } = r["slotAllocation"];
+    let inForm = false;
+    try { inForm = recordProblem(buildSignedBody(p), "the signed body") === null && recordProblem(totBody, "the TOT body") === null; } catch { inForm = false; }
+    if (!inForm) continue;
     const ok = await verifyProofIntegrity({ proof: p, trustAnchors: { requireAtomic: true }, context: createVerificationContext() });
     if (!ok.valid) continue;
     counted.push(i);

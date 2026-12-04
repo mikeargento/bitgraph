@@ -234,6 +234,10 @@
 .pv-row { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 4px 16px; padding: 8px 0; border-bottom: 1px solid var(--line-2); font-size: 14px; }
 .pv-row-label { color: var(--dim); }
 .pv-row-value { min-width: 0; overflow-wrap: anywhere; }
+/* The TOT's public floor: the block as a link, what the chain said about it, and one plain line under it. */
+.pv-floor-state { color: var(--dim); }
+.pv-floor-state.is-confirmed { color: var(--ok); }
+.pv-floor-note { margin-top: 2px; font-size: 13px; color: var(--dim); }
 .pv-row-head { grid-template-columns: minmax(0, 1fr); border-bottom: 0; padding: 0; }
 /* The open file has no label: it takes the card's full width. */
 .pv-file-open { grid-template-columns: minmax(0, 1fr); }

@@ -1,6 +1,6 @@
 {
   "name": "@mikeargento/bitgraph-mcp",
-  "version": "0.13.1",
+  "version": "0.14.0",
   "description": "MCP server for BitGraph: make and check BitGraphs from an AI agent. Files are hashed locally; only the SHA-256 is sent.",
   "keywords": [
     "bitgraph",
@@ -46,8 +46,8 @@
   },
   "dependencies": {
     "@mikeargento/bitgraph": "^1.14.0",
-    "@mikeargento/bitgraph-sdk": "^0.10.1",
-    "@mikeargento/bitgraph-verify": "^1.20.0",
+    "@mikeargento/bitgraph-sdk": "^0.11.0",
+    "@mikeargento/bitgraph-verify": "^1.30.0",
     "@modelcontextprotocol/sdk": "^1.29.0",
     "zod": "^3.25.0"
   },

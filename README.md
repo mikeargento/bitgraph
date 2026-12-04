@@ -142,8 +142,8 @@ exit code 2.
 Rebuild the enclave's measurement from source (Docker on linux/amd64; no Nitro hardware needed):
 
 ```bash
-./server/commit-service/reproducible-build/verify-pcr0.sh enclave-v13 \
-  adaad0bef62292d35197ae8db19e40685229f1a1e6070a7c77a148c4ada88ee66a1ca50819eebc2017c6716a49f2692f
+./server/commit-service/reproducible-build/verify-pcr0.sh enclave-v14 \
+  10273c68951dd81156364b4b86d240208f37a1999dac27d54ebf3fc7a2fc723a1e2e852b91528d0a24aaf0544af6c52f
 ```
 
 Run the verifier's tests, including a forgery with an attacker's key that passes a signature check and fails the attested one:
@@ -202,7 +202,7 @@ No terms are published here. Start at [bitgraph.ing/licensing](https://bitgraph.
 
 | Path | What it is |
 |---|---|
-| [`server/commit-service`](server/commit-service) | The enclave, its parent host, and the reproducible build. The deployed v13 source is the [`enclave-v13`](https://github.com/mikeargento/bitgraph/tree/enclave-v13) branch. |
+| [`server/commit-service`](server/commit-service) | The enclave, its parent host, and the reproducible build. The deployed v14 source is the [`enclave-v14`](https://github.com/mikeargento/bitgraph/tree/enclave-v14) branch. |
 | [`packages/verify`](packages/verify) | `@mikeargento/bitgraph-verify`, MIT. Checks a receipt offline. |
 | [`packages/sdk`](packages/sdk) | `@mikeargento/bitgraph-sdk`. Make and check BitGraphs from code or the `bitgraph` CLI. |
 | [`packages/mcp`](packages/mcp) | `@mikeargento/bitgraph-mcp`. The same for AI agents. |

@@ -33,7 +33,7 @@ import {
   type CheckOutcome,
 } from "./format.js";
 
-export const SERVER_VERSION = "0.13.1";
+export const SERVER_VERSION = "0.14.0";
 
 const SCAN_CONCURRENCY = 4;
 /** Paths per call; a directory counts once and expands to its files. */

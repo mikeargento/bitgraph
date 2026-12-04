@@ -46,7 +46,7 @@ The signature covers the canonical form of the body: object keys sorted by Unico
 The verifier is MIT-licensed. It needs the data, the receipt, and nothing of BitGraph’s running:
 
 ```
-npx @mikeargento/bitgraph-sdk verify <file> --proof <file>.bitgraph.json --pcr0 adaad0bef62292d35197ae8db19e40685229f1a1e6070a7c77a148c4ada88ee66a1ca50819eebc2017c6716a49f2692f
+npx @mikeargento/bitgraph-sdk verify <file> --proof <file>.bitgraph.json --pcr0 10273c68951dd81156364b4b86d240208f37a1999dac27d54ebf3fc7a2fc723a1e2e852b91528d0a24aaf0544af6c52f
 ```
 
 1.  The attestation verifies: AWS signature, certificate chain to the pinned Nitro root, PCR0 equal to the receipt’s measurement, user data equal to the hash of the receipt’s signed body.
@@ -68,7 +68,7 @@ The AWS Nitro root certificate’s SHA-256:
 The enclave’s published measurement (PCR0):
 
 ```
-adaad0bef62292d35197ae8db19e40685229f1a1e6070a7c77a148c4ada88ee66a1ca50819eebc2017c6716a49f2692f
+10273c68951dd81156364b4b86d240208f37a1999dac27d54ebf3fc7a2fc723a1e2e852b91528d0a24aaf0544af6c52f
 ```
 
 Rebuild the enclave image yourself and compare. Any linux/amd64 machine with Docker and git; no Nitro hardware needed. The image file differs between builds (its header holds the build time); PCR0 does not.
@@ -76,5 +76,5 @@ Rebuild the enclave image yourself and compare. Any linux/amd64 machine with Doc
 ```
 git clone https://github.com/mikeargento/bitgraph.git
 cd bitgraph
-./server/commit-service/reproducible-build/build-eif.sh enclave-v13
+./server/commit-service/reproducible-build/build-eif.sh enclave-v14
 ```

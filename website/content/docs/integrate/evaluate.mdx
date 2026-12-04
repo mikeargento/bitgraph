@@ -61,7 +61,7 @@ The PCR0 every receipt is checked against comes from public source. Build it twi
 
 ```
 git clone https://github.com/mikeargento/bitgraph && cd bitgraph
-./server/commit-service/reproducible-build/verify-pcr0.sh enclave-v13 adaad0bef62292d35197ae8db19e40685229f1a1e6070a7c77a148c4ada88ee66a1ca50819eebc2017c6716a49f2692f
+./server/commit-service/reproducible-build/verify-pcr0.sh enclave-v14 10273c68951dd81156364b4b86d240208f37a1999dac27d54ebf3fc7a2fc723a1e2e852b91528d0a24aaf0544af6c52f
 ```
 
 In BitGraph's own builds the measurement came out the same each time; no outside rebuild has been reported yet. The image file does not match byte for byte, because its header embeds a build time. Pins and notes: `server/commit-service/reproducible-build/PINS.md`.

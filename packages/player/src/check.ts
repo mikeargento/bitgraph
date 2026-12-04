@@ -176,7 +176,12 @@ export const KNOWN_ENCLAVE_MEASUREMENTS: ReadonlyArray<{ pcr0: string; label: st
   {
     pcr0: "adaad0bef62292d35197ae8db19e40685229f1a1e6070a7c77a148c4ada88ee66a1ca50819eebc2017c6716a49f2692f",
     label: "enclave v13 (reproducible; bind only, epochs independent, no bind before init)",
-    period: "2026-10-19 onward",
+    period: "2026-10-19 to 2026-12-04",
+  },
+  {
+    pcr0: "10273c68951dd81156364b4b86d240208f37a1999dac27d54ebf3fc7a2fc723a1e2e852b91528d0a24aaf0544af6c52f",
+    label: "enclave v14 (reproducible; a bind may carry a public floor, signed into the TOT)",
+    period: "2026-12-04 onward",
   },
 ];
 
