@@ -778,9 +778,24 @@ export interface AgencyEnvelope {
  * Together these checks prove the nonce existed before the artifact was
  * bound to it — the BitGraph atomic causality invariant.
  */
+/**
+ * A public floor inside a TOT (bitgraph/slot/2): a block of a public chain, named by the host that ran the enclave
+ * and signed into the TOT body with the random value. The enclave has no network and does not check it. When the
+ * block is found on that chain with this hash, the TOT was made after that block existed, because nobody can know a
+ * block's hash earlier. When it is not found, the floor says nothing and the receipt is as valid as one without it.
+ */
+export interface SlotFloor {
+  /** The chain, as a CAIP-2 id. Base is "eip155:8453". */
+  network: string;
+  /** The block's number, a decimal string. */
+  number: string;
+  /** The block's 32-byte hash, standard base64 with padding. */
+  hashB64: string;
+}
+
 export interface SlotAllocation {
-  /** Schema version for slot records. Domain separation from proof bodies. */
-  version: "bitgraph/slot/1";
+  /** Schema version for slot records. Domain separation from proof bodies. slot/2 is slot/1 plus a signed floor. */
+  version: "bitgraph/slot/1" | "bitgraph/slot/2";
   /** NSM-generated nonce. Becomes commit.nonceB64 when consumed. */
   nonceB64: string;
   /** Monotonic counter at allocation time. Must be < commit counter. */
@@ -793,6 +808,8 @@ export interface SlotAllocation {
   publicKeyB64: string;
   /** Chain isolation identifier. Omitted for the default "global" chain. */
   chainId?: string;
+  /** The public floor: present on every bitgraph/slot/2 record and never on a bitgraph/slot/1 record. */
+  floor?: SlotFloor;
   /** Ed25519 signature over canonical slot body (all fields above). */
   signatureB64: string;
 }

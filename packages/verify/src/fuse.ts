@@ -154,7 +154,42 @@ export function canonicalSlotBody(slot: SlotAllocation): Record<string, unknown>
     epochId: slot.epochId,
     publicKeyB64: slot.publicKeyB64,
     ...(slot.chainId ? { chainId: slot.chainId } : {}),
+    // bitgraph/slot/2: the floor is part of what the enclave signed. Rebuilt field by field, so nothing else that
+    // sits in the object is carried into the signed bytes.
+    ...(slot.version === SLOT_VERSION_2 && slot.floor
+      ? { floor: { network: slot.floor.network, number: slot.floor.number, hashB64: slot.floor.hashB64 } }
+      : {}),
   };
+}
+
+/** The slot record version that carries a floor. */
+export const SLOT_VERSION_2 = "bitgraph/slot/2";
+/** Base mainnet, as a CAIP-2 id: the floor network the enclave accepts. */
+export const FLOOR_NETWORK_BASE = "eip155:8453";
+
+const FLOOR_NETWORK = /^[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,32}$/;
+const FLOOR_NUMBER = /^(0|[1-9][0-9]{0,19})$/;
+
+/**
+ * Why a slot record's floor is not in form, or null when it is. A bitgraph/slot/2 record carries exactly one floor:
+ * { network, number, hashB64 } and nothing else, the network a CAIP-2 id, the number a decimal string of at most 20
+ * digits, the hash 32 bytes in canonical base64. A bitgraph/slot/1 record carries none: a floor on one is not signed,
+ * so it is refused, never shown.
+ */
+export function slotFloorProblem(slot: { version?: unknown; floor?: unknown }): string | null {
+  const f = slot.floor;
+  if (slot.version !== SLOT_VERSION_2) {
+    return f === undefined ? null : "slotAllocation.floor is only signed in a bitgraph/slot/2 record; this record is not one";
+  }
+  if (f === null || typeof f !== "object" || Array.isArray(f)) return "a bitgraph/slot/2 record must carry a floor object";
+  const o = f as Record<string, unknown>;
+  const keys = Object.keys(o).sort().join(",");
+  if (keys !== "hashB64,network,number") return "slotAllocation.floor must hold exactly network, number and hashB64";
+  if (typeof o["network"] !== "string" || !FLOOR_NETWORK.test(o["network"])) return "slotAllocation.floor.network must be a CAIP-2 chain id";
+  if (typeof o["number"] !== "string" || !FLOOR_NUMBER.test(o["number"])) return "slotAllocation.floor.number must be a decimal string";
+  const h = typeof o["hashB64"] === "string" ? base64ToBytes(o["hashB64"]) : null;
+  if (h === null || h.length !== 32 || bytesToBase64(h) !== o["hashB64"]) return "slotAllocation.floor.hashB64 must be 32 bytes in canonical base64";
+  return null;
 }
 
 /** SHA-256 of the canonical slot body; equals the proof's commit.slotHashB64. */

@@ -53,10 +53,9 @@ export function publishedMeasurement(pcr0: unknown): PublishedMeasurement | null
 
 /** Images from v11 on bind atomically: the nonce at N and the digest at N+1 in one action. Earlier images could hand
  *  out a position before its content arrived. */
-const ATOMIC_IMAGES: ReadonlySet<string> = new Set(["v11", "v12", "v13"]);
-
 export function imageIsAtomic(version: string): boolean {
-  return ATOMIC_IMAGES.has(version);
+  const m = /^v([0-9]+)$/.exec(version);
+  return m !== null && Number(m[1]) >= 11;
 }
 
 /**

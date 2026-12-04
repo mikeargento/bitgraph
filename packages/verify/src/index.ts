@@ -26,6 +26,7 @@ export type {
   Attribution,
   PolicyBinding,
   SlotAllocation,
+  SlotFloor,
   ActorIdentity,
   AuthorizationPayload,
   WebAuthnAuthorization,
@@ -46,6 +47,9 @@ export { verifyAttested } from "./attested.js";
 // A file of a tree, checked by its own hash (bitgraph-tree-member/1, 2026-10-20). verifyAttested applies it.
 export { TREE_MEMBER_METADATA_KEY, treeMemberOf, checkTreeMember, treeRootFromPath, digestTreeRootText, parseDigestTreeRootText, treeRootTextBytes, type TreeMemberBlock } from "./tree-member.js";
 export type { AttestedOptions, AttestedResult } from "./attested.js";
+/* A TOT's public floor (bitgraph/slot/2): the signed floor, and the optional step that looks its block up. */
+export { FLOOR_NETWORKS, totFloorOf, floorHashHex, checkFloorAgainstBlock, checkFloorOnline } from "./tot-floor.js";
+export type { FloorCheck } from "./tot-floor.js";
 export type { StretchResult } from "./stretch.js";
 
 // BitGraph Fuse (profile bitgraph-fuse/1): construction, parsing, verification.
@@ -65,6 +69,9 @@ export {
   parseSetManifest,
   readSetMetadata,
   canonicalSlotBody,
+  SLOT_VERSION_2,
+  FLOOR_NETWORK_BASE,
+  slotFloorProblem,
   computeSlotRecordHash,
   slotCommitmentPreimage,
   computeSlotCommitment,

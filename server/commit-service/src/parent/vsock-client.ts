@@ -24,6 +24,8 @@ export interface CommitRequest {
 export interface BindRequest {
   type: "bind";
   digestB64: string;
+  /** Enclave v14: the public floor signed into the TOT, set by the host from its own block feed. */
+  floor?: { network: string; number: string; hashB64: string };
   chainId?: string;
   metadata?: Record<string, unknown>;
   agency?: AgencyEnvelope;

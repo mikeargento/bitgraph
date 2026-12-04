@@ -14,7 +14,11 @@
  *
  * A BitGraph is one atomic enclave action, "bind": a fresh nonce at count N and the digest at N+1, attested and
  * chained to the record before it by prevB64. POST /commit makes one bind per digest. The nonce never leaves the
- * enclave and the parent never sees it. Nothing here reads from or writes to any blockchain.
+ * enclave and the parent never sees it.
+ *
+ * With an enclave that signs floors (v14), each bind carries the newest Base block this host has heard of, as the
+ * TOT's public floor (tot-floor.ts). The host only listens to the chain; it writes nothing to it, and a bind never
+ * waits on it: with no fresh block the bind goes without a floor.
  */
 
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
@@ -28,6 +32,7 @@ import { createAuthPolicy, describeAuthPolicy, type AuthPolicy } from "./auth.js
 import { epochEndFileText, closeRequestPath } from "./epoch-end.js";
 import { Timeline } from "./timeline.js";
 import { TimelineAlerter, snsAlertSend } from "./timeline-alerts.js";
+import { FloorSource, FLOOR_NETWORK_BASE, listFromEnv } from "./tot-floor.js";
 
 const PORT = Number(
   process.argv.find((a) => a.startsWith("--port="))?.split("=")[1]
@@ -47,9 +52,30 @@ async function onlyBind(): Promise<boolean> {
   try { return (await getKeyInfo()).only === "bind"; } catch { return false; }
 }
 
-/** Bind one digest. An enclave that binds only digests is sent the digest alone. */
-async function bindDigest(req: Omit<BindRequest, "type">) {
-  if (await onlyBind()) return enclaveClient.send({ type: "bind", digestB64: req.digestB64 });
+// The TOT's public floor (tot-floor.ts). TOT_FLOOR=off switches it off; the node lists can be replaced.
+const floorSource: FloorSource | null = process.env["TOT_FLOOR"] === "off" ? null : new FloorSource({
+  wsUrls: listFromEnv(process.env["TOT_FLOOR_WS_URLS"], ["wss://base-rpc.publicnode.com", "wss://base.drpc.org"]),
+  rpcUrls: listFromEnv(process.env["TOT_FLOOR_RPC_URLS"], ["https://mainnet.base.org", "https://base-rpc.publicnode.com"]),
+  maxAgeMs: Number(process.env["TOT_FLOOR_MAX_AGE_MS"] ?? 2000) || 2000,
+  log: (line) => console.log(`[parent] floor: ${line}`),
+});
+
+/**
+ * Bind one digest. An enclave that binds only digests is sent the digest and, when it signs floors and the host
+ * holds a fresh block, that block as the floor. The floor is the host's own: nothing from the request reaches it.
+ * If the enclave refuses the floor, the digest is bound without one, so a floor can never cost a receipt.
+ */
+async function bindDigest(req: Omit<BindRequest, "type" | "floor">) {
+  if (await onlyBind()) {
+    const signsFloors = (await getKeyInfo()).floor === FLOOR_NETWORK_BASE;
+    const floor = signsFloors ? floorSource?.current() : undefined;
+    if (floor) {
+      const r = await enclaveClient.send({ type: "bind", digestB64: req.digestB64, floor });
+      if (r.ok || !/bind floor must be/.test(r.error ?? "")) return r;
+      console.error(`[parent] floor: the enclave refused a floor (${r.error}); binding without one`);
+    }
+    return enclaveClient.send({ type: "bind", digestB64: req.digestB64 });
+  }
   return enclaveClient.send({ type: "bind", ...req });
 }
 
@@ -198,9 +224,9 @@ let openEpochId: string | null = null;
 let timeline: Timeline | null = null;
 let alerter: TimelineAlerter | null = null;
 
-let cachedKeyResponse: { publicKeyB64: string; measurement: string; enforcement: string; bind?: string; only?: string } | null = null;
+let cachedKeyResponse: { publicKeyB64: string; measurement: string; enforcement: string; bind?: string; only?: string; floor?: string } | null = null;
 
-async function getKeyInfo(): Promise<{ publicKeyB64: string; measurement: string; enforcement: string; bind?: string; only?: string }> {
+async function getKeyInfo(): Promise<{ publicKeyB64: string; measurement: string; enforcement: string; bind?: string; only?: string; floor?: string }> {
   if (cachedKeyResponse) return cachedKeyResponse;
   const result = await enclaveClient.send({ type: "key" });
   if (!result.ok || !result.data) {
@@ -257,7 +283,7 @@ async function bindEpochEnd(): Promise<void> {
   if (!epochId || !EPOCH_CLOSE_DIR) return;
   if (!existsSync(closeRequestPath(EPOCH_CLOSE_DIR, epochId))) return;
   const text = epochEndFileText(epochId);
-  const r = await bindExclusive(() => enclaveClient.send({ type: "bind", digestB64: sha256B64(text) }));
+  const r = await bindExclusive(() => bindDigest({ digestB64: sha256B64(text) }));
   if (!r.ok || !r.data) { console.error(`[parent] epoch end: the closing note was not bound (${r.error ?? "no answer"})`); return; }
   const { proof } = r.data as { proof: BitGraphProof };
   try { timeline?.recordEnd(proof, text); } catch (e) { console.error(`[parent] epoch end: journal append failed: ${e instanceof Error ? e.message : String(e)}`); }
@@ -555,7 +581,8 @@ async function handleTimelineBundle(url: URL, res: ServerResponse): Promise<void
 }
 
 async function handleHealth(_req: IncomingMessage, res: ServerResponse): Promise<void> {
-  sendJson(res, 200, timeline ? { ok: true, epochId: openEpochId, timeline: timeline.status(), alerts: alerter?.activeKeys() ?? null } : { ok: true });
+  const floor = floorSource ? floorSource.status() : { on: false };
+  sendJson(res, 200, timeline ? { ok: true, epochId: openEpochId, timeline: timeline.status(), alerts: alerter?.activeKeys() ?? null, floor } : { ok: true, floor });
 }
 
 // ---------------------------------------------------------------------------
@@ -607,6 +634,9 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
 
 server.listen(PORT, BIND_HOST, async () => {
   console.log(`[parent] listening on http://localhost:${PORT}`);
+  // The floor source starts with the server and only listens: binds read what it holds, they never wait on it.
+  if (floorSource) { floorSource.start(); console.log(`[parent] floor: listening for ${FLOOR_NETWORK_BASE} blocks`); }
+  else console.log("[parent] floor: off (TOT_FLOOR=off)");
   console.log(`  POST /commit         (Content-Type: application/json, Authorization: Bearer <key>)`);
   console.log(`  POST /challenge      (public — issues enclave nonce for agency signing)`);
   console.log(`  GET  /key`);

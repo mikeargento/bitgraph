@@ -83,6 +83,7 @@ import { createVerify, createHash } from "node:crypto";
 import { verifyAsync as ed25519VerifyAsync } from "@noble/ed25519";
 import { sha256 } from "@noble/hashes/sha256";
 import { canonicalize, constantTimeEqual } from "./canonical.js";
+import { SLOT_VERSION_2, slotFloorProblem } from "./fuse.js";
 import type { EnforcementTier, BitGraphProof, SignedBody, SlotAllocation, VerificationPolicy, AgencyEnvelope, AuthorizationPayload, WebAuthnAuthorization } from "./types.js";
 
 // ---------------------------------------------------------------------------
@@ -897,9 +898,12 @@ async function verifySlotAllocation(proof: BitGraphProof): Promise<string | null
   const slot = proof.slotAllocation!;
 
   // 1. Validate slot structure
-  if (slot.version !== "bitgraph/slot/1") {
-    return `slotAllocation.version must be "bitgraph/slot/1", got "${String(slot.version)}"`;
+  if (slot.version !== "bitgraph/slot/1" && slot.version !== SLOT_VERSION_2) {
+    return `slotAllocation.version must be "bitgraph/slot/1" or "bitgraph/slot/2", got "${String(slot.version)}"`;
   }
+  // A floor is signed in a slot/2 record and absent from a slot/1 record.
+  const floorProblem = slotFloorProblem(slot);
+  if (floorProblem) return floorProblem;
   if (typeof slot.nonceB64 !== "string" || slot.nonceB64.length === 0) {
     return "slotAllocation.nonceB64 must be a non-empty string";
   }
@@ -934,6 +938,9 @@ async function verifySlotAllocation(proof: BitGraphProof): Promise<string | null
     epochId: slot.epochId,
     publicKeyB64: slot.publicKeyB64,
     ...(slot.chainId ? { chainId: slot.chainId } : {}),
+    ...(slot.version === SLOT_VERSION_2 && slot.floor
+      ? { floor: { network: slot.floor.network, number: slot.floor.number, hashB64: slot.floor.hashB64 } }
+      : {}),
   };
   const slotCanonicalBytes = canonicalize(slotBody);
 

@@ -25,6 +25,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { sha256 } from "@noble/hashes/sha256";
 import { canonicalize } from "bitgraph";
+import { verifyAsync } from "@noble/ed25519";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SRC = join(here, "..", "app.ts");
@@ -184,4 +185,80 @@ test("concurrent binds never interleave: every proof holds a consecutive pair of
     if (i > 0) assert.equal(sorted[i]!["commit"]["prevB64"], chainHash(sorted[i - 1]), "each chains to the one before");
   }
   assert.equal(await counter(), String(start + 10n));
+});
+
+// ---------------------------------------------------------------------------
+// The public floor (v14): a block named by the host, signed into the TOT.
+// ---------------------------------------------------------------------------
+
+const FLOOR = { network: "eip155:8453", number: "66088694", hashB64: b64(sha256(new TextEncoder().encode("a block hash"))) };
+type Made = { commit: Record<string, unknown>; slotAllocation: Record<string, unknown> };
+
+/** The TOT body as the enclave signed it: everything in the record but its signature. */
+const totBody = (slot: Record<string, unknown>) => { const { signatureB64: _s, ...body } = slot; return body; };
+const totSignatureHolds = async (slot: Record<string, unknown>) =>
+  verifyAsync(Buffer.from(String(slot["signatureB64"]), "base64"), canonicalize(totBody(slot)), Buffer.from(String(slot["publicKeyB64"]), "base64"));
+
+test("key names the one floor network the enclave signs", async () => {
+  assert.equal((await ask({ action: "key" })).json["floor"], "eip155:8453");
+});
+
+test("a bind with a floor signs it into a bitgraph/slot/2 TOT, and the spend holds that TOT's hash", async () => {
+  const before = BigInt(await counter());
+  const proof = (await ask({ action: "bind", digestB64: digestOf("with a floor"), floor: FLOOR })).json["proof"] as Made;
+  assert.ok(proof, "a proof came back");
+  const slot = proof.slotAllocation;
+  assert.equal(slot["version"], "bitgraph/slot/2");
+  assert.deepEqual(slot["floor"], FLOOR);
+  assert.deepEqual(Object.keys(totBody(slot)).sort(), ["chainId", "counter", "epochId", "floor", "nonceB64", "publicKeyB64", "version"]);
+  assert.equal(await totSignatureHolds(slot), true, "the TOT's signature covers the floor");
+  assert.equal(proof.commit["slotHashB64"], b64(sha256(canonicalize(totBody(slot)))), "the spend holds the hash of the TOT with its floor");
+  // The floor is under the signature: changing it breaks the TOT.
+  const moved = { ...slot, floor: { ...FLOOR, number: "66088695" } };
+  assert.equal(await totSignatureHolds(moved), false);
+  // The spend itself holds no floor: the bind record is the same shape as ever.
+  assert.equal(JSON.stringify(proof.commit).includes("floor"), false);
+  assert.equal(await counter(), String(before + 2n));
+});
+
+test("a bind without a floor makes the bitgraph/slot/1 TOT, field for field", async () => {
+  const proof = (await ask({ action: "bind", digestB64: digestOf("no floor") })).json["proof"] as Made;
+  const slot = proof.slotAllocation;
+  assert.equal(slot["version"], "bitgraph/slot/1");
+  assert.deepEqual(Object.keys(totBody(slot)).sort(), ["chainId", "counter", "epochId", "nonceB64", "publicKeyB64", "version"]);
+  assert.equal(await totSignatureHolds(slot), true);
+});
+
+test("a floor that is not in form refuses the bind: nothing released, nothing drawn, the counter does not move", async () => {
+  const h = FLOOR.hashB64;
+  const bad: unknown[] = [
+    null, "eip155:8453", [], {},
+    { network: "eip155:1", number: "1", hashB64: h },                    // another chain
+    { network: "eip155:8453", number: "01", hashB64: h },                 // not a canonical decimal
+    { network: "eip155:8453", number: 66088694, hashB64: h },             // a number, not a string
+    { network: "eip155:8453", number: "1", hashB64: h.slice(0, 40) },     // not 32 bytes
+    { network: "eip155:8453", number: "1", hashB64: b64(new Uint8Array(31)) },
+    { network: "eip155:8453", number: "1", hashB64: h, extra: "x" },      // anything else
+    { network: "eip155:8453", number: "1" },
+    { network: "eip155:8453", number: "1", hashB64: h, digestB64: digestOf("smuggled") },
+  ];
+  for (const floor of bad) {
+    const before = await counter();
+    const drawnBefore = drawn().length;
+    const r = await ask({ action: "bind", digestB64: digestOf("refused"), floor });
+    assert.ok(typeof r.json["error"] === "string" && r.json["error"].includes("bind floor must be"), `refused: ${JSON.stringify(floor)} -> ${r.raw}`);
+    assert.equal(r.json["proof"], undefined);
+    assert.equal(drawn().length, drawnBefore, "no nonce was drawn for a refused floor");
+    assert.equal(await counter(), before);
+  }
+});
+
+test("receipts with and without a floor share one line: counts run straight through and each chains to the last", async () => {
+  const a = (await ask({ action: "bind", digestB64: digestOf("line a"), floor: FLOOR })).json["proof"] as Made;
+  const b = (await ask({ action: "bind", digestB64: digestOf("line b") })).json["proof"] as Made;
+  const c = (await ask({ action: "bind", digestB64: digestOf("line c"), floor: { ...FLOOR, number: "66088700" } })).json["proof"] as Made;
+  assert.equal(b.commit["slotCounter"], String(BigInt(String(a.commit["counter"])) + 1n));
+  assert.equal(c.commit["slotCounter"], String(BigInt(String(b.commit["counter"])) + 1n));
+  assert.equal(b.commit["prevB64"], chainHash(a));
+  assert.equal(c.commit["prevB64"], chainHash(b));
 });
