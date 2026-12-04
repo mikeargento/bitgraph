@@ -46,6 +46,8 @@ const nextConfig: NextConfig = {
       { source: "/docs", destination: docs, permanent: false },
       // Pages that moved into the sections of the documentation site (2026-11-25)
       { source: "/pictures", destination: "/examples/copies", permanent: false },
+      // Record a file was a section of its own until 2026-12-03; its page is now part of See it work
+      { source: "/record", destination: "/examples", permanent: false },
       { source: "/tools", destination: "/how", permanent: false },
       { source: "/integrate/reference", destination: "/how", permanent: false },
       { source: "/how/atomic", destination: "/how/mechanism", permanent: false },

@@ -1,14 +1,11 @@
 {
   "pages": [
     "[Home](/)",
-    "[Trusted Origin Token](/how/tot)",
     "examples",
-    "record",
     "how",
+    "integrate",
     "use-cases",
     "[Receipts](/records)",
-    "[Evaluate](/integrate/evaluate)",
-    "[Developers](/integrate)",
     "licensing",
     "[Contact](/contact)"
   ]

@@ -1,8 +1,10 @@
 {
-  "title": "Build with a token",
+  "title": "See it work",
   "pages": [
     "[Ask AI](/jev)",
     "[Generate image](/generate)",
-    "[Sealed exam](/exam)"
+    "[Sealed exam](/exam)",
+    "[Make a BitGraph](/demos)",
+    "copies"
   ]
 }

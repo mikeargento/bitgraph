@@ -20,7 +20,7 @@ receipt: a small JSON file that checks offline, without BitGraph. The file is ne
 Blockchain optional: a receipt can be written to any chain when you want a public record of it. A token's only
 input is a hash and its only output is a receipt, so it fits under any platform or standard.
 
-[Trusted Origin Token](https://bitgraph.ing/how/tot) · [Build with a token](https://bitgraph.ing/examples) · [Make a BitGraph](https://bitgraph.ing/demos) · [How it works](https://bitgraph.ing/how) · [Use cases](https://bitgraph.ing/use-cases) · [Developers](https://bitgraph.ing/integrate) · [Licensing](https://bitgraph.ing/licensing)
+[Trusted Origin Token](https://bitgraph.ing/how/tot) · [See it work](https://bitgraph.ing/examples) · [Make a BitGraph](https://bitgraph.ing/demos) · [How it works](https://bitgraph.ing/how) · [Use cases](https://bitgraph.ing/use-cases) · [Developers](https://bitgraph.ing/integrate) · [Licensing](https://bitgraph.ing/licensing)
 
 ## The mechanism
 

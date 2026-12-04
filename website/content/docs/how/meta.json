@@ -1,11 +1,13 @@
 {
   "title": "How it works",
   "pages": [
+    "[The token](/how/tot)",
     "mechanism",
     "proof",
     "establishes",
     "trust",
     "sequence",
+    "[Collections](/how/collections)",
     "comparison",
     "questions"
   ]

@@ -19,7 +19,7 @@ export default function DemosPage() {
         {/* The drop box: one plain target under the headline. */}
         <div className="page-box"><DropBox mode="make" hero /></div>
         {/* One quiet line under the box: what can be dropped, and the way to the main use. */}
-        <p className="note drop-after">Any file works: a photo, a document, an instruction you just wrote. To make something from a token, see <Link href="/examples">Build with a token</Link>.</p>
+        <p className="note drop-after">Any file works: a photo, a document, an instruction you just wrote. To make something from a token, see <Link href="/examples">the examples</Link>.</p>
       </section>
     </div>
   );
