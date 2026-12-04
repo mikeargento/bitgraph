@@ -110,7 +110,7 @@
 .mf3-top { display: flex; justify-content: center; }
 .mf3-top > .mf3-box { width: min(100%, 360px); }
 /* The receipt is the result, and has a brighter edge, as on Home's figure. */
-.mf3-result > .mf3-box { border-color: color-mix(in oklab, var(--color-fd-foreground) 60%, transparent); }
+.mf3-result > .mf3-box { border-color: rgb(237 237 237 / 0.6); } /* the text color at six tenths, written out: the site is dark only */
 
 /* The digest's line: down from the top box, across, and down into the commit. */
 .mf3-feed { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gap); height: 45px; padding: 0 calc(var(--pad) + 1px); }
