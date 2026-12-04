@@ -22,7 +22,8 @@ FROM node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb836
 # layer so the image content is byte-identical across builds (deterministic PCR0).
 RUN apk add --no-cache \
       gcc=15.2.0-r2 \
-      musl-dev=1.2.5-r23 \
+      musl=1.2.5-r24 \
+      musl-dev=1.2.5-r24 \
     && rm -f /var/log/apk.log
 
 WORKDIR /build
