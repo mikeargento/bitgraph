@@ -6,6 +6,7 @@ import { getMDXComponents } from "@/components/mdx";
 import { ShortLink } from "@/components/short-link";
 import { OldAnchors } from "@/components/old-anchors";
 import { SiteFoot } from "@/components/site-foot";
+import Link from "next/link";
 
 /**
  * A page of the site from content/docs. A one-segment address that is not a page is a short link
@@ -19,6 +20,11 @@ export default async function Page({ params }: { params: Promise<{ slug?: string
     notFound();
   }
   const MDX = page.data.body;
+  // How it works reads straight through: each of its pages ends with a link to the next one in the section's order.
+  const how = source.getPageTree().children.find((n) => n.type === "folder" && n.index?.url === "/how");
+  const order = how?.type === "folder" ? [{ name: "Overview", url: "/how" }, ...how.children.flatMap((n) => (n.type === "page" ? [{ name: String(n.name), url: n.url }] : []))] : [];
+  const at = order.findIndex((o) => o.url === page.url);
+  const next = at >= 0 ? order[at + 1] : undefined;
   return (
     <DocsPage toc={page.data.toc} full={page.data.full} tableOfContent={{ enabled: false }} tableOfContentPopover={{ enabled: false }} footer={{ enabled: false }}>
       {!slug?.length && <OldAnchors />}
@@ -29,11 +35,12 @@ export default async function Page({ params }: { params: Promise<{ slug?: string
           <span key={i}>{i > 0 && <> <br className="md:hidden" /></>}{part}</span>
         ))}
       </DocsTitle>
-      {/* A line break in a description (Home's has one) starts a new line. */}
+      {/* A line break in a description starts a new line. */}
       <DocsDescription className="whitespace-pre-line">{page.data.description}</DocsDescription>
       <DocsBody>
         <MDX components={getMDXComponents()} />
       </DocsBody>
+      {next && <p className="next-link not-prose">Next: <Link href={next.url}>{next.name}</Link></p>}
       <SiteFoot />
     </DocsPage>
   );

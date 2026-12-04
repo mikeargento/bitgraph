@@ -8,9 +8,8 @@
 
 A Trusted Origin Token is a random number that cannot be predicted. It is made on demand in secure hardware and
 consumed exactly once, by one thing: a file, an AI answer, an image, an instruction, anything digital. Anyone can check
-the receipt offline, now or years from now.
-
-Whatever a program builds from a TOT could not have existed before it. No blockchain required.
+the receipt offline, now or years from now. Whatever a program builds from a TOT could not have existed
+before it. No blockchain required.
 
 Single-use tokens normally need a ledger, or the same token gets used twice. A Trusted Origin Token (TOT) never sits
 unused: inside a measured AWS Nitro enclave it is made the moment a SHA-256 arrives and consumed in the same atomic
