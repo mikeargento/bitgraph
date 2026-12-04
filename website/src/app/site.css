@@ -574,3 +574,73 @@ code, pre, kbd, samp { font-family: var(--font-code); }
 /* The link to the next page of How it works, above the foot. */
 .next-link { order: 98; margin: 40px 0 0; font-size: 15px; color: var(--color-fd-muted-foreground); }
 .next-link a { color: var(--link-color); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3.5px; text-decoration-color: color-mix(in oklab, var(--link-color) 40%, transparent); }
+
+/* ---- Home's figure (components/home-flow.tsx): the mechanism in the fewest words, left to right, lit one step at a time, on a loop. ---- */
+.hf { margin: 36px 0 4px; --wire: #878787; }
+.hf svg { width: 100%; height: auto; overflow: visible; }
+.hf-wide { display: none; }
+.hf-tall { display: block; max-width: 380px; }
+@media (min-width: 1100px) { .hf-wide { display: block; } .hf-tall { display: none; } }
+.hf text { font-family: inherit; }
+.hf-enclave { fill: none; stroke: #0070f3; stroke-width: 1.5; }
+.hf-head-t { font-size: 14.5px; font-weight: 600; fill: #a1a1a1; }
+.hf-box rect { fill: var(--color-fd-card); stroke: var(--color-fd-border); }
+/* Every step's name is white, the token's two included: each goes from grey to white at its turn, which is what
+   tells the order. The token's color is in its box. */
+.hf-t { font-size: 15px; font-weight: 600; fill: var(--color-fd-foreground); text-anchor: middle; }
+.hf-box.is-green rect { fill: #0f2e18; stroke: #46a758; }
+.hf-box.is-blue rect { fill: #0a1a33; stroke: #0070f3; }
+.hf-wire, .hf-head { fill: none; stroke: var(--wire); stroke-width: 1.5; }
+/* The receipt is drawn as a document: a brighter edge, its name at the left, a rule, and what it holds, each keyed
+   in the color of the step that made it. */
+.hf-receipt-frame { fill: var(--color-fd-card); stroke: var(--color-fd-foreground); stroke-opacity: 0.6; }
+.hf .hf-receipt-t { text-anchor: start; }
+.hf-rule { stroke: var(--color-fd-border); stroke-width: 1; }
+.hf-key { fill: var(--color-fd-card); stroke: var(--wire); }
+.hf-key.is-green { fill: #0f2e18; stroke: #46a758; }
+.hf-key.is-blue { fill: #0a1a33; stroke: #0070f3; }
+.hf-row-t { font-size: 13.5px; font-weight: 500; fill: var(--color-fd-foreground); }
+/* It loops: every part runs on the same 8-second clock, lit in turn, held, then dimmed together to start again.
+   Each part has its own keyframes because its turn comes at a different point of the loop. */
+.hf-step { opacity: 0.25; }
+.hf-wire { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.hf-head { opacity: 0; }
+.hf[data-play] :is(.hf-step, .hf-wire, .hf-head) { animation-duration: 8s; animation-timing-function: linear; animation-iteration-count: infinite; }
+.hf[data-play] .hf-s-hash { animation-name: hf-s-hash; }
+@keyframes hf-s-hash { 0% { opacity: 0.25; } 6.25% { opacity: 1; } 87.5% { opacity: 1; } 93.75% { opacity: 0.25; } 100% { opacity: 0.25; } }
+.hf[data-play] .hf-s-made { animation-name: hf-s-made; }
+@keyframes hf-s-made { 0% { opacity: 0.25; } 6.25% { opacity: 0.25; } 12.5% { opacity: 1; } 87.5% { opacity: 1; } 93.75% { opacity: 0.25; } 100% { opacity: 0.25; } }
+.hf[data-play] .hf-s-consumed { animation-name: hf-s-consumed; }
+@keyframes hf-s-consumed { 0% { opacity: 0.25; } 22.5% { opacity: 0.25; } 28.75% { opacity: 1; } 87.5% { opacity: 1; } 93.75% { opacity: 0.25; } 100% { opacity: 0.25; } }
+.hf[data-play] .hf-s-att { animation-name: hf-s-att; }
+@keyframes hf-s-att { 0% { opacity: 0.25; } 35% { opacity: 0.25; } 41.25% { opacity: 1; } 87.5% { opacity: 1; } 93.75% { opacity: 0.25; } 100% { opacity: 0.25; } }
+.hf[data-play] .hf-s-receipt { animation-name: hf-s-receipt; }
+@keyframes hf-s-receipt { 0% { opacity: 0.25; } 47.5% { opacity: 0.25; } 53.75% { opacity: 1; } 87.5% { opacity: 1; } 93.75% { opacity: 0.25; } 100% { opacity: 0.25; } }
+/* What the receipt holds appears one line after another, as a receipt prints; before that, nothing. */
+.hf-row { opacity: 0; }
+.hf[data-play] .hf-s-r1 { animation-name: hf-s-r1; }
+@keyframes hf-s-r1 { 0% { opacity: 0; } 51.25% { opacity: 0; } 55% { opacity: 1; } 87.5% { opacity: 1; } 93.75% { opacity: 0; } 100% { opacity: 0; } }
+.hf[data-play] .hf-s-r2 { animation-name: hf-s-r2; }
+@keyframes hf-s-r2 { 0% { opacity: 0; } 55% { opacity: 0; } 58.75% { opacity: 1; } 87.5% { opacity: 1; } 93.75% { opacity: 0; } 100% { opacity: 0; } }
+.hf[data-play] .hf-s-r3 { animation-name: hf-s-r3; }
+@keyframes hf-s-r3 { 0% { opacity: 0; } 58.75% { opacity: 0; } 62.5% { opacity: 1; } 87.5% { opacity: 1; } 93.75% { opacity: 0; } 100% { opacity: 0; } }
+.hf[data-play] .hf-w-feed { animation-name: hf-w-feed; }
+@keyframes hf-w-feed { 0% { stroke-dashoffset: 1; opacity: 1; } 3.75% { stroke-dashoffset: 1; } 22.5% { stroke-dashoffset: 0; } 87.5% { stroke-dashoffset: 0; opacity: 1; } 93.75% { stroke-dashoffset: 0; opacity: 0; } 93.875% { stroke-dashoffset: 1; opacity: 0; } 100% { stroke-dashoffset: 1; opacity: 0; } }
+.hf[data-play] .hf-h-feed { animation-name: hf-h-feed; }
+@keyframes hf-h-feed { 0% { opacity: 0; } 21% { opacity: 0; } 22.5% { opacity: 1; } 87.5% { opacity: 1; } 93.75% { opacity: 0; } 100% { opacity: 0; } }
+.hf[data-play] .hf-w-across { animation-name: hf-w-across; }
+@keyframes hf-w-across { 0% { stroke-dashoffset: 1; opacity: 1; } 13.75% { stroke-dashoffset: 1; } 21.25% { stroke-dashoffset: 0; } 87.5% { stroke-dashoffset: 0; opacity: 1; } 93.75% { stroke-dashoffset: 0; opacity: 0; } 93.875% { stroke-dashoffset: 1; opacity: 0; } 100% { stroke-dashoffset: 1; opacity: 0; } }
+.hf[data-play] .hf-h-across { animation-name: hf-h-across; }
+@keyframes hf-h-across { 0% { opacity: 0; } 19.75% { opacity: 0; } 21.25% { opacity: 1; } 87.5% { opacity: 1; } 93.75% { opacity: 0; } 100% { opacity: 0; } }
+.hf[data-play] .hf-w-toatt { animation-name: hf-w-toatt; }
+@keyframes hf-w-toatt { 0% { stroke-dashoffset: 1; opacity: 1; } 30% { stroke-dashoffset: 1; } 35% { stroke-dashoffset: 0; } 87.5% { stroke-dashoffset: 0; opacity: 1; } 93.75% { stroke-dashoffset: 0; opacity: 0; } 93.875% { stroke-dashoffset: 1; opacity: 0; } 100% { stroke-dashoffset: 1; opacity: 0; } }
+.hf[data-play] .hf-h-toatt { animation-name: hf-h-toatt; }
+@keyframes hf-h-toatt { 0% { opacity: 0; } 33.5% { opacity: 0; } 35% { opacity: 1; } 87.5% { opacity: 1; } 93.75% { opacity: 0; } 100% { opacity: 0; } }
+.hf[data-play] .hf-w-out { animation-name: hf-w-out; }
+@keyframes hf-w-out { 0% { stroke-dashoffset: 1; opacity: 1; } 42.5% { stroke-dashoffset: 1; } 47.5% { stroke-dashoffset: 0; } 87.5% { stroke-dashoffset: 0; opacity: 1; } 93.75% { stroke-dashoffset: 0; opacity: 0; } 93.875% { stroke-dashoffset: 1; opacity: 0; } 100% { stroke-dashoffset: 1; opacity: 0; } }
+.hf[data-play] .hf-h-out { animation-name: hf-h-out; }
+@keyframes hf-h-out { 0% { opacity: 0; } 46% { opacity: 0; } 47.5% { opacity: 1; } 87.5% { opacity: 1; } 93.75% { opacity: 0; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .hf .hf-step, .hf .hf-head { opacity: 1; animation: none; }
+  .hf .hf-wire { stroke-dashoffset: 0; animation: none; }
+}
