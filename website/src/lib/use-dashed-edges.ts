@@ -1,8 +1,10 @@
 "use client";
 
-/* The drop-target border. Doctrine (2026-08-06): a dashed edge means
- * "this is where you drop files", and every drop box wears it: the Try page's
- * band, the ledger's anchor box, the proof page's find-this-file box.
+/* The drop-target border. Since 2026-12-05 it is a solid line, 1.5px, in the blue of the enclave's outline in the
+ * figures (DROP_EDGE): every drop box wears it, and it brightens on hover, focus and drag-over. The hook keeps its
+ * name from when the edge was dashed.
+ *
+ * Earlier (2026-08-06): a dashed edge meant "this is where you drop files".
  *
  * 2026-09-17: a fine CSS dashed border with the site's 6px corners, tighter
  * and smaller than the drawn version.
@@ -18,6 +20,9 @@
 
 import { useRef } from "react";
 
+/** The drop box's edge at rest: the enclave outline's blue in the figures (.mf3-enclave, .hf-enclave). */
+export const DROP_EDGE = "#0070f3";
+
 export interface DashedEdges {
   /** Attach to the box whose edge is dashed. */
   ref: React.RefObject<HTMLDivElement | null>;
@@ -28,7 +33,7 @@ export interface DashedEdges {
 export function useDashedEdges(): DashedEdges {
   const ref = useRef<HTMLDivElement | null>(null);
   const edgeStyle = (color: string): React.CSSProperties => ({
-    border: `1px dashed ${color}`,
+    border: `1.5px solid ${color}`,
     borderRadius: "var(--radius-card)",
   });
   return { ref, edgeStyle };

@@ -10,7 +10,7 @@ import { findMatchInDrop, findMatchInFiles, findAnyMatchInDrop, findAnyMatchInFi
 import { attestationTimestampMs } from "@/lib/nitro-verify";
 import { timeTz, stampTz, longDateTz, dateTz, sameDayTz, useTimeZoneMode, TimeChip } from "@/lib/format-time";
 import { takeWarm, proofFeedKey, EXAMPLE_PROOF, PRESTON_PROOF_DIGEST } from "@/lib/warm";
-import { useDashedEdges } from "@/lib/use-dashed-edges";
+import { useDashedEdges, DROP_EDGE } from "@/lib/use-dashed-edges";
 import { takeFreshProof } from "@/lib/fresh-proof";
 import { loadLedger, heldFor } from "@/lib/local-ledger";
 import { useHostedFiles, HostedFilesView } from "@/components/hosted-files";
@@ -1725,7 +1725,7 @@ function BringYourFile({
   // without spending the hover signal: blue stays the thing that means
   // "interactive", and the fill on top of it means "release here". Starting
   // blue would collapse rest and hover into one rung.
-  const edge = mismatch && !ownProof ? "var(--err)" : dragOver || hover ? "var(--accent)" : "var(--faint)";
+  const edge = mismatch && !ownProof ? "var(--err)" : dragOver || hover ? "var(--accent)" : DROP_EDGE;
   return (
     <div
       onClick={() => inputRef.current?.click()}

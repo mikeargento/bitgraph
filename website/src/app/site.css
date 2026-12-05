@@ -173,7 +173,9 @@
 .app-page .home-for ul { columns: 2; }
 
 /* ── The drop box (components/drop-box.tsx) ── */
-.db-zone { display: flex; flex-direction: column; align-items: center; gap: 8px; box-sizing: border-box; padding: 40px 24px; margin: 16px 0; border: 2px dashed var(--line); background: var(--panel); text-align: center; cursor: pointer; }
+/* Its edge is the enclave's outline in the figures (.mf3-enclave, .hf-enclave): a solid 1.5px line in the same blue.
+   What is dropped here goes to the enclave. It brightens on hover and while a file is held over it. */
+.db-zone { display: flex; flex-direction: column; align-items: center; gap: 8px; box-sizing: border-box; padding: 40px 24px; margin: 16px 0; border: 1.5px solid #0070f3; background: var(--panel); text-align: center; cursor: pointer; }
 .db-zone.is-over, .db-zone[data-over] { border-color: var(--link); }
 @media (hover: hover) { .db-zone:hover { border-color: var(--link); } }
 .db-zone-hero { display: none; }
@@ -414,7 +416,7 @@
 #nd-page .prose > :is(ol, ul):first-child > li:first-child { margin-top: 0; }
 
 
-/* The proof page's file box ("Have the original?", "Find this file"): the drop box's look, a dashed rounded panel
+/* The proof page's file box ("Have the original?", "Find this file"): the drop box's look, a rounded panel with the same blue line
    with its lines centered; the compact one (under "Connect the file") a quieter solid panel. */
 .app-page .dropbox { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; min-height: 120px; margin: 16px 0; padding: 28px 20px; text-align: center; cursor: pointer; border-radius: 8px !important; }
 .app-page .dropbox.is-compact { min-height: 0; padding: 16px 20px; border: 1px solid var(--color-fd-border); }
