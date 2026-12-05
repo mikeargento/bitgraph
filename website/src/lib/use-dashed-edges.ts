@@ -1,8 +1,8 @@
 "use client";
 
-/* The drop-target border. Since 2026-12-05 it is a solid line, 1.5px, in the blue of the enclave's outline in the
- * figures (DROP_EDGE): every drop box wears it, and it brightens on hover, focus and drag-over. The hook keeps its
- * name from when the edge was dashed.
+/* The drop-target border. Since 2026-12-05 it is a solid line, 1.5px, in the site's plain frame color at rest
+ * (DROP_EDGE), and the caller recolors it on hover, focus and drag-over. The hook keeps its name from when the edge
+ * was dashed.
  *
  * Earlier (2026-08-06): a dashed edge meant "this is where you drop files".
  *
@@ -20,8 +20,8 @@
 
 import { useRef } from "react";
 
-/** The drop box's edge at rest: the enclave outline's blue in the figures (.mf3-enclave, .hf-enclave). */
-export const DROP_EDGE = "#0070f3";
+/** The drop box's edge at rest: the site's plain frame color. */
+export const DROP_EDGE = "var(--line)";
 
 export interface DashedEdges {
   /** Attach to the box whose edge is dashed. */

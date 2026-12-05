@@ -173,12 +173,13 @@
 .app-page .home-for ul { columns: 2; }
 
 /* ── The drop box (components/drop-box.tsx) ── */
-/* Its edge is the enclave's outline in the figures (.mf3-enclave, .hf-enclave): a solid 1.5px line in the same blue.
-   On hover, and while a file is held over it, the line brightens and the box fills with the dark blue of the figure's
-   "TOT consumed" box, so it reads as ready to take a file. */
-.db-zone { display: flex; flex-direction: column; align-items: center; gap: 8px; box-sizing: border-box; padding: 40px 24px; margin: 16px 0; border: 1.5px solid #0070f3; background: var(--panel); text-align: center; cursor: pointer; }
-.db-zone.is-over, .db-zone[data-over] { border-color: var(--link); background: #0a1a33; }
-@media (hover: hover) { .db-zone:hover { border-color: var(--link); background: #0a1a33; } }
+/* At rest its edge is a plain solid line, like every other frame on the site. On hover, and while a file is held
+   over it, the edge turns the blue of the enclave's outline in the figures (.mf3-enclave, .hf-enclave) and the box
+   fills with the dark blue of the figure's "TOT consumed" box: the enclave's colors appear when it is ready to take a
+   file. */
+.db-zone { display: flex; flex-direction: column; align-items: center; gap: 8px; box-sizing: border-box; padding: 40px 24px; margin: 16px 0; border: 1.5px solid var(--line); background: var(--panel); text-align: center; cursor: pointer; }
+.db-zone.is-over, .db-zone[data-over] { border-color: #0070f3; background: #0a1a33; }
+@media (hover: hover) { .db-zone:hover { border-color: #0070f3; background: #0a1a33; } }
 .db-zone-hero { display: none; }
 .db-zone-icon { color: var(--dim); }
 .db-zone-title { font-size: 16px; }
@@ -417,7 +418,7 @@
 #nd-page .prose > :is(ol, ul):first-child > li:first-child { margin-top: 0; }
 
 
-/* The proof page's file box ("Have the original?", "Find this file"): the drop box's look, a rounded panel with the same blue line
+/* The proof page's file box ("Have the original?", "Find this file"): the drop box's look, a rounded panel with the same solid line
    with its lines centered; the compact one (under "Connect the file") a quieter solid panel. */
 .app-page .dropbox { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; min-height: 120px; margin: 16px 0; padding: 28px 20px; text-align: center; cursor: pointer; border-radius: 8px !important; }
 .app-page .dropbox.is-compact { min-height: 0; padding: 16px 20px; border: 1px solid var(--color-fd-border); }
