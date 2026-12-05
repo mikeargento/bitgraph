@@ -2,6 +2,16 @@
 
 All notable changes to `@mikeargento/bitgraph-verify` are documented here.
 
+## 1.31.0 (2026-12-04)
+
+- **A floor answer says where its block came from.** `FloorCheck.source` is `"lookup"` when `checkFloorOnline` asked a node of the floor's network, and `"supplied"` when the caller handed the block to `checkFloorAgainstBlock`. A header that was saved, sent with a receipt or built to fit matches its own hash, so a supplied block answers `confirmed` for any self-consistent header; that shows nothing about the chain. Say a floor is confirmed on its chain only for a lookup. The statuses and the rule are unchanged.
+- **An unknown network is never judged.** `checkFloorAgainstBlock` answered `not-confirmed` for a floor on a network this checker does not know when no block was given; it now answers `not-checked`, as `checkFloorOnline` did and as `BITGRAPH-TOT-2.md` section 4 says. `checkFloorOnline` no longer asks a node named in `rpcUrl` about such a network: it cannot tell which chain the node serves.
+- **The Base schedule rule is described as what it is.** `onBaseSchedule` and `checkFloorHeader` implement the floor rule of SPEC-v2 (proofs that sign `commit.slotFloor`): a block stamped `1686789347 + 2n`. The rule is unchanged. Base kept that schedule through block 53556127 (`BASE_TWO_SECOND_SCHEDULE_LAST_BLOCK`, 2026-11-05) and has made a block every 200 ms since, so a later block is refused by that format's rule and the reason now says so. No proof of that format names a later block. A TOT's floor (`bitgraph/slot/2`) never used this rule.
+
+## 1.30.0 (2026-12-04)
+
+- **A TOT's public floor.** Record version `bitgraph/slot/2`: the TOT body carries `floor: { network, number, hashB64 }` under its signature (`SlotFloor`, `canonicalSlotBody`, `slotFloorProblem`). `totFloorOf`, `floorHashHex`, `checkFloorAgainstBlock`, `checkFloorOnline`, `FLOOR_NETWORKS`. Enclave image v14 added to the published measurements.
+
 ## 1.29.2 (2026-11-21)
 
 - **A proof that has gained metadata still links.** `verifyStretch`, `verifyBetween` and the carrier's floor check compared `commit.prevB64` with the chain hash of the previous proof exactly as held. A copy carrying unsigned `metadata` added after the enclave made it (a tree member's block, the hourly publication block) has a different hash, so a valid run was reported as broken. The link is now checked with `chainLinkMatches`, which accepts the previous proof's chain hash taken with or without its `metadata`; nothing else about the proof may differ. `verifyBetween` finds the record by `computeChainHashWithoutMetadata`, so a copy with metadata and a copy without are the same record. `computeChainHash` itself is unchanged.

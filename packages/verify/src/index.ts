@@ -208,7 +208,7 @@ export type { OutputRootSettlement, OutputRootCheck, OutputRootVerifyResult, Out
 export { EXPORT_FORMAT, parseExport, verifyExport, buildExport } from "./export.js";
 export { baseTimeIsBound, BASE_STAMP_TOLERANCE_SECONDS } from "./ceiling.js";
 /* The floor block's header, on either chain (enclave v10 floors are Base blocks). */
-export { checkFloorHeader, floorTimeIsBound, onBaseSchedule, headerRlpFromRpc, BASE_MAINNET_GENESIS_TIME, BASE_BLOCK_TIME_SECONDS } from "./ceiling.js";
+export { checkFloorHeader, floorTimeIsBound, onBaseSchedule, headerRlpFromRpc, BASE_MAINNET_GENESIS_TIME, BASE_BLOCK_TIME_SECONDS, BASE_TWO_SECOND_SCHEDULE_LAST_BLOCK } from "./ceiling.js";
 export type { RpcBlockHeader } from "./ceiling.js";
 /* The enclave images BitGraph has published: the default measurement policy (SPEC section 16). */
 export { PUBLISHED_ENCLAVE_MEASUREMENTS, PUBLISHED_PCR0S, publishedMeasurement, imageIsAtomic, imageRetiredAfterMs, IMAGE_RETIREMENT_GRACE_DAYS, PUBLISHED_WRITERS, isPublishedWriter } from "./measurements.js";

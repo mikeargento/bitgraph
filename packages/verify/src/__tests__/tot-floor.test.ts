@@ -18,6 +18,8 @@ import { verifyProofIntegrity, createVerificationContext } from "../verifier.js"
 import { canonicalSlotBody, computeSlotRecordHash, slotFloorProblem, bytesToBase64 } from "../fuse.js";
 import { buildSignedBody } from "../proof-hash.js";
 import { totFloorOf, floorHashHex, checkFloorAgainstBlock, checkFloorOnline, FLOOR_NETWORKS } from "../tot-floor.js";
+import { headerRlpFromRpc, type RpcBlockHeader } from "../ceiling.js";
+import { bytesToHex, keccak256, rlpDecode, rlpEncode } from "../ceiling-evm.js";
 import type { BitGraphProof, SlotAllocation, SlotFloor } from "../types.js";
 
 /** Base block 66088566, header fields as https://mainnet.base.org returned them on 2026-12-04. */
@@ -194,4 +196,61 @@ test("the online step asks for the block by number and applies the same rule", a
   const elsewhere = await checkFloorOnline({ proof: await receipt({ ...FLOOR, network: "eip155:1" }), fetcher: node(BLOCK) });
   assert.equal(elsewhere.status, "not-checked");
   assert.match(String(elsewhere.detail), /does not know the network/);
+});
+
+test("every answer says where its block came from: a lookup, or a block the caller supplied", async () => {
+  const p = await receipt(FLOOR);
+  const node = (result: unknown) => (async () => new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result }))) as unknown as typeof fetch;
+  assert.equal((await checkFloorOnline({ proof: p, fetcher: node(BLOCK) })).source, "lookup");
+  assert.equal((await checkFloorOnline({ proof: p, fetcher: node(null) })).source, "lookup");
+  assert.equal(checkFloorAgainstBlock({ proof: p, block: BLOCK }).source, "supplied");
+  assert.equal(checkFloorAgainstBlock({ proof: p, block: null }).source, "supplied");
+  assert.equal(checkFloorAgainstBlock({ proof: p, block: { ...BLOCK, hash: "0x" + "11".repeat(32) } }).source, "supplied");
+  // No block was considered: nothing to name.
+  assert.equal((await checkFloorOnline({ proof: p, fetcher: (async () => { throw new Error("offline"); }) as unknown as typeof fetch })).source, undefined);
+  assert.equal(checkFloorAgainstBlock({ proof: await receipt(), block: BLOCK }).source, undefined);
+});
+
+test("a made-up header matches its own hash, so a supplied block is never a lookup; the chain refutes it", async () => {
+  // A header nobody mined: the real one with a number Base has not reached and a time to suit. It is
+  // self-consistent, so its fields rebuild to its hash exactly as a real header's do.
+  const real = rlpDecode(headerRlpFromRpc(BLOCK as unknown as RpcBlockHeader, BLOCK["hash"]!)!) as Uint8Array[];
+  const number = "0x3b9aca00"; // 1,000,000,000
+  const timestamp = "0x77359400"; // 2033
+  const be = (hex: string) => new Uint8Array(Buffer.from(hex.slice(2), "hex"));
+  const forged = [...real];
+  forged[8] = be(number);
+  forged[11] = be(timestamp);
+  const hash = bytesToHex(keccak256(rlpEncode(forged)));
+  const { timestampMs: _ms, ...rest } = BLOCK;
+  const madeUp = { ...rest, number, timestamp, hash };
+  const p = await receipt({ network: "eip155:8453", number: "1000000000", hashB64: Buffer.from(hash.slice(2), "hex").toString("base64") });
+  assert.equal((await integrity(p)).valid, true, "a floor is signed for its form, not for its block: the receipt itself is in order");
+
+  // Handed in by the caller, it matches itself. The answer says so and claims no lookup.
+  const supplied = checkFloorAgainstBlock({ proof: p, block: madeUp });
+  assert.equal(supplied.status, "confirmed");
+  assert.equal(supplied.timeBoundByHash, true);
+  assert.equal(supplied.source, "supplied");
+
+  // Asked of the chain, there is no such block.
+  const node = (result: unknown) => (async () => new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result }))) as unknown as typeof fetch;
+  const looked = await checkFloorOnline({ proof: p, fetcher: node(null) });
+  assert.equal(looked.status, "not-confirmed");
+  assert.equal(looked.source, "lookup");
+});
+
+test("a network this checker does not know is never judged, whatever block is handed in", async () => {
+  const p = await receipt({ ...FLOOR, network: "eip155:1" });
+  for (const block of [null, BLOCK]) {
+    const c = checkFloorAgainstBlock({ proof: p, block });
+    assert.equal(c.status, "not-checked");
+    assert.match(String(c.detail), /does not know the network eip155:1/);
+    assert.equal(c.source, undefined);
+  }
+  // Naming a node does not teach the checker a network: it cannot tell which chain the node serves.
+  let asked = 0;
+  const node = (async () => { asked++; return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: BLOCK })); }) as unknown as typeof fetch;
+  assert.equal((await checkFloorOnline({ proof: p, rpcUrl: "https://node.example", fetcher: node })).status, "not-checked");
+  assert.equal(asked, 0);
 });

@@ -198,7 +198,9 @@ const floorStep = async (receipt, expected) => {
   const f = receipt.slotAllocation.floor;
   const block = f && chain[f.network] && Object.hasOwn(chain[f.network], f.number) ? chain[f.network][f.number] : undefined;
   const c = await checkTotFloor({ receipt, attestedAt: expected.attestedAt, maxFloorGapMs: MAX_FLOOR_GAP_MS, ...(block !== undefined ? { block } : { block: null }) });
-  const { floor: _f, hashHex: _h, networkName: _n, blockUrl: _u, ...rest } = c;
+  // `source` says the block was supplied, which is how every vector's floor step runs; it is not part of the
+  // released file, so regenerating reproduces it byte for byte.
+  const { floor: _f, hashHex: _h, networkName: _n, blockUrl: _u, source: _s, ...rest } = c;
   return rest;
 };
 const entry = async (name, description, made, refusedBy) => {

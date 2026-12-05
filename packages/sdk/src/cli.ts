@@ -112,6 +112,8 @@ function floorLine(c: FloorCheck): string {
   const where = `${c.networkName ?? c.floor?.network ?? "?"} block ${c.floor?.number ?? "?"}`;
   if (c.status === "not-checked") return `floor: ${where}, not checked (${c.detail ?? "the lookup could not be made"}). The verdict stands.`;
   if (c.status === "not-confirmed") return `floor: ${where}, not confirmed (${c.detail ?? "not found"}). It shows nothing; the verdict stands.`;
+  // Only a lookup on the chain confirms a floor. A block that was handed in matches itself and shows nothing more.
+  if (c.source !== "lookup") return `floor: ${where}, matches the block supplied, not looked up on the chain. The verdict stands.`;
   const parts = [`floor: ${where}, confirmed: the TOT was made after this block.`];
   if (c.blockTimeMs !== undefined) parts.push(`Block time ${new Date(c.blockTimeMs).toISOString()}${c.timeBoundByHash ? "" : " (as the node reports)"}.`);
   if (c.gapMs !== undefined) parts.push(c.gapMs >= 0 ? `Attested ${c.gapMs} ms later.` : `Attested ${-c.gapMs} ms earlier by its own clock (two clocks).`);

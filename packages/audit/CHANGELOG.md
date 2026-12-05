@@ -2,6 +2,16 @@
 
 All notable changes to `@mikeargento/bitgraph-audit` are documented here.
 
+## 0.13.0 (2026-12-04)
+
+- `verifyTotReceipt` names the fields that sit in a `bitgraph/slot/1` TOT beside the signed ones (`unsignedTotFields`). The format does not refuse them and the verdict is unchanged; they are under no signature and are never read. A `bitgraph/slot/2` TOT with such a field is refused, as before.
+- `checkTotFloor` answers carry `source` (verify 1.31.0): `"supplied"` when `block` is passed, `"lookup"` when the chain is asked.
+- A real v14 receipt with its Base block (`spec/vectors/bitgraph-tot-v2-real/`) is checked with the real inputs.
+
+## 0.12.0 (2026-12-04)
+
+- Receipt format `bitgraph-tot-v2`: `TOT_FORMAT_V2`, `TOT_V2_MEASUREMENTS`, `TOT_MEASUREMENTS`, `checkTotFloor`, and the form rules for `bitgraph/slot/2`.
+
 ## 0.11.1 (2026-11-09)
 
 - README rewritten to describe the audit as it runs now, including that a file of a tree is not matched to its proof.

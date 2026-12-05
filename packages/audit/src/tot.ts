@@ -48,6 +48,8 @@ const SLOT_1 = "bitgraph/slot/1";
 const SLOT_2 = "bitgraph/slot/2";
 /** Exactly what a bitgraph/slot/2 TOT holds, its signature included. Nothing else may sit in the record. */
 const SLOT_2_FIELDS = "chainId,counter,epochId,floor,nonceB64,publicKeyB64,signatureB64,version";
+/** What a bitgraph/slot/1 TOT holds, its signature included. Anything else in the record is outside the signature. */
+const SLOT_1_FIELDS: ReadonlySet<string> = new Set(["chainId", "counter", "epochId", "nonceB64", "publicKeyB64", "signatureB64", "version"]);
 
 export interface TotVerdict {
   verdict: "ACCEPT" | "REJECT";
@@ -61,6 +63,13 @@ export interface TotVerdict {
   checks: NitroCheck[];
   /** The public floor signed into the TOT, when the receipt was accepted and its TOT carries one. Not yet looked up. */
   floor?: SlotFloor;
+  /**
+   * On ACCEPT of a bitgraph/slot/1 TOT: the names of fields that sit in `slotAllocation` beside the ones the
+   * enclave signed. The format does not refuse them (a slot/2 TOT is refused for one). They are under no
+   * signature, carry no claim and are never read; they are named so that a tool does not show one as if the
+   * enclave had said it. Absent when there are none.
+   */
+  unsignedTotFields?: string[];
 }
 
 const B64_32 = (s: unknown): boolean => {
@@ -152,12 +161,16 @@ export async function verifyTotReceipt(opts: {
     ...(opts.rootDer ? { rootDer: opts.rootDer } : {}),
   });
   if (!r.valid) return { verdict: "REJECT", reason: r.reason ?? "the receipt does not verify", file, checks: r.checks };
+  // A slot/2 TOT was held to its exact fields by R1, so only a slot/1 TOT can carry anything beside them.
+  const tot = p.slotAllocation as unknown as Record<string, unknown>;
+  const unsigned = tot["version"] === SLOT_1 ? Object.keys(tot).filter((k) => !SLOT_1_FIELDS.has(k)).sort() : [];
   return {
     verdict: "ACCEPT",
     file,
     ...(r.attestedAtMs !== null ? { attestedAt: new Date(r.attestedAtMs).toISOString() } : {}),
     checks: r.checks,
     ...(totFloorOf(p) ? { floor: totFloorOf(p)! } : {}),
+    ...(unsigned.length > 0 ? { unsignedTotFields: unsigned } : {}),
   };
 }
 
@@ -172,7 +185,9 @@ export async function verifyTotReceipt(opts: {
  *   not-checked     the lookup could not be made.
  *   none            the TOT carries no floor.
  *
- * Pass `block` (what the chain says, or null for "no such block") to apply the rule with no network.
+ * Pass `block` (what the chain says, or null for "no such block") to apply the rule with no network. The answer
+ * then carries `source: "supplied"`: it is as good as where the block came from, and a block that did not come
+ * from the chain shows nothing. Without `block` the chain is asked and the answer carries `source: "lookup"`.
  */
 export async function checkTotFloor(opts: {
   receipt: unknown;

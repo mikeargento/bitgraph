@@ -387,16 +387,25 @@ export { keccak256 as ceilingKeccak256 };
 // ── The floor block's header ───────────────────────────────────────────────
 
 /**
- * Base mainnet stamps every block by its height: block n is
- * BASE_MAINNET_GENESIS_TIME + BASE_BLOCK_TIME_SECONDS * n (OP Stack, checked
- * against the live chain 2026-10-06). The enclave (v10) refuses a floor header
- * off this schedule; a verifier refuses one too, since such a header is not a
- * Base mainnet block (another chain, a testnet, or made up).
+ * The Base floor of SPEC-v2 (enclave v10 to v12, proofs that sign `commit.slotFloor`). That format fixes a
+ * floor block's time by its height: block n is BASE_MAINNET_GENESIS_TIME + BASE_BLOCK_TIME_SECONDS * n. The
+ * enclave refused a floor header off this schedule and a verifier of that format refuses one too (SPEC-v2,
+ * "What a verifier checks"), so the rule stays exactly as that format states it.
+ *
+ * It describes Base as it ran while that format was in use, not Base today. Base kept the two-second schedule
+ * through block BASE_TWO_SECOND_SCHEDULE_LAST_BLOCK (stamped 2026-11-05T18:00:01Z) and has made a block every
+ * 200 ms since (read from Base mainnet, 2026-12-04). A later block is therefore never on this schedule and can
+ * not be a floor of this format; the spec says of that day that the check "fails closed". No proof of this
+ * format names a later block: the enclaves that signed these floors refused them.
+ *
+ * A TOT's floor (bitgraph/slot/2, tot-floor.ts) has no schedule rule and does not use this.
  */
 export const BASE_MAINNET_GENESIS_TIME = 1686789347;
 export const BASE_BLOCK_TIME_SECONDS = 2;
+/** The last Base mainnet block stamped on the two-second schedule. */
+export const BASE_TWO_SECOND_SCHEDULE_LAST_BLOCK = 53556127;
 
-/** True when a block's stamp is Base mainnet's schedule for its number. */
+/** True when a block's stamp is the two-second schedule's for its number: the SPEC-v2 floor rule. */
 export function onBaseSchedule(blockNumber: number, timestampSec: number): boolean {
   return timestampSec === BASE_MAINNET_GENESIS_TIME + BASE_BLOCK_TIME_SECONDS * blockNumber;
 }
@@ -407,7 +416,7 @@ const chainName = (c: "ethereum" | "base") => (c === "base" ? "Base" : "Ethereum
  * Check a floor header against the floor the proof signs (signedFloorOf). The
  * header must decode, hash (keccak-256) to the signed block hash and carry the
  * signed number. For a Base floor its time must also equal the signed
- * blockTimestamp and be Base mainnet's schedule for its number. When the
+ * blockTimestamp and be on the two-second schedule for its number (above). When the
  * carrier of the header names a chain (`declaredChain`, absent = Ethereum), it
  * must be the signed floor's chain: a Base floor read as an Ethereum header,
  * or the reverse, fails here even before any hash is compared.
@@ -431,7 +440,15 @@ export function checkFloorHeader(
   if (h.number !== signed.blockNumber) return { ok: false, reason: `the header is block ${h.number}, the proof signs block ${signed.blockNumber}` };
   if (signed.chain === "base") {
     if (h.timestamp !== signed.blockTimestamp) return { ok: false, reason: `the header's time is ${h.timestamp}, the proof signs ${signed.blockTimestamp}` };
-    if (!onBaseSchedule(h.number, h.timestamp)) return { ok: false, reason: `Base block ${h.number} is stamped ${h.timestamp}, off Base mainnet's schedule (${BASE_MAINNET_GENESIS_TIME + BASE_BLOCK_TIME_SECONDS * h.number})` };
+    if (!onBaseSchedule(h.number, h.timestamp)) {
+      const want = BASE_MAINNET_GENESIS_TIME + BASE_BLOCK_TIME_SECONDS * h.number;
+      return {
+        ok: false,
+        reason: h.number > BASE_TWO_SECOND_SCHEDULE_LAST_BLOCK
+          ? `Base block ${h.number} is stamped ${h.timestamp}, off the two-second schedule this proof format requires (${want}); Base left that schedule after block ${BASE_TWO_SECOND_SCHEDULE_LAST_BLOCK}, and no proof of this format names a later block`
+          : `Base block ${h.number} is stamped ${h.timestamp}, off Base mainnet's schedule (${want})`,
+      };
+    }
   }
   return { ok: true, header: h };
 }

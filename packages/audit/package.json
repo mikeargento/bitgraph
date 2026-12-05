@@ -1,6 +1,6 @@
 {
   "name": "@mikeargento/bitgraph-audit",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Offline audit of a folder of BitGraph proofs: each proof checked, the counter order rebuilt, gaps and conflicts reported.",
   "keywords": [
     "bitgraph",
@@ -42,7 +42,7 @@
     "node": ">=20"
   },
   "dependencies": {
-    "@mikeargento/bitgraph-verify": "^1.30.0",
+    "@mikeargento/bitgraph-verify": "^1.31.0",
     "@noble/hashes": "^1.4.0",
     "@paulmillr/trusted-setups": "0.3.0",
     "micro-eth-signer": "0.20.1"

@@ -18,8 +18,13 @@
  *                   The receipt is exactly as valid as one with no floor.
  *   not-checked     the lookup could not be made (no network, a chain this checker does not know).
  *
- * `checkFloorAgainstBlock` is the whole rule and fetches nothing: the caller supplies what the chain says.
- * `checkFloorOnline` asks a node and then applies it.
+ * `checkFloorOnline` asks a node of the floor's network and applies the rule to its answer.
+ * `checkFloorAgainstBlock` applies the same rule to a block the caller hands in, and fetches nothing.
+ *
+ * Every answer says where its block came from (`source`). Only "lookup" means this checker asked the chain. A
+ * "supplied" block is the caller's word for what the chain says: a header saved in a file, sent with a receipt or
+ * built to fit will match its own hash and answer `confirmed`, and that shows nothing about the chain. Say a floor
+ * is confirmed on its chain only for a lookup, or for a supplied block you yourself read from the chain.
  */
 
 import type { BitGraphProof, SlotFloor } from "./types.js";
@@ -42,6 +47,12 @@ export interface FloorCheck {
   networkName?: string;
   /** A page where a person can look the block up, when this checker knows the network. */
   blockUrl?: string;
+  /**
+   * Where the block this answer rests on came from. "lookup": this checker asked a node of the floor's network.
+   * "supplied": the caller handed the block in, and the answer is only as good as where the caller got it.
+   * Absent when no block was considered (status "none", or a network this checker does not know).
+   */
+  source?: "lookup" | "supplied";
   /** Why it is not confirmed, or why it was not checked. */
   detail?: string;
   /** confirmed: the block's own time, milliseconds since 1970. */
@@ -84,35 +95,46 @@ function describe(floor: SlotFloor): Pick<FloorCheck, "floor" | "hashHex" | "net
   };
 }
 
-/**
- * The rule, with what the chain says supplied by the caller. `block` is the chain's block at the floor's number as
- * a node returns it (eth_getBlockByNumber), or null when the chain has no block of that number.
- */
-export function checkFloorAgainstBlock(args: {
+interface RuleArgs {
   proof: Pick<BitGraphProof, "slotAllocation">;
   block: (Partial<RpcBlockHeader> & { timestampMs?: string }) | null;
   attestedAtMs?: number | null;
   maxGapMs?: number;
-}): FloorCheck {
+}
+
+/**
+ * The rule applied to a block the caller supplies: the chain's block at the floor's number as a node returns it
+ * (eth_getBlockByNumber), or null for "the chain has no block of that number". Nothing is fetched, and the answer
+ * carries `source: "supplied"`: `confirmed` here means the block given carries the floor's hash, which says the
+ * chain holds it only if the block really came from the chain. Use `checkFloorOnline` to ask the chain.
+ */
+export function checkFloorAgainstBlock(args: RuleArgs): FloorCheck {
+  return applyRule(args, "supplied");
+}
+
+function applyRule(args: RuleArgs, source: "lookup" | "supplied"): FloorCheck {
   const floor = totFloorOf(args.proof);
   if (floor === null) return { status: "none" };
   const d = describe(floor);
   const attested = typeof args.attestedAtMs === "number" ? { attestedAtMs: args.attestedAtMs } : {};
-  if (args.block === null) return { status: "not-confirmed", ...d, ...attested, detail: `${d.networkName ?? floor.network} has no block ${floor.number}` };
+  // A network this checker does not know is never judged, whatever block is handed in (spec section 4).
+  if (!FLOOR_NETWORKS[floor.network]) return { status: "not-checked", ...d, ...attested, detail: `this checker does not know the network ${floor.network}` };
+  const from = { source };
+  if (args.block === null) return { status: "not-confirmed", ...d, ...attested, ...from, detail: `${d.networkName ?? floor.network} has no block ${floor.number}` };
   const b = args.block;
   const got = typeof b.hash === "string" ? b.hash.toLowerCase() : "";
   const numberMatches = typeof b.number === "string" && /^0x[0-9a-f]+$/i.test(b.number) && BigInt(b.number).toString(10) === floor.number;
-  if (!numberMatches) return { status: "not-confirmed", ...d, ...attested, detail: "the block returned is not the block asked for" };
-  if (got !== d.hashHex) return { status: "not-confirmed", ...d, ...attested, detail: `block ${floor.number} on ${d.networkName ?? floor.network} has another hash` };
+  if (!numberMatches) return { status: "not-confirmed", ...d, ...attested, ...from, detail: "the block returned is not the block asked for" };
+  if (got !== d.hashHex) return { status: "not-confirmed", ...d, ...attested, ...from, detail: `block ${floor.number} on ${d.networkName ?? floor.network} has another hash` };
 
   // The block is there. Its time: the whole seconds are part of the header the hash covers, when the header rebuilds.
   const seconds = typeof b.timestamp === "string" && /^0x[0-9a-f]+$/i.test(b.timestamp) ? Number(BigInt(b.timestamp)) : null;
-  if (seconds === null || !Number.isSafeInteger(seconds)) return { status: "confirmed", ...d, ...attested };
+  if (seconds === null || !Number.isSafeInteger(seconds)) return { status: "confirmed", ...d, ...attested, ...from };
   const timeBoundByHash = headerRlpFromRpc(b as RpcBlockHeader, d.hashHex!) !== null;
   const finer = typeof b.timestampMs === "string" && /^0x[0-9a-f]+$/i.test(b.timestampMs) ? Number(BigInt(b.timestampMs)) : null;
   // A finer time is used only when it falls inside the header's own second.
   const blockTimeMs = finer !== null && Number.isSafeInteger(finer) && Math.floor(finer / 1000) === seconds ? finer : seconds * 1000;
-  const out: FloorCheck = { status: "confirmed", ...d, ...attested, blockTimeMs, timeBoundByHash };
+  const out: FloorCheck = { status: "confirmed", ...d, ...attested, ...from, blockTimeMs, timeBoundByHash };
   if (typeof args.attestedAtMs === "number") {
     out.gapMs = args.attestedAtMs - blockTimeMs;
     if (typeof args.maxGapMs === "number") out.stale = out.gapMs > args.maxGapMs;
@@ -128,7 +150,7 @@ export async function checkFloorOnline(args: {
   proof: Pick<BitGraphProof, "slotAllocation">;
   attestedAtMs?: number | null;
   maxGapMs?: number;
-  /** A node to ask. Default: the network's public node. */
+  /** A node of the floor's network to ask. Default: the network's public node. */
   rpcUrl?: string;
   fetcher?: typeof fetch;
   timeoutMs?: number;
@@ -138,8 +160,8 @@ export async function checkFloorOnline(args: {
   const d = describe(floor);
   const attested = typeof args.attestedAtMs === "number" ? { attestedAtMs: args.attestedAtMs } : {};
   const known = FLOOR_NETWORKS[floor.network];
-  const url = args.rpcUrl ?? known?.rpcUrl;
-  if (!url) return { status: "not-checked", ...d, ...attested, detail: `this checker does not know the network ${floor.network}` };
+  if (!known) return { status: "not-checked", ...d, ...attested, detail: `this checker does not know the network ${floor.network}` };
+  const url = args.rpcUrl ?? known.rpcUrl;
   let block: unknown;
   try {
     const r = await (args.fetcher ?? fetch)(url, {
@@ -156,10 +178,10 @@ export async function checkFloorOnline(args: {
     return { status: "not-checked", ...d, ...attested, detail: `the lookup failed: ${e instanceof Error ? e.message : String(e)}` };
   }
   if (block !== null && (typeof block !== "object" || Array.isArray(block))) return { status: "not-checked", ...d, ...attested, detail: "the node's answer is not a block" };
-  return checkFloorAgainstBlock({
+  return applyRule({
     proof: args.proof,
     block: block as (Partial<RpcBlockHeader> & { timestampMs?: string }) | null,
     ...(typeof args.attestedAtMs === "number" ? { attestedAtMs: args.attestedAtMs } : {}),
     ...(typeof args.maxGapMs === "number" ? { maxGapMs: args.maxGapMs } : {}),
-  });
+  }, "lookup");
 }
