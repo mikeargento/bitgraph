@@ -174,10 +174,11 @@
 
 /* ── The drop box (components/drop-box.tsx) ── */
 /* Its edge is the enclave's outline in the figures (.mf3-enclave, .hf-enclave): a solid 1.5px line in the same blue.
-   What is dropped here goes to the enclave. It brightens on hover and while a file is held over it. */
+   On hover, and while a file is held over it, the line brightens and the box fills with the dark blue of the figure's
+   "TOT consumed" box, so it reads as ready to take a file. */
 .db-zone { display: flex; flex-direction: column; align-items: center; gap: 8px; box-sizing: border-box; padding: 40px 24px; margin: 16px 0; border: 1.5px solid #0070f3; background: var(--panel); text-align: center; cursor: pointer; }
-.db-zone.is-over, .db-zone[data-over] { border-color: var(--link); }
-@media (hover: hover) { .db-zone:hover { border-color: var(--link); } }
+.db-zone.is-over, .db-zone[data-over] { border-color: var(--link); background: #0a1a33; }
+@media (hover: hover) { .db-zone:hover { border-color: var(--link); background: #0a1a33; } }
 .db-zone-hero { display: none; }
 .db-zone-icon { color: var(--dim); }
 .db-zone-title { font-size: 16px; }
