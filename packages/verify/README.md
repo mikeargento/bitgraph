@@ -37,6 +37,29 @@ Many files can be bound as one BitGraph: an RFC 6962 Merkle tree over the files'
 
 Each proof carries the hash of the one before it in `commit.prevB64`. `verifyAttested` checks that field's form, never its value, because it holds one proof. `verifyStretch(proofs)` checks a run of consecutive proofs you hold: the links and the counts, with no gap. `verifyBetween(stretch, record)` checks that a record sits strictly between the first and last proof of an unbroken run. Both check the run's shape; check each proof in it with `verifyAttested` as well.
 
+## A TOT's public floor
+
+From enclave image v14 on, a receipt's TOT (`slotAllocation`, version `bitgraph/slot/2`) can carry a floor under its signature: the network, number and hash of a Base block. `verifyAttested` checks that the floor is signed. It does not look the block up, and a floor is never part of `valid`.
+
+Looking the block up is a separate step, optional and online:
+
+```ts
+import { checkFloorOnline, totFloorOf } from "@mikeargento/bitgraph-verify";
+
+if (r.valid && totFloorOf(proof)) {
+  const f = await checkFloorOnline({ proof, attestedAtMs: r.attestedAtMs });
+  // f.status is "confirmed", "not-confirmed" or "not-checked"; f.source is "lookup"
+}
+```
+
+- `confirmed`: Base holds a block of that number with that hash, so the TOT was made after that block. The block's time and the gap to the attestation's time are reported; the gap can be negative, because the two times come from two clocks.
+- `not-confirmed`: Base has no such block, or another one at that number. The floor shows nothing, and the receipt is exactly as valid as one with no floor.
+- `not-checked`: the lookup could not be made, or the floor names a network this package does not know.
+
+Every answer says where its block came from, in `source`. `checkFloorOnline` asks a Base node and answers with `source: "lookup"`. `checkFloorAgainstBlock` applies the same rule to a block you pass in and answers with `source: "supplied"`.
+
+**Treat a floor as confirmed on Base only when `source` is `"lookup"`**, or when you read the supplied block from Base yourself. A header that was saved in a file, sent along with a receipt or built to fit matches its own hash, so it answers `confirmed` and shows nothing about the chain.
+
 ## The lower layer
 
 `verify({ proof, bytes })` checks structure, the Ed25519 signature, the position record, the counts and the digest. It checks the signature against the key **the proof itself carries**, and does not open the attestation, so on its own it cannot tell BitGraph's enclave from anyone who made a key and signed a body. Use it only beneath `verifyAttested`, or with your own `allowedPublicKeys`.
