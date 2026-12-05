@@ -83,7 +83,7 @@ import { createVerify, createHash } from "node:crypto";
 import { verifyAsync as ed25519VerifyAsync } from "@noble/ed25519";
 import { sha256 } from "@noble/hashes/sha256";
 import { canonicalize, constantTimeEqual } from "./canonical.js";
-import { SLOT_VERSION_2, slotFloorProblem } from "./fuse.js";
+import { SLOT_VERSION_2, slotFormProblem } from "./fuse.js";
 import type { EnforcementTier, BitGraphProof, SignedBody, SlotAllocation, VerificationPolicy, AgencyEnvelope, AuthorizationPayload, WebAuthnAuthorization } from "./types.js";
 
 // ---------------------------------------------------------------------------
@@ -901,9 +901,9 @@ async function verifySlotAllocation(proof: BitGraphProof): Promise<string | null
   if (slot.version !== "bitgraph/slot/1" && slot.version !== SLOT_VERSION_2) {
     return `slotAllocation.version must be "bitgraph/slot/1" or "bitgraph/slot/2", got "${String(slot.version)}"`;
   }
-  // A floor is signed in a slot/2 record and absent from a slot/1 record.
-  const floorProblem = slotFloorProblem(slot);
-  if (floorProblem) return floorProblem;
+  // A floor is signed in a slot/2 record and absent from a slot/1 record; a slot/2 record holds only its fields.
+  const formProblem = slotFormProblem(slot);
+  if (formProblem) return formProblem;
   if (typeof slot.nonceB64 !== "string" || slot.nonceB64.length === 0) {
     return "slotAllocation.nonceB64 must be a non-empty string";
   }

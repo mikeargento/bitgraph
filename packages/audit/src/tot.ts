@@ -21,7 +21,7 @@
 
 import {
   verifyAttested, verifyProofIntegrity, createVerificationContext, computeSignedBodyHash, computeSlotRecordHash, buildSignedBody,
-  slotFloorProblem, totFloorOf, checkFloorOnline, checkFloorAgainstBlock,
+  slotFormProblem, totFloorOf, checkFloorOnline, checkFloorAgainstBlock,
   type BitGraphProof, type NitroCheck, type SlotFloor, type FloorCheck, type RpcBlockHeader,
 } from "@mikeargento/bitgraph-verify";
 
@@ -46,8 +46,8 @@ export const TOT_MEASUREMENTS: readonly string[] = Object.freeze([...TOT_V1_MEAS
 /** The two TOT record versions. */
 const SLOT_1 = "bitgraph/slot/1";
 const SLOT_2 = "bitgraph/slot/2";
-/** Exactly what a bitgraph/slot/2 TOT holds, its signature included. Nothing else may sit in the record. */
-const SLOT_2_FIELDS = "chainId,counter,epochId,floor,nonceB64,publicKeyB64,signatureB64,version";
+/** What a bitgraph/slot/2 TOT holds, its signature included. */
+const SLOT_2_FIELDS = ["chainId", "counter", "epochId", "floor", "nonceB64", "publicKeyB64", "signatureB64", "version"] as const;
 /** What a bitgraph/slot/1 TOT holds, its signature included. Anything else in the record is outside the signature. */
 const SLOT_1_FIELDS: ReadonlySet<string> = new Set(["chainId", "counter", "epochId", "nonceB64", "publicKeyB64", "signatureB64", "version"]);
 
@@ -111,10 +111,10 @@ export function totFormProblem(receipt: unknown): string | null {
   const t = r["slotAllocation"];
   if (!isObject(t)) return "slotAllocation (the TOT) is missing";
   if (t["version"] !== SLOT_1 && t["version"] !== SLOT_2) return 'slotAllocation.version must be "bitgraph/slot/1" or "bitgraph/slot/2"';
-  // A floor is signed in a slot/2 TOT and absent from a slot/1 TOT. A slot/2 TOT holds its listed fields and no others.
-  const floor = slotFloorProblem(t);
-  if (floor) return floor;
-  if (t["version"] === SLOT_2 && Object.keys(t).sort().join(",") !== SLOT_2_FIELDS) return "a bitgraph/slot/2 slotAllocation must hold exactly its listed fields";
+  // A floor is signed in a slot/2 TOT and absent from a slot/1 TOT. A slot/2 TOT holds its listed fields and no
+  // others. The rule is the checker library's, so every tool refuses the same records.
+  const form = slotFormProblem(t);
+  if (form) return form;
   if (typeof t["counter"] !== "string" || !DEC.test(t["counter"])) return "slotAllocation.counter must be a decimal string";
   if (t["time"] !== undefined) return "slotAllocation.time must be absent";
   if (!B64_32(t["nonceB64"]) || !B64_32(t["epochId"]) || !B64_32(t["publicKeyB64"])) return "slotAllocation.nonceB64, epochId and publicKeyB64 must each be 32 bytes in canonical base64";
@@ -211,6 +211,15 @@ export async function checkTotFloor(opts: {
   return checkFloorOnline({ ...common, ...(opts.rpcUrl ? { rpcUrl: opts.rpcUrl } : {}), ...(opts.fetcher ? { fetcher: opts.fetcher } : {}) });
 }
 
+/** A receipt whose slot/2 TOT is cut down to its listed fields. Anything else in the record is under no signature. */
+function withSignedTotFieldsOnly(p: BitGraphProof): BitGraphProof {
+  const t = p.slotAllocation as unknown as Record<string, unknown> | undefined;
+  if (!t || t["version"] !== SLOT_2) return p;
+  const kept: Record<string, unknown> = {};
+  for (const k of SLOT_2_FIELDS) if (t[k] !== undefined) kept[k] = t[k];
+  return { ...p, slotAllocation: kept as unknown as NonNullable<BitGraphProof["slotAllocation"]> };
+}
+
 /** The set rule's reasons: two receipts spend one TOT, or two TOTs claim one position. */
 export type SpentTwiceCode = "DUPLICATE_TOT" | "DUPLICATE_TOT_POSITION";
 
@@ -246,7 +255,11 @@ export async function checkSpentOnce(receipts: readonly unknown[]): Promise<{ ve
     let inForm = false;
     try { inForm = recordProblem(buildSignedBody(p), "the signed body") === null && recordProblem(totBody, "the TOT body") === null; } catch { inForm = false; }
     if (!inForm) continue;
-    const ok = await verifyProofIntegrity({ proof: p, trustAnchors: { requireAtomic: true }, context: createVerificationContext() });
+    // The set rule counts a receipt by its signatures and its TOT binding, not by its form. A slot/2 TOT with a
+    // field beside its signed ones is refused on its own (R1), and it still stands at its position: the released
+    // vectors count it, and a field added to a copy must not take that copy out of this check. So the signatures
+    // are checked over the TOT's signed fields alone.
+    const ok = await verifyProofIntegrity({ proof: withSignedTotFieldsOnly(p), trustAnchors: { requireAtomic: true }, context: createVerificationContext() });
     if (!ok.valid) continue;
     counted.push(i);
     const t = p.slotAllocation!;

@@ -72,6 +72,7 @@ export {
   SLOT_VERSION_2,
   FLOOR_NETWORK_BASE,
   slotFloorProblem,
+  slotFormProblem,
   computeSlotRecordHash,
   slotCommitmentPreimage,
   computeSlotCommitment,

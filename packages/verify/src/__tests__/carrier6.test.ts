@@ -36,7 +36,20 @@ test("the real v6 file checks: the file, the proof, its own Base floor and the B
   assert.equal(claim(r, "ceiling.time"), "TRUE");
   assert.equal(r.bounds?.notBefore.blockNumber, 53405648);
   assert.ok(r.bounds?.existedBy && r.bounds.existedBy.blockNumber > 53405648, "the ceiling is after the floor");
-  assert.match(r.reading, /BitGraph #304: these exact bytes, .* after Base block 53405648 and written to Base by block/);
+  assert.match(r.reading, /BitGraph #304: these exact bytes, .* after Base block 53405648 and written to Base by block \d+\. Check those blocks on Base to place it in real time\. This file's own SHA-256 /);
+  assert.equal(r.totFloor, undefined, "a slot/1 receipt signs no floor in its TOT");
+});
+
+test("an earlier receipt with nothing carried: the block read and the Base write are named as not carried", async () => {
+  const r = await verifyCarrier(buildBitGraphedFileV6(file, proof, null, null));
+  assert.equal(r.verdict, "TRUE", r.reasons.join("; "));
+  const read = r.claims.find((c) => c.id === "floor.read");
+  assert.equal(read?.result, "NOT_CARRIED");
+  assert.equal(read?.detail, "this record was bound without a Base block read before it");
+  const write = r.claims.find((c) => c.id === "ceiling.time");
+  assert.equal(write?.result, "NOT_CARRIED");
+  assert.equal(write?.detail, "no Base write is carried with this file; if one was made for this proof, it can be looked up by the proof's hash");
+  assert.doesNotMatch(r.reading, /Check those blocks|signed floor/);
 });
 
 test("a v6 file bound without a floor still checks, and says the floor is not carried", async () => {

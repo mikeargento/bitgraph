@@ -2,6 +2,12 @@
 
 All notable changes to `@mikeargento/bitgraph-verify` are documented here.
 
+## 1.32.0 (2026-12-05)
+
+- **A `bitgraph/slot/2` TOT holds exactly its fields, in every check.** `slotFormProblem` adds to the floor's form the rule of `BITGRAPH-TOT-2.md` section 3: a slot/2 record holds its eight listed fields and nothing else. `verify`, `verifyAttested`, `verifyCarrier` and `totFloorOf` now apply it. Until now only the audit package's `verifyTotReceipt` did, so a receipt with an unsigned extra field in its TOT was refused there and accepted here. No signed content was ever affected: the extra field was under no signature and nothing read it.
+- **A BitGraphed file reports the floor signed into its TOT.** `verifyCarrier` on a v5 or v6 file whose proof carries a slot/2 TOT adds the claim `floor.signed` and returns `totFloor`. The floor is reported as signed and not looked up; whether its chain holds the block is `checkFloorOnline`'s question. No bound is stated from it.
+- **No stale lines on a v14 receipt.** A v6 file with a signed floor is no longer told it was "bound without a Base block read before it", and a file whose proof is from image v14 or later no longer says it "was made before the Base write landed": receipts of those images are written to no chain. For earlier receipts the line reads "no Base write is carried with this file". The reading ends with "Check those blocks on Base" only when it named a block.
+
 ## 1.31.0 (2026-12-04)
 
 - **A floor answer says where its block came from.** `FloorCheck.source` is `"lookup"` when `checkFloorOnline` asked a node of the floor's network, and `"supplied"` when the caller handed the block to `checkFloorAgainstBlock`. A header that was saved, sent with a receipt or built to fit matches its own hash, so a supplied block answers `confirmed` for any self-consistent header; that shows nothing about the chain. Say a floor is confirmed on its chain only for a lookup. The statuses and the rule are unchanged.

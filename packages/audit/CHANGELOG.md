@@ -2,6 +2,11 @@
 
 All notable changes to `@mikeargento/bitgraph-audit` are documented here.
 
+## 0.14.0 (2026-12-05)
+
+- The form rule for a `bitgraph/slot/2` TOT now comes from the checker library (`slotFormProblem`, verify 1.32.0), so `verifyTotReceipt` and every other check refuse the same records. Verdicts and reasons are unchanged. `checkSpentOnce` still counts a receipt by its signatures alone, as the released vectors do: a slot/2 TOT with an unsigned extra field is refused on its own and still stands at its position in the set.
+- A test pins what an audit run says of a TOT consumed twice: the two receipts of the `spent-twice` vector are reported as `counter-collision` and `slot-collision`.
+
 ## 0.13.0 (2026-12-04)
 
 - `verifyTotReceipt` names the fields that sit in a `bitgraph/slot/1` TOT beside the signed ones (`unsignedTotFields`). The format does not refuse them and the verdict is unchanged; they are under no signature and are never read. A `bitgraph/slot/2` TOT with such a field is refused, as before.

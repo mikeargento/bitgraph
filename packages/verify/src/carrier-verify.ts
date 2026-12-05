@@ -53,7 +53,7 @@ import { baseTimeIsBound, checkFloorHeader, floorTimeIsBound, verifyCeiling, che
 import { hexToBytes as evmHex } from "./ceiling-evm.js";
 import { PUBLISHED_PCR0S, publishedMeasurement } from "./measurements.js";
 import { verifySettlementPointer, checkSettlementOnline, BASE_MAINNET_SETTLEMENT_PINS, type SettlementPointer, type SettlementPins } from "./settlement.js";
-import type { BitGraphProof } from "./types.js";
+import type { BitGraphProof, SlotFloor } from "./types.js";
 import { sha256 } from "@noble/hashes/sha256";
 import { verifyCarrierV5 } from "./carrier5.js";
 import {
@@ -128,6 +128,11 @@ export interface CarrierVerifyResult {
   /** The ceiling in position: "none" on v3, where none exists (order is the chain of proof hashes). */
   ceiling: "present" | "unfetched" | "none" | null;
   claims: CarrierClaim[];
+  /**
+   * v5 and v6, on a valid proof whose TOT is a bitgraph/slot/2 record: the floor signed into the TOT. Signed, not
+   * looked up: whether its chain holds that block is a separate, online question (checkFloorOnline).
+   */
+  totFloor?: SlotFloor;
   /** Plain language, written from the claims. */
   reading: string;
   payload: CarrierPayload | null;

@@ -192,6 +192,26 @@ export function slotFloorProblem(slot: { version?: unknown; floor?: unknown }): 
   return null;
 }
 
+/** Exactly what a bitgraph/slot/2 record holds, its signature included. */
+const SLOT_2_FIELDS = "chainId,counter,epochId,floor,nonceB64,publicKeyB64,signatureB64,version";
+
+/**
+ * Why a slotAllocation is not in form as a TOT record, or null: its floor (slotFloorProblem), and for a
+ * bitgraph/slot/2 record that it holds exactly its listed fields and nothing else (BITGRAPH-TOT-2, section 3).
+ * Only the listed fields are rebuilt into the signed bytes, so an extra field would sit in the record under no
+ * signature; every check refuses it, so no tool can show one as if the enclave had said it. A key whose value is
+ * undefined is not a field: it does not exist in the record's JSON.
+ */
+export function slotFormProblem(slot: { version?: unknown; floor?: unknown }): string | null {
+  const floor = slotFloorProblem(slot);
+  if (floor) return floor;
+  if (slot.version === SLOT_VERSION_2) {
+    const held = Object.entries(slot as Record<string, unknown>).filter(([, v]) => v !== undefined).map(([k]) => k).sort().join(",");
+    if (held !== SLOT_2_FIELDS) return "a bitgraph/slot/2 slotAllocation must hold exactly its listed fields";
+  }
+  return null;
+}
+
 /** SHA-256 of the canonical slot body; equals the proof's commit.slotHashB64. */
 export function computeSlotRecordHash(slot: SlotAllocation): Uint8Array {
   return sha256(canonicalize(canonicalSlotBody(slot) as unknown as BitGraphProof));

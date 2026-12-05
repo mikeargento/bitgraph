@@ -18,6 +18,11 @@
  * the floor block is a leaf of the very tree the proof binds, and the attested bind time is after its timestamp; the
  * ceiling's batch holds this proof and its transaction is in the Base block it names. Whether those two Base blocks are
  * on Base's canonical chain is a check against Base (Basescan), not one a file can carry.
+ *
+ * A proof whose TOT carries a floor under its signature (bitgraph/slot/2, enclave v14 on) needs nothing more in the
+ * block: the floor is in the proof. It is reported as signed and not looked up; whether Base holds that block is the
+ * same kind of check against Base (checkFloorOnline). Such a proof has no block read before it and no Base write
+ * after it, and the result does not speak of either as if one were owed.
  */
 
 import { sha256 } from "@noble/hashes/sha256";
@@ -27,6 +32,7 @@ import { chainLinkMatches } from "./proof-hash.js";
 import { verifyAttested } from "./attested.js";
 import { verifyCeiling, type CeilingSidecar } from "./ceiling.js";
 import { checkTreeFloor, treeMemberOf } from "./tree-member.js";
+import { FLOOR_NETWORKS, floorHashHex, totFloorOf } from "./tot-floor.js";
 import type { BitGraphProof } from "./types.js";
 import type { CarrierClaim, CarrierVerifyResult, ClaimResult } from "./carrier-verify.js";
 
@@ -96,6 +102,14 @@ export async function verifyCarrierV5(payloadIn: CarrierPayload, inner: Uint8Arr
     }
   }
 
+  // 3a. A floor signed into the TOT (bitgraph/slot/2). It is part of what the enclave signed, so a valid proof
+  // carries it whole; nothing here asks a chain about it. It says "after", once the block is found on its chain.
+  const totFloor = r.valid ? totFloorOf(proof) : null;
+  if (totFloor) {
+    const net = FLOOR_NETWORKS[totFloor.network]?.name ?? totFloor.network;
+    add("floor.signed", "A public floor is signed into the TOT", "TRUE", "Ed25519, the TOT's own signature", `${net} block ${totFloor.number} (${(floorHashHex(totFloor) ?? "").slice(0, 12)}…), signed with the TOT's random number and not looked up here: found on ${net} with that hash, it shows the TOT was made after that block`);
+  }
+
   // 3b. v6: the file's own floor. The block read bound on the counts right before the file: its proof is BitGraph's,
   // it binds its block file, and the file's signed prevB64 is its hash, so nothing was bound between them. The block's
   // hash could not be known before the block, so the file was bound after it. Whether the block is on Base's canonical
@@ -117,7 +131,7 @@ export async function verifyCarrierV5(payloadIn: CarrierPayload, inner: Uint8Arr
       add("floor.time", "The bind came after the floor block's time", after ? "TRUE" : "FALSE", "the AWS Nitro attestation's time", after ? `bound ${iso(Math.floor(r.attestedAtMs! / 1000))}, block ${iso(f!.timestamp)}` : "the attested bind time is not after the block's time");
       notBefore = { chain: "base", blockNumber: f!.number, blockHash: f!.hash, timestamp: f!.timestamp };
     }
-  } else if (fl?.status === "none") add("floor.read", "A Base floor", "NOT_CARRIED", "", "this record was bound without a Base block read before it");
+  } else if (fl?.status === "none" && !totFloor) add("floor.read", "A Base block read bound right before this file", "NOT_CARRIED", "", "this record was bound without a Base block read before it");
 
   // 4. The ceiling: this proof's hash is in the batch the Base transaction carries, and that transaction is in its block.
   let existedBy: CarrierBounds["existedBy"] = null;
@@ -126,19 +140,27 @@ export async function verifyCarrierV5(payloadIn: CarrierPayload, inner: Uint8Arr
     const w = c.window?.ceiling;
     add("ceiling.time", "Written to Base, in a batch from BitGraph's writer", c.ok ? "TRUE" : "FALSE", "Base: the batch root, the transaction and the block header", c.ok && w ? `Base block ${w.blockNumber} (${iso(w.blockTimestamp)}): the proof existed by then` : (c.reason ?? "the ceiling does not verify"));
     if (c.ok && w) existedBy = { chain: "base", blockNumber: w.blockNumber, blockHash: w.blockHash, timestamp: w.blockTimestamp };
-  } else add("ceiling.time", "Written to Base", "NOT_CARRIED", "", "this file was made before the Base write landed; the ceiling can be looked up by the proof's hash");
+  } else if (imageWritesNoChain(r.image?.version)) add("ceiling.time", "Written to Base", "NOT_CARRIED", "", "none exists: receipts of this enclave image are written to no chain");
+  else add("ceiling.time", "Written to Base", "NOT_CARRIED", "", "no Base write is carried with this file; if one was made for this proof, it can be looked up by the proof's hash");
 
   const failed = claims.filter((c) => c.result === "FALSE");
   const verdict: CarrierVerifyResult["verdict"] = failed.length > 0 ? "FALSE" : r.valid ? "TRUE" : "UNDETERMINED";
   const where = member ? `file ${member.index + 1} of a tree of ${member.files}` : "these exact bytes";
   const reading = verdict === "TRUE"
-    ? `BitGraph #${proof.commit?.counter}: ${where}, bound by BitGraph's published enclave image ${r.image?.version ?? ""}${notBefore ? ` after Base block ${notBefore.blockNumber}` : ""}${existedBy ? ` and written to Base by block ${existedBy.blockNumber}` : ""}. Check those blocks on Base to place it in real time.`
+    ? `BitGraph #${proof.commit?.counter}: ${where}, bound by BitGraph's published enclave image ${r.image?.version ?? ""}${notBefore ? ` after Base block ${notBefore.blockNumber}` : ""}${existedBy ? ` and written to Base by block ${existedBy.blockNumber}` : ""}.${notBefore || existedBy ? " Check those blocks on Base to place it in real time." : ""}${totFloor ? ` Its TOT carries a signed floor, ${FLOOR_NETWORKS[totFloor.network]?.name ?? totFloor.network} block ${totFloor.number}: found there with that hash, the TOT was made after that block.` : ""}`
     : `This BitGraphed file does not check: ${failed.map((c) => c.detail).join("; ") || "the proof did not verify"}.`;
   return {
     verdict, carrier: "ok", version: payload.carrier === CARRIER_VERSION_6 ? 6 : 5, reasons: claims.filter((c) => c.result !== "TRUE" && c.result !== "NOT_CARRIED").map((c) => c.detail),
     bounds: notBefore ? { notBefore, notAfter: null, existedBy, settledBy: null } : null,
     ceiling: null, claims, reading, payload: payloadIn, inner,
+    ...(totFloor ? { totFloor } : {}),
   };
+}
+
+/** Enclave image v14 and later: nothing about their receipts is written to any chain, so no Base write exists to look for. */
+function imageWritesNoChain(version: string | undefined): boolean {
+  const n = /^v(\d+)$/.exec(version ?? "");
+  return n !== null && Number(n[1]) >= 14;
 }
 
 /** The bound bytes' SHA-256 as hex (for callers printing the envelope rule). */

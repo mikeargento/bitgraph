@@ -28,7 +28,7 @@
  */
 
 import type { BitGraphProof, SlotFloor } from "./types.js";
-import { base64ToBytes, slotFloorProblem, SLOT_VERSION_2, FLOOR_NETWORK_BASE } from "./fuse.js";
+import { base64ToBytes, slotFormProblem, SLOT_VERSION_2, FLOOR_NETWORK_BASE } from "./fuse.js";
 import { headerRlpFromRpc, type RpcBlockHeader } from "./ceiling.js";
 import { bytesToHex } from "./ceiling-evm.js";
 
@@ -74,7 +74,7 @@ export interface FloorCheck {
 /** The floor a receipt's TOT carries under its signature, or null: no floor, not a slot/2 record, or not in form. */
 export function totFloorOf(proof: Pick<BitGraphProof, "slotAllocation"> | null | undefined): SlotFloor | null {
   const slot = proof?.slotAllocation;
-  if (!slot || slot.version !== SLOT_VERSION_2 || slotFloorProblem(slot) !== null) return null;
+  if (!slot || slot.version !== SLOT_VERSION_2 || slotFormProblem(slot) !== null) return null;
   const f = slot.floor!;
   return { network: f.network, number: f.number, hashB64: f.hashB64 };
 }

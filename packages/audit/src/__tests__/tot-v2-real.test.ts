@@ -11,7 +11,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { verifyTotReceipt, checkTotFloor } from "@mikeargento/bitgraph-audit";
+import { verifyTotReceipt, checkTotFloor, checkSpentOnce, ingestEntries, auditIngest } from "@mikeargento/bitgraph-audit";
+import { verifyAttested, verifyCarrier, buildBitGraphedFileV5, type BitGraphProof } from "@mikeargento/bitgraph-verify";
 
 const at = (p: string) => new URL(`../../../../${p}`, import.meta.url);
 const RECEIPT = JSON.parse(readFileSync(at("spec/vectors/bitgraph-tot-v2-real/receipt.json"), "utf8"));
@@ -95,4 +96,30 @@ test("a field beside a slot/1 TOT's signed ones is not refused, and is named as 
     const got = await verifyTotReceipt({ receipt: x.receipt });
     if (got.verdict === "ACCEPT") assert.equal(got.unsignedTotFields, undefined, x.name);
   }
+});
+
+test("one rule for a slot/2 TOT's fields: the format's check, the main check and the carrier's all refuse an extra one", async () => {
+  const extra = { ...RECEIPT, slotAllocation: { ...RECEIPT.slotAllocation, note: "x" } };
+  const format = await verifyTotReceipt({ receipt: extra, file: SPEC });
+  assert.equal(format.verdict, "REJECT");
+  assert.equal(format.reason, "R1 form: a bitgraph/slot/2 slotAllocation must hold exactly its listed fields");
+  assert.equal((await verifyAttested({ proof: extra as unknown as BitGraphProof, bytes: SPEC })).valid, false);
+  assert.equal((await verifyCarrier(buildBitGraphedFileV5(SPEC, extra, null))).verdict, "FALSE");
+  // The receipt as made passes all three.
+  assert.equal((await verifyAttested({ proof: RECEIPT as BitGraphProof, bytes: SPEC })).valid, true);
+  assert.equal((await verifyCarrier(buildBitGraphedFileV5(SPEC, RECEIPT, null))).verdict, "TRUE");
+});
+
+test("an audit run over loose receipts reports a TOT consumed twice, under its own codes", async () => {
+  const set = V1.sets.find((s: { name: string }) => s.name === "spent-twice");
+  assert.equal((await checkSpentOnce(set.receipts)).reason, "DUPLICATE_TOT");
+  const enc = new TextEncoder();
+  const entries = set.receipts.map((r: unknown, i: number) => ({ path: `receipt-${i}.json`, open: () => enc.encode(JSON.stringify(r)) }));
+  const twice = await auditIngest(await ingestEntries(entries), { startedAt: "" });
+  const codes = twice.anomalies.anomalies.map((a) => a.code);
+  assert.ok(codes.includes("slot-collision"), codes.join(","));
+  assert.ok(codes.includes("counter-collision"), codes.join(","));
+  // One of them alone is clean.
+  const once = await auditIngest(await ingestEntries([entries[0]]), { startedAt: "" });
+  assert.deepEqual(once.anomalies.anomalies.map((a) => a.code), []);
 });
